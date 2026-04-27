@@ -1,21 +1,28 @@
-# oky
 
-Documentación del proyecto: https://docs.google.com/document/d/1K6cQhQmaTKSzD-l13uBPkMJ2dsbHkoqIlhuAGVfYeJs/edit?usp=sharing
 
-# Proyecto Ejemplo
+# Oky
 
-Este es un archivo **Markdown** de ejemplo.
 
-## Descripción
-Markdown es un formato de texto ligero que se convierte fácilmente en HTML.
+## Problema y solución
+Notamos que hay mucha falta de información disponible con respecto a las pasantías, especialmente para los alumnos, sobre todo para los alumnos que no están interesados en hacer algo relacionado con su especialidad, en este caso informática. Esto no es solo difícil para los alumnos, si no también para los docentes encargados de esta tarea, ya que los recursos otorgados por la municipalidad no son suficientes.
+Como solución a este problema proponemos la creación de una página web dirigida tanto a los colegios como a las empresas. Estas podrían notificar que puestos están abiertos para pasantes, y las instituciones se podrían enterar más fácilmente de la existencia de estos sin la necesidad de tener como intermediario a la municipalidad. Esto aceleraría los procesos de elección de pasantía. 
 
-### Características principales:
-- Legible en texto plano
-- Fácil de aprender
-- Compatible con múltiples plataformas
+## Publico objetivo
+Escuelas y empresas
+## Tecnologias utilizadas
+todavia no sabemos
 
-## Enlace de interés
-[Visitar GitHub](https://github.com)
+## Instrucciones de uso
+no cambien nada
 
-## Imagen de ejemplo
-![Logo Markdown](https://upload.wikimedia.org/wikipedia/commons/4/48/Markdown-mark.svg)
+## Estado del proyecto: ## **en proceso**
+
+## Integrantes y roles:
+- Lourdes Alurralde
+- Ana Nogueira
+- Victoria González Depetris
+
+### Enlace de interés
+[Documentación del proyecto]( https://docs.google.com/document/d/1K6cQhQmaTKSzD-l13uBPkMJ2dsbHkoqIlhuAGVfYeJs/edit?usp=sharing)
+
+
