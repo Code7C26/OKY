@@ -1,1 +1,3 @@
 # oky
+
+Documentación del proyecto: https://docs.google.com/document/d/1K6cQhQmaTKSzD-l13uBPkMJ2dsbHkoqIlhuAGVfYeJs/edit?usp=sharing
