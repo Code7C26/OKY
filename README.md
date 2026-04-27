@@ -15,7 +15,7 @@ todavia no sabemos
 ## Instrucciones de uso
 no cambien nada
 
-## Estado del proyecto: ## **en proceso**
+## Estado del proyecto: **en proceso**
 
 ## Integrantes y roles:
 - Lourdes Alurralde
