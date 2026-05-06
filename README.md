@@ -21,9 +21,9 @@ no cambien nada
  /design , /docs, /src, /assets, README.md, .gitignore
 
 ## Integrantes y roles:
-- Lourdes Alurralde - rol no definido - alurraldelourdes
-- Ana Nogueira: rol no definido - anita2208
-- Victoria González Depetris: rol no definido - vdepetris13
+- Lourdes Alurralde - Scrum Master y Administracion - alurraldelourdes
+- Ana Nogueira - Marketing - anita2208
+- Victoria González Depetris: Desarrollo y diseño - vdepetris13
 
 ### Enlace de interés
 [Documentación del proyecto]( https://docs.google.com/document/d/1K6cQhQmaTKSzD-l13uBPkMJ2dsbHkoqIlhuAGVfYeJs/edit?usp=sharing)
