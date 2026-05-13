@@ -1,6 +1,6 @@
 
 
-# Oky
+# Oky-y
 
 
 ## Problema y solución
