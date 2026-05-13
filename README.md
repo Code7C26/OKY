@@ -5,7 +5,7 @@
 
 ## Problema y solución
 Notamos que hay mucha falta de información disponible con respecto a las pasantías, especialmente para los alumnos, sobre todo para los alumnos que no están interesados en hacer algo relacionado con su especialidad, en este caso informática. Esto no es solo difícil para los alumnos, si no también para los docentes encargados de esta tarea, ya que los recursos otorgados por la municipalidad no son suficientes.
-Como solución a este problema proponemos la creación de una página web dirigida tanto a los colegios como a las empresas. Estas podrían notificar que puestos están abiertos para pasantes, y las instituciones se podrían enterar más fácilmente de la existencia de estos sin la necesidad de tener como intermediario a la municipalidad. Esto aceleraría los procesos de elección de pasantía. 
+Como solución a este problema proponemos la creación de una página web dirigida tanto a los colegios como a las empresas. Estas podrían notificar que puestos están abiertos para pasantes, y las instituciones se podrían enterar más fácilmente de la existencia de estos sin la necesidad de tener como intermediario a la municipalidad. Esto aceleraría los procesos de elección de pasantía. lmaooooooooooooooooo
 
 ## Publico objetivo
 Escuelas y empresas
