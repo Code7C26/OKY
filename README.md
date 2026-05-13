@@ -1,6 +1,6 @@
 
 
-# Oky empresa
+# Okyy
 
 
 ## Problema y solución
