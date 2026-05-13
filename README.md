@@ -1,6 +1,6 @@
 
 
-# Oky
+# Oky empresa
 
 
 ## Problema y solución
