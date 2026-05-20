@@ -1,7 +1,7 @@
-# Oky lou
+# Oky
 
 
-# Oky-y
+# Oky Empresa
 
 
 ## Problema y solución
@@ -15,7 +15,7 @@ Escuelas y empresas
 
 ## Tecnologias utilizadas
 
-todavia no sabemos
+HTML
 
 ## Instrucciones de uso
 
