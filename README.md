@@ -15,7 +15,7 @@ Escuelas y empresas
 
 ## Tecnologias utilizadas
 
-HTML
+HTML, CSS
 
 ## Instrucciones de uso
 
