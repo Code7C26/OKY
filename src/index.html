@@ -10,7 +10,7 @@ Ash Brown:                                      #6C584C -->
 
 <head>
 
-    <title> Pagina principal </title>
+    <title> Página principal </title>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link rel="stylesheet" href="styles.css">
@@ -19,15 +19,49 @@ Ash Brown:                                      #6C584C -->
 
 </head>
 
+
+<script>
+    function abrirMenu(){
+        let menu =
+        document.getElementById("opcionesmenu");
+
+        if(menu.style.display=="block"){
+
+            menu.style.display="none";
+
+        }
+        else{
+
+            menu.style.display="block";
+
+        }
+    }
+
+</script>
 <body>
      
-    
-    <i class="fa-solid fa-bars " style="color:#A98467; top:10px; left:10px; position:absolute; font-size:5vw"></i>
+    <div class="contenedormenu">
+        <button class="botonmenu" onclick="abrirMenu()">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+    </div>
+    <div id="opcionesmenu" class="opcionesmenu">
+        <a href="qsomos.html">
+            <button class="botonopcion">¿Quiénes somos?</button>
+        </a>
+        <a href="mensajes.html">
+            <button class="botonopcion">Mensajes</button>
+        </a>
+        <a href="consulta.html">
+            <button class="botonopcion">Consultanos</button>
+        </a>
+
+    </div>
     <div class="centro">
         <div style="flex-wrap:wrap;">
 
                 <!-- Primera columna -->
-                <div  style="font-family: 'Tw Cen MT Condensed Extra Bold', 'Tw Cen MT', sans-serif;color: #ADC178;font-size:180px; text-align: center;" >
+                <div  style="font-family: 'Tw Cen MT Condensed Extra Bold', 'Tw Cen MT', sans-serif;color: #ADC178;font-size:140px; text-align: center;" >
                         ¿QUIÉN ERES?
                 </div>
         

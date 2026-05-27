@@ -4,25 +4,64 @@ font-size: 20px;
  text-align: center;
 }
 
+.contenedormenu {
+position:absolute;
+top:10px;
+left:10px;
+z-index: 2;
+}
+
+.botonmenu {
+background-color:transparent;
+border: none;
+color:#6C584C; 
+position:absolute; 
+font-size:45px;
+}
+
+.botonopcion {
+display:block;
+background-color:#F0EAD2;
+color: #6C584C;
+border: none;
+padding:25px;
+margin:10px;
+width:280px;
+font-size:25px;
+text-align: left;
+cursor:pointer;
+}
+
+.opcionesmenu {
+display:none;
+position: absolute;
+background-color:#F0EAD2;
+left: 0px;
+top:0px;
+height: 100vh;
+padding-top: 100px;
+border-right:2px solid #6C584C;
+z-index:1;
+}
+
 .centro {
 display:flex;
 /* style=" flex-direction: row; */
 justify-content: center;   /* justifica en horizontal */
 align-items: center;       /* ""           vertical */
 height: 100vh;             /*para q ocupe toda la pantalla */
-            
 }
 
 .botonperfil {
-
 background-color: #6C584C;
 color:#F0EAD2;
 border-radius:10px; 
 padding:10px 20px;
- margin: 45px;
- font-size:60px ;
- border-style: hidden;
+margin: 45px;
+font-size:60px ;
+border-style: hidden;
 }
+
 menu, section, div {
     background: none;
     border: none;
