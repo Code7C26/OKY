@@ -67,11 +67,7 @@ border-style: hidden;
     border: none;
 } --> */
 /*//////////////////////////////////////*/
-img {
-    width: 20px;
-    height: auto;
-}
-/*//////////////////////////////////////*/
+
 
 nav::-webkit-scrollbar { /*background*/
     width: 2px;
@@ -84,32 +80,50 @@ nav::-webkit-scrollbar-thumb {
 }
 
 nav {
-    border-radius: 10px;
-    padding: 10px 0px 30px 0px;
-    margin: 10px 0px 10px 0px;  /*10px 10px 0px 0px*/
-
+    border-radius: 20px;
+    padding: 10px 5px 30px 0px;
+    margin: 10px 10px;
 
     position: fixed;
-    z-index: 1;
-    left: 0px; /*left*/
+    left: 0;
+    z-index: 10;
 
-    width: 90%;
+    width: 40%;
     max-height: 650px;
     overflow-y: auto;
 
-    backdrop-filter: blur(40px);
-    color: #6C584C;
-    background-color: #ADC178; /* color provisorio*/
+    /* LIQUID GLASS */
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(25px) saturate(100%);
+    -webkit-backdrop-filter: blur(25px) saturate(100%);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    box-shadow: 0 8px 32px rgba(54, 53, 37, 0.2);
 
-    transition: width 1.5s, max-height 1.5s;
+    /* TRANSICIÓN DE APERTURA */
+    transition: 
+        width 1.5s,
+        max-height 1.5s,
+        background 0.6s ease,
+        backdrop-filter 0.6s ease;
 }
 
+
 .ocultarSeccionNav {
-    width: 55px;
-    max-height: 10px;
+    
+    width: 70px;
+    max-height: 35px;
     overflow: hidden;
     border-radius: 20px;
-    transition: width 1.5s, max-height 2s 1s, border-radius 2s;
+
+    background: rgba(255, 255, 255, 0); /* transparenteew */
+    backdrop-filter: blur(0px); /* sin blur */
+    transition: 
+        width 1.5s,
+        max-height 2s 0.3s,max-height 2s 0.3s, border-radius 2s;  /* el primero numero es cuanto lleva en moverse y el segundo es el retraso q tiene la accion */
+        border-radius 2s,
+        background 1s ease,
+        backdrop-filter 0.6s ease;
+
 }
 
 .ocultarSeccionNav .seccionNav,
