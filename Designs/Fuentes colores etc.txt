@@ -7,6 +7,7 @@
 ////////////////////// FUENTES ////////////////////////
 
 Fuente del logo:         Tw Cen MT Condensed Extra Bold
+Fuenta para texto:       Helvetica simple
 
 
 
