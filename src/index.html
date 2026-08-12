@@ -19,19 +19,20 @@ Ash Brown:                                      #6C584C -->
 
 
 </head>
+
 <body>
-     
-    
-     <nav class="ocultarSeccionNav" id="nav">
-      <i id="mostrarOcultarNav" class="fa-solid fa-bars" style="color:#7a3500; font-size:50px ;"></i>  
+
+
+    <nav class="ocultarSeccionNav" id="nav">
+        <i id="mostrarOcultarNav" class="fa-solid fa-bars" style="color:#7a3500; font-size:50px ;"></i>
         <!-- Tipo 1 -->
         <div class="header">
 
             <h2>Furniture</h2>
-            
+
 
         </div>
-         <!-- Tipo 2 -->
+        <!-- Tipo 2 -->
         <div class="seccionNav">
             <div class="visible">
                 <img src="img/IconoHome.svg" alt="Icono Home" loading="lazy" width="200px" height="300px">
@@ -40,32 +41,45 @@ Ash Brown:                                      #6C584C -->
                     width="200px" height="300px">
             </div>
         </div>
-     </nav> 
+    </nav>
     <script src="script.js" defer></script>
-        
+
     <div class="centro">
         <div style="flex-wrap:wrap;">
 
-                <!-- Primera columna -->
-                <div  style="font-family: 'Tw Cen MT Condensed Extra Bold', 'Tw Cen MT', sans-serif;color: #ADC178;font-size:140px; text-align: center;" >
-                        ¿QUIÉN ERES?
-                </div>
-        
-                <!-- Second Column -->
-                <div >
-                        <a href="sesiónempresa.html"><button class="botonperfil"> Empresa </button></a>
-                       <a href="sesionestudiante.html"> <button class="botonperfil"> Estudiante </button></a>
-                </div>
+            <!-- Primera columna -->
+            <div
+                style="font-family: 'Tw Cen MT Condensed Extra Bold', 'Tw Cen MT', sans-serif;color: #ADC178;font-size:140px; text-align: center;">
+                ¿QUIÉN ERES?
+            </div>
+
+            <!-- Second Column -->
+            <div>
+                <a href="sesiónempresa.html"><button class="botonperfil"> Empresa </button></a>
+                <a href="sesionestudiante.html"> <button class="botonperfil"> Estudiante </button></a>
+            </div>
         </div>
-            
-          
+
+
 
     </div>
-   
 
 
 
 
 
+    <!-- ... Todo el contenido visual de tu página web ... -->
+
+    <!-- 1. Librerías de Firebase desde la red de Google -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+
+    <!-- 2. Tu archivo de configuración de Firebase -->
+    <script src="firebase-config.js"></script>
+
+    <!-- 3. Tu archivo script.js (donde programas las funciones) -->
+    <script src="script.js"></script>
 </body>
+
 </html>

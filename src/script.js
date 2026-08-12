@@ -1,40 +1,43 @@
-let desplegar = document.querySelectorAll('#desplegar');
-let oculto = document.querySelectorAll('#oculto');
-let mostrarOcultarNav = document.getElementById('mostrarOcultarNav');
-let nav = document.getElementById('nav')
+// Usamos clases (.desplegar, .oculto) en lugar de IDs duplicados
+var desplegar = document.querySelectorAll('.desplegar, #desplegar');
+var oculto = document.querySelectorAll('.oculto, #oculto');
+var mostrarOcultarNav = document.getElementById('mostrarOcultarNav');
+var nav = document.getElementById('nav');
 
+// Recorremos los elementos
+for (let x = 0; x < desplegar.length; x++) {
+    if (desplegar[x] && oculto[x]) {
+        desplegar[x].addEventListener('click', function () {
+            // Evaluamos el estado individual de CADA elemento
+            let estaAbierto = oculto[x].classList.contains('mostrar');
 
-let vanDesplegar = true;
-for (let x = 0; x < desplegar.length; x++){
-    desplegar[x].addEventListener('click', function(){
-        if (vanDesplegar == true){
-            oculto[x].classList.add('mostrar')
-            oculto[x].classList.remove('oculto');
+            if (!estaAbierto) {
+                oculto[x].classList.add('mostrar');
+                oculto[x].classList.remove('oculto');
 
-            desplegar[x].classList.add('arriba');
-            desplegar[x].classList.remove('abajo');
+                desplegar[x].classList.add('arriba');
+                desplegar[x].classList.remove('abajo');
+            } else {
+                oculto[x].classList.remove('mostrar');
+                oculto[x].classList.add('oculto');
 
-            vanDesplegar = false;
-        } else{
+                desplegar[x].classList.remove('arriba');
+                desplegar[x].classList.add('abajo');
+            }
+        });
+    }
+}
 
-            oculto[x].classList.remove('mostrar')
-            oculto[x].classList.add('oculto');
-
-            desplegar[x].classList.remove('arriba');
-            desplegar[x].classList.add('abajo');
-
-            vanDesplegar = true;
+// Menú de navegación
+if (mostrarOcultarNav && nav) {
+    let vanNav = true;
+    mostrarOcultarNav.addEventListener('click', function () {
+        if (vanNav) {
+            nav.classList.remove('ocultarSeccionNav');
+            vanNav = false;
+        } else {
+            nav.classList.add('ocultarSeccionNav');
+            vanNav = true;
         }
     });
 }
-
-vanNav = true;
-mostrarOcultarNav.addEventListener('click', function(){
-    if (vanNav == true){
-        nav.classList.remove('ocultarSeccionNav');
-        vanNav = false;
-    } else{
-        nav.classList.add('ocultarSeccionNav');
-        vanNav = true;
-    }
-})
