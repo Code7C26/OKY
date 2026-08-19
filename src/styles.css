@@ -26,6 +26,23 @@ body{
     width: 300px; /* Cambia este valor para hacer el logo más grande o pequeño */
 }
 
+.bloque-marca {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+.texto-superior {
+    font-family: 'Avenir Next', 'Avenir', 'Montserrat', Arial, sans-serif;
+    font-size: 30px;       /* Tamaño grande para destacar como logo */
+    font-weight: 600;        /* Extra bold (o usa 'bold' / 900) */
+    letter-spacing: 1.5px;   /* Un ligero espaciado entre letras le da un toque distintivo */
+    text-transform: uppercase;
+    color: #4f72ca;
+    margin: 10px 0;
+}
+    
+
 .texto-header {
     font-family: 'Avenir Next', 'Avenir', 'Montserrat', Arial, sans-serif;
     font-size: 100px;       /* Tamaño grande para destacar como logo */
@@ -35,6 +52,17 @@ body{
     color: #2A53B9;
     margin: 10px 0;
 }
+
+.texto-inferior {
+    font-family: 'Avenir Next', 'Avenir', 'Montserrat', Arial, sans-serif;
+    font-size: 20px;       /* Tamaño grande para destacar como logo */
+    font-weight: 800;        /* Extra bold (o usa 'bold' / 900) */
+    letter-spacing: 1.5px;   /* Un ligero espaciado entre letras le da un toque distintivo */
+    text-transform: uppercase;
+    color: #4f72ca;
+    margin: 0px 0;
+}
+
 
 /* Estilos para los botones superiores */
 .botones-header {
@@ -95,13 +123,16 @@ z-index:1;
 }
 
 .centro {
+margin-top: 0;
+top:0;
+position: relative;
 display:flex;
 /* style=" flex-direction: row; */
 justify-content: center;   /* justifica en horizontal */
 align-items: center;       /* ""           vertical */
 height: 100vh;             /*para q ocupe toda la pantalla */
 min-height: 100vh; /* Permite que el contenido respire sin romperse */
-padding-top: 20px;  /* Espacio libre para evitar colisión con el menú flotante */
+padding-top: 0;  /* Espacio libre para evitar colisión con el menú flotante */
 box-sizing: border-box;
 }
 
