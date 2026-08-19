@@ -1,3 +1,6 @@
+// Importamos 'auth' desde firebase-config.js y las funciones de inicio de sesión de Firebase
+import { auth } from './firebase-config.js';
+import { signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 // Usamos clases (.desplegar, .oculto) en lugar de IDs duplicados
 var desplegar = document.querySelectorAll('.desplegar, #desplegar');
 var oculto = document.querySelectorAll('.oculto, #oculto');
