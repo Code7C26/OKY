@@ -1,7 +1,57 @@
 body{
-background-color:  #F0EAD2 ;
-font-size: 20px;
- text-align: center;
+    margin: 0;
+    padding: 0;
+    background-color:  #429EA6 ;
+    font-size: 20px;
+    text-align: center;
+    overflow-x: hidden;
+}
+
+.encabezado-logo {
+    display: flex;
+    justify-content: space-around; /* Distribuye los elementos hacia los extremos */
+    align-items: center;            /* Centra los elementos verticalmente */
+    
+    width: 100vw;
+    margin-left: calc(-50vw + 50%);
+    margin-right: calc(-50vw + 50%);
+    margin-top: 0;
+    margin-bottom: 20px;
+    background-color: #EAF2F5;
+    box-sizing: border-box;         /* Asegura que el padding no rompa el ancho total */
+}
+
+/* Control de tamaño del logo */
+.logo-oky {
+    width: 300px; /* Cambia este valor para hacer el logo más grande o pequeño */
+}
+
+.texto-header {
+    font-family: 'Avenir Next', 'Avenir', 'Montserrat', Arial, sans-serif;
+    font-size: 100px;       /* Tamaño grande para destacar como logo */
+    font-weight: 800;        /* Extra bold (o usa 'bold' / 900) */
+    letter-spacing: 1.5px;   /* Un ligero espaciado entre letras le da un toque distintivo */
+    text-transform: uppercase;
+    color: #2A53B9;
+    margin: 10px 0;
+}
+
+/* Estilos para los botones superiores */
+.botones-header {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-top: 10px;
+}
+
+.btn-secundario {
+    background-color: #EAF2F5;
+    color: #2A53B9;
+    border: 1px solid #2A53B9;
+    padding: 8px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
 }
 
 .contenedormenu {
@@ -21,8 +71,8 @@ font-size:45px;
 
 .botonopcion {
 display:block;
-background-color:#F0EAD2;
-color: #6C584C;
+background-color:#EAF2F5;
+color: #429EA6;
 border: none;
 padding:25px;
 margin:10px;
@@ -40,7 +90,7 @@ left: 0px;
 top:0px;
 height: 100vh;
 padding-top: 100px;
-border-right:2px solid #6C584C;
+border-right:2px solid #2A53B9;
 z-index:1;
 }
 
@@ -50,11 +100,14 @@ display:flex;
 justify-content: center;   /* justifica en horizontal */
 align-items: center;       /* ""           vertical */
 height: 100vh;             /*para q ocupe toda la pantalla */
+min-height: 100vh; /* Permite que el contenido respire sin romperse */
+padding-top: 20px;  /* Espacio libre para evitar colisión con el menú flotante */
+box-sizing: border-box;
 }
 
 .botonperfil {
-background-color: #6C584C;
-color:#F0EAD2;
+background-color: #F87575;
+color:#EAF2F5;
 border-radius:10px; 
 padding:10px 20px;
 margin: 45px;
@@ -120,7 +173,7 @@ nav {
     transition: 
         width 1.5s,
         max-height 2s 0.3s,max-height 2s 0.3s, border-radius 2s;  /* el primero numero es cuanto lleva en moverse y el segundo es el retraso q tiene la accion */
-        border-radius 2s,
+        border-radius: 2s,
         background 1s ease,
         backdrop-filter 0.6s ease;
 
