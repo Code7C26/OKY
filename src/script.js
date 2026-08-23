@@ -1,3 +1,5 @@
+
+
 // Usamos clases (.desplegar, .oculto) en lugar de IDs duplicados
 var desplegar = document.querySelectorAll('.desplegar, #desplegar');
 var oculto = document.querySelectorAll('.oculto, #oculto');
