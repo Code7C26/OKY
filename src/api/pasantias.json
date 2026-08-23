@@ -1,0 +1,29 @@
+[
+  {
+    "id": 1,
+    "title": "Pasantía en Desarrollo Web",
+    "company": "Empresa A",
+    "location": "Remoto",
+    "description": "Trabaja con HTML, CSS y JavaScript en proyectos reales.",
+    "image": "../IMG/img1.jpg",
+    "url": "#"
+  },
+  {
+    "id": 2,
+    "title": "Pasantía en Data Science",
+    "company": "Empresa B",
+    "location": "Ciudad",
+    "description": "Análisis de datos y modelos predictivos en Python.",
+    "image": "../IMG/img2.jpg",
+    "url": "#"
+  },
+  {
+    "id": 3,
+    "title": "Pasantía en UX/UI",
+    "company": "Empresa C",
+    "location": "Híbrido",
+    "description": "Diseño de interfaces y prototipos.",
+    "image": "../IMG/img3.jpg",
+    "url": "#"
+  }
+]

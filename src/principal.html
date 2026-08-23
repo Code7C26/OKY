@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Dromos pág principal</title>
+
+    <!-- FUENTE TW CEN MT -->
+    <style>
+        @font-face {
+            font-family: 'TwCenMTCondensedExtraBold';
+            src: url('TwCenMTCondensedExtraBold.ttf') format('truetype');
+            font-weight: bold;
+        }
+
+        body {
+            margin: 0;
+            background-color: #EAF2F5; /* Alice Blue */
+            font-family: Helvetica, Arial, sans-serif;
+            display: flex;
+            overflow-x: hidden;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 260px;
+            background-color: #429EA6; /* Pacific Blue */
+            height: 100vh;
+            padding: 25px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+            color: white;
+            position: fixed;
+            left: 0;
+            top: 0;
+            transition: 0.3s;
+        }
+
+        .sidebar.collapsed {
+            width: 80px;
+        }
+
+        .toggle-btn {
+            background-color: #2A53B9;
+            padding: 10px;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            margin-bottom: 10px;
+        }
+
+        .toggle-btn:hover {
+            background-color: #0C189B;
+        }
+
+        .sidebar h2 {
+            font-family: 'TwCenMTCondensedExtraBold';
+            font-size: 36px;
+            margin: 0;
+            color: #F87575; /* Grapefruit */
+            transition: 0.3s;
+        }
+
+        .sidebar.collapsed h2 {
+            opacity: 0;
+        }
+
+        .menu-item {
+            background-color: #2A53B9;
+            padding: 12px;
+            border-radius: 10px;
+            text-align: center;
+            color: white;
+            text-decoration: none;
+            font-size: 18px;
+            transition: 0.3s;
+        }
+
+        .menu-item:hover {
+            background-color: #0C189B;
+        }
+
+        /* CONTENIDO PRINCIPAL */
+        .main {
+            flex: 1;
+            padding: 30px;
+            margin-left: 260px;
+            transition: 0.3s;
+        }
+
+        .main.collapsed {
+            margin-left: 80px;
+        }
+
+        /* HEADER CON BUSCADOR */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .search-bar {
+            width: 60%;
+            padding: 12px;
+            border-radius: 12px;
+            border: 2px solid #429EA6;
+            font-size: 18px;
+        }
+
+        .header-title {
+            font-family: 'TwCenMTCondensedExtraBold';
+            font-size: 48px;
+            color: #F87575;
+        }
+
+        /* CARRUSEL */
+        .carousel {
+            width: 100%;
+            height: 250px;
+            background-color: #429EA6;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .carousel img {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            position: absolute;
+            animation: slide 12s infinite;
+        }
+
+        @keyframes slide {
+            0% {opacity: 1;}
+            33% {opacity: 0;}
+            66% {opacity: 1;}
+            100% {opacity: 1;}
+        }
+
+        /* GRID DE PRODUCTOS */
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 25px;
+        }
+
+        .product-card {
+            background-color: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0px 4px 10px rgba(0,0,0,0.1);
+            transition: 0.3s;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0px 6px 14px rgba(0,0,0,0.15);
+        }
+
+        .product-img {
+            width: 100%;
+            height: 160px;
+            border-radius: 12px;
+            background-color: #EAF2F5;
+            margin-bottom: 15px;
+            object-fit: cover;
+        }
+
+        .product-title {
+            font-family: 'TwCenMTCondensedExtraBold';
+            font-size: 24px;
+            color: #0C189B;
+            margin-bottom: 10px;
+        }
+
+        .product-desc {
+            font-size: 16px;
+            color: #2A53B9;
+        }
+
+        .product-btn {
+            margin-top: 15px;
+            display: inline-block;
+            background-color: #F87575;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 10px;
+            text-decoration: none;
+            transition: 0.3s;
+        }
+
+        .product-btn:hover {
+            background-color: #0C189B;
+        }
+
+        .sidebar.collapsed .menu-item,
+        .sidebar.collapsed h2 {
+            display: none;
+        }
+
+        .sidebar.collapsed .profile-box {
+            display: none;
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <!-- SIDEBAR -->
+    <div class="sidebar" id="sidebar">
+        <div class="toggle-btn" onclick="toggleSidebar()">☰</div>
+
+        <h2>DROMOS</h2>
+
+        <div class="profile-box">Mi Perfil</div>
+
+        <a class="menu-item" href="#">Inicio</a>
+        <a class="menu-item" href="#">Pasantías</a>
+        <a class="menu-item" href="#">Empresas</a>
+        <a class="menu-item" href="#">Configuración</a>
+    </div>
+
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <div class="main" id="main">
+
+        <!-- HEADER -->
+        <div class="header">
+            <div class="header-title">Recomendados</div>
+            <input class="search-bar" type="text" placeholder="Buscar productos, artistas, estilos...">
+        </div>
+
+        <!-- CARRUSEL -->
+        <div class="carousel">
+            <img src="img1.jpg">
+            <img src="img2.jpg" style="animation-delay: 4s;">
+            <img src="img3.jpg" style="animation-delay: 8s;">
+        </div>
+
+        <!-- PRODUCTOS -->
+        <div class="product-grid">
+            <div class="loading">Cargando pasantías...</div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK (v8 compat) -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+    <!-- Inicialización: usar la configuración en src/firebase-config.js -->
+    <script src="./firebase-config.js"></script>
+
+    <script>
+        function toggleSidebar() {
+            document.getElementById("sidebar").classList.toggle("collapsed");
+            document.getElementById("main").classList.toggle("collapsed");
+        }
+
+        // Cargar pasantías: intenta Firestore, si falla usa ./api/pasantias.json
+        async function loadPasantias() {
+            const grid = document.querySelector('.product-grid');
+            grid.innerHTML = '<div class="loading">Cargando pasantías...</div>';
+
+            // Intentar desde Firestore si está disponible
+            if (window.db && typeof window.db.collection === 'function') {
+                try {
+                        const snapshot = await window.db.collection('pasantias').get();
+                        console.log('Firestore: found', snapshot.size, 'documents', snapshot.docs.map(d => d.id));
+                        if (snapshot.size === 0) {
+                            console.warn('Firestore collection `pasantias` está vacía');
+                        }
+                        const docs = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                        renderPasantias(docs);
+                    return;
+                } catch (err) {
+                    console.warn('Error leyendo Firestore, se usará fallback JSON:', err);
+                }
+            }
+
+            // Fallback: cargar archivo JSON local
+            try {
+                const res = await fetch('./api/pasantias.json');
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                const data = await res.json();
+                renderPasantias(data);
+            } catch (err) {
+                console.error('Error cargando pasantías:', err);
+                grid.innerHTML = '<div>Error al cargar pasantías. Reintente más tarde.</div>';
+            }
+        }
+
+        function renderPasantias(list) {
+            const grid = document.querySelector('.product-grid');
+            grid.innerHTML = '';
+            if (!Array.isArray(list) || list.length === 0) {
+                grid.innerHTML = '<div>No hay pasantías disponibles.</div>';
+                return;
+            }
+            list.forEach(p => {
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                // Manejar GeoPoint en campo location (Firestore) y sanitizar URL si viene con comillas
+                let locationText = '';
+                if (p && p.location && typeof p.location === 'object' && ('latitude' in p.location || 'lat' in p.location)) {
+                    const lat = p.location.latitude ?? p.location.lat;
+                    const lon = p.location.longitude ?? p.location.lng ?? p.location.long;
+                    locationText = `${Number(lat).toFixed(4)}, ${Number(lon).toFixed(4)}`;
+                } else {
+                    locationText = p.location || '';
+                }
+
+                const rawUrl = p.url || '#';
+                const safeUrl = (typeof rawUrl === 'string') ? rawUrl.replace(/^\"+|\"+$/g, '').replace(/^'+|'+$/g, '') : rawUrl;
+
+                card.innerHTML = `
+                    <img class="product-img" src="${p.image || 'IMG/img1.jpg'}" alt="${p.title}">
+                    <div class="product-title">${p.title || 'Sin título'}</div>
+                    <div class="product-desc">${p.company || ''} · ${locationText}<br>${p.description || ''}</div>
+                    <a class="product-btn" href="${safeUrl}" target="_blank">Ver más</a>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', loadPasantias);
+    </script>
+
+</body>
+</html>
