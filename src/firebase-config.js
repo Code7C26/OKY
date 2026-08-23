@@ -12,7 +12,12 @@ const firebaseConfig = {
 };
 
 // Inicializar Firebase
-const app = firebase.initializeApp(firebaseConfig);
+const app = initializeApp(firebaseConfig);
 // Inicializar servicios para usar en script.js
 const auth = getAuth(app);
-const db = firebase.firestore();
+const db = getFirestore(app);
+
+// Exponer en `window` para acceso desde scripts en la página
+window.firebaseApp = app;
+window.firebaseAuth = auth;
+window.db = db;
