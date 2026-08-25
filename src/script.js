@@ -43,3 +43,39 @@ if (mostrarOcultarNav && nav) {
         }
     });
 }
+
+//METODOS DE AUTENTIFICACION
+// // Función para iniciar sesión con GitHub
+
+document.addEventListener("DOMContentLoaded", () => {
+    const formLogin = document.getElementById("formLogin");
+    if (formLogin) {
+        formLogin.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const email = document.getElementById("username").value;
+            const pass = document.getElementById("password").value;
+
+            auth.signInWithEmailAndPassword(email, pass)
+                .then((userCredential) => {
+                    alert("¡Inicio de sesión exitoso!");
+                    window.location.href = "index.html";
+                })
+                .catch((error) => {
+                    alert("Error al iniciar sesión: " + error.message);
+                });
+        });
+    }
+});
+
+// 2. Iniciar sesión / Registro con Google
+function iniciarSesionConGoogle() {
+    const provider = new firebase.auth.GoogleAuthProvider();
+    auth.signInWithPopup(provider)
+        .then((result) => {
+            alert(`¡Bienvenido/a ${result.user.displayName || result.user.email}!`);
+            window.location.href = "index.html";
+        })
+        .catch((error) => {
+            alert("Error con Google: " + error.message);
+        });
+}
