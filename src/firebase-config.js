@@ -1,5 +1,5 @@
 const firebaseConfig = {
-  apiKey: "TU_API_KEY_REAL_AQUI",
+  apiKey: "AIzaSyAEvZcJE99JdJRdM_8Q1topvHCuFFMrkmg",
   authDomain: "oky-web.firebaseapp.com",
   projectId: "oky-web",
   storageBucket: "oky-web.firebasestorage.app",
@@ -10,6 +10,7 @@ const firebaseConfig = {
 
 // Inicializar Firebase (Compatibilidad global)
 firebase.initializeApp(firebaseConfig);
-
+const app = initializeApp(firebaseConfig);
+const analytics = getAnalytics(app);
 const auth = firebase.auth();
 const db = firebase.firestore();

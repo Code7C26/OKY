@@ -39,7 +39,37 @@ if (mostrarOcultarNav && nav) {
     });
 }
 
-// --- 2. MÉTODOS DE AUTENTICACIÓN ---
+// --- 2. REGISTRO DE USUARIOS ---
+// Función para guardar / actualizar los datos del usuario en Firestore
+function guardarUsuarioEnFirestore(user, tipoUsuario) {
+    if (!user) return;
+
+    // Detectar automáticamente el tipo de usuario según el HTML si no se especifica
+    if (!tipoUsuario) {
+        tipoUsuario = window.location.pathname.includes("empresa") ? "empresa" : "estudiante";
+    }
+
+    // Seleccionamos la colección según si es 'estudiante' o 'empresa'
+    const coleccion = tipoUsuario === 'empresa' ? 'empresas' : 'estudiantes';
+
+    db.collection(coleccion).doc(user.uid).set({
+        uid: user.uid,
+        email: user.email || "",
+        nombre: user.displayName || "Sin nombre",
+        foto: user.photoURL || "",
+        telefono: user.phoneNumber || "",
+        rol: tipoUsuario,
+        ultimaconexion: firebase.firestore.FieldValue.serverTimestamp()
+    }, { merge: true }) // 'merge: true' evita sobrescribir campos preexistentes
+    .then(() => {
+        console.log(`Usuario guardado exitosamente en Firestore en la colección '${coleccion}'`);
+    })
+    .catch((error) => {
+        console.error("Error al guardar en Firestore: ", error);
+    });
+}
+
+// --- 3. MÉTODOS DE AUTENTICACIÓN ---
 
 // A. Iniciar sesión tradicional (Correo y Contraseña)
 document.addEventListener("DOMContentLoaded", () => {
@@ -49,14 +79,27 @@ document.addEventListener("DOMContentLoaded", () => {
             e.preventDefault();
             const email = document.getElementById("username").value;
             const pass = document.getElementById("password").value;
-
+            const tipoUsuario = window.location.pathname.includes("empresa") ? "empresa" : "estudiante";
+            
             auth.signInWithEmailAndPassword(email, pass)
                 .then((userCredential) => {
+                    guardarUsuarioEnFirestore(userCredential.user, tipoUsuario);
                     alert("¡Inicio de sesión exitoso!");
                     window.location.href = "index.html";
                 })
                 .catch((error) => {
-                    alert("Error al iniciar sesión: " + error.message);
+                    // Si el usuario no existe en Auth, intentamos registrarlo
+                    if (error.code === "auth/user-not-found") {
+                        alert("Usuario no encontrado. Registrando nueva cuenta...");
+                        return auth.createUserWithEmailAndPassword(email, pass)
+                            .then((nuevoUser) => {
+                                guardarUsuarioEnFirestore(nuevoUser.user, tipoUsuario);
+                                alert("¡Registro exitoso!");
+                                window.location.href = "index.html";
+                            });
+                    } else {
+                        alert("Error al iniciar sesión: " + error.message);
+                    }
                 });
         });
     }
@@ -65,8 +108,11 @@ document.addEventListener("DOMContentLoaded", () => {
 // B. Iniciar sesión / Registro con Google
 function iniciarSesionConGoogle() {
     const provider = new firebase.auth.GoogleAuthProvider();
+    const tipoUsuario = window.location.pathname.includes("empresa") ? "empresa" : "estudiante";
+
     auth.signInWithPopup(provider)
         .then((result) => {
+            guardarUsuarioEnFirestore(result.user, tipoUsuario);
             alert(`¡Bienvenido/a ${result.user.displayName || result.user.email}!`);
             window.location.href = "index.html";
         })
@@ -81,7 +127,15 @@ function iniciarSesionConTelefono() {
     
     if (!numeroTelefono) return;
 
+    // Inicializar reCAPTCHA invisible si aún no existe
+    if (!window.recaptchaVerifier) {
+        window.recaptchaVerifier = new firebase.auth.RecaptchaVerifier('recaptcha-container', {
+            'size': 'invisible'
+        });
+    }
+
     const appVerifier = window.recaptchaVerifier;
+    const tipoUsuario = window.location.pathname.includes("empresa") ? "empresa" : "estudiante";
 
     auth.signInWithPhoneNumber(numeroTelefono, appVerifier)
         .then((confirmationResult) => {
@@ -93,8 +147,11 @@ function iniciarSesionConTelefono() {
             }
         })
         .then((result) => {
-            alert(`¡Bienvenido/a ${result.user.phoneNumber}!`);
-            window.location.href = "index.html";
+            if (result && result.user) {
+                guardarUsuarioEnFirestore(result.user, tipoUsuario);
+                alert(`¡Bienvenido/a ${result.user.phoneNumber}!`);
+                window.location.href = "index.html";
+            }
         })
         .catch((error) => {
             alert("Error con el Teléfono: " + error.message);
@@ -104,3 +161,12 @@ function iniciarSesionConTelefono() {
             }
         });
 }
+
+// --- 4. ESCUCHAR CAMBIOS DE SESIÓN ---
+auth.onAuthStateChanged((user) => {
+    if (user) {
+        console.log("Usuario activo en el sistema:", user.email || user.phoneNumber);
+    } else {
+        console.log("Sin sesión activa.");
+    }
+});
