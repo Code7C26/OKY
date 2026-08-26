@@ -1,6 +1,3 @@
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js"; //"arrancar" la conexión entre tu aplicación web y los servidores de Google Firebase. 
-import { getAuth } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";//permite gestionar cuentas de usuario: iniciar sesión, registrarse, verificar correos o cerrar sesión.
-import { getFirestore } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";//Permite guardar, leer, editar y eliminar datos (como listas de estudiantes, empresas o vacantes) en la base de datos Firestore.
 const firebaseConfig = {
   apiKey: "TU_API_KEY_REAL_AQUI",
   authDomain: "oky-web.firebaseapp.com",

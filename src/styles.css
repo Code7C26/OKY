@@ -25,14 +25,39 @@ body{
 .logo-oky {
     width: 300px; /* Cambia este valor para hacer el logo más grande o pequeño */
 }
+/* 1. Asegura que el menú esté arriba de todo y en horizontal */
+.menu-horizontal {
+    width: 100%;
+    padding: 20px 0;
+    display: flex;
+    justify-content: center;
+}
+.menu-opciones {
+    display: flex;
+    gap: 25px;
+    flex-direction: row; /* Fuerza la alineación horizontal */
+    justify-content: center; /* Los centra en la pantalla */
+    align-items: center;
+}
 
-.bloque-marca {
+.menu-opciones a {
+    color: #4A5568;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 15px;
+    transition: color 0.2s ease;
+}
+
+.menu-opciones a:hover {
+    color: #2B6CB0;
+}
+.texto-marca {
     display: flex;
     flex-direction: column;
     align-items: center;
     text-align: center;
 }
-.texto-superior {
+.subtitulo {
     font-family: 'Avenir Next', 'Avenir', 'Montserrat', Arial, sans-serif;
     font-size: 30px;       /* Tamaño grande para destacar como logo */
     font-weight: 600;        /* Extra bold (o usa 'bold' / 900) */
@@ -43,7 +68,7 @@ body{
 }
     
 
-.texto-header {
+.titulo {
     font-family: 'Avenir Next', 'Avenir', 'Montserrat', Arial, sans-serif;
     font-size: 100px;       /* Tamaño grande para destacar como logo */
     font-weight: 800;        /* Extra bold (o usa 'bold' / 900) */
@@ -53,7 +78,7 @@ body{
     margin: 10px 0;
 }
 
-.texto-inferior {
+.eslogan {
     font-family: 'Avenir Next', 'Avenir', 'Montserrat', Arial, sans-serif;
     font-size: 20px;       /* Tamaño grande para destacar como logo */
     font-weight: 800;        /* Extra bold (o usa 'bold' / 900) */
@@ -137,8 +162,8 @@ box-sizing: border-box;
 }
 
 .botonperfil {
-background-color: #F87575;
-color:#EAF2F5;
+background-color: #EAF2F5;
+color:#2A53B9;
 border-radius:10px; 
 padding:10px 20px;
 margin: 45px;

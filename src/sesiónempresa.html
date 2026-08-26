@@ -6,48 +6,79 @@
 
 </head>
 <body>
+    <!--MENÚ-->
+    <nav class="ocultarSeccionNav" id="nav">
+        <i id="mostrarOcultarNav" class="fa-solid fa-bars" style="color:#429EA6; font-size:50px ;"></i>
+        <!-- Tipo 1 -->
+        <div class="header">
 
-    <i class="fa-solid fa-bars " style="color:#A98467; top:10px; left:10px; position:absolute; font-size:5vw"></i>
+            <h2>Furniture333</h2>
+
+
+        </div>
+        <!-- Tipo 2 icono menu -->
+        <div class="seccionNav">
+            <div class="visible">
+                <img src="img/IconoHome.svg" alt="Icono Home" loading="lazy" width="200px" height="300px">
+                <p>Home</p>
+                <img src="img/IconoFlecha.svg" class="abajo" id="desplegar" alt="Icono Flecha" loading="lazy"
+                    width="200px" height="300px">
+            </div>
+        </div>
+    </nav>
+    
     <div class="centro">
         <div style="flex-wrap:wrap;">
 
-                <!-- Primera columna -->
-                <div  style="font-family: 'Tw Cen MT Condensed Extra Bold', 'Tw Cen MT', sans-serif;color: #6C584C ;font-size:180px; text-align: center;" >
-                        EMPRESA
-                </div>
-        
-                <!-- Second Column -->
-                <div >
-                    <div style="flex-wrap:wrap;">
-                        <div>
-                            <form> <input type="text" id="username" placeholder="Usuario"> </form>
-                        </div>
-                        <div>
-                            <form> <input type="password" id="password" placeholder="Contraseña"> </form>
-                        </div>
-                        <div class="text-center">
-                            <form> <input  style= "background-color:#ADC178 ;" type="submit" value="Iniciar sesión"> </form>
-                        </div>      
-                    </div>     
-                </div>
+            <div style="font-family: 'Tw Cen MT Condensed Extra Bold', 'Tw Cen MT', sans-serif; color: #6C584C; font-size:180px; text-align: center;">
+                EMPRESA
+            </div>
+     <div>
+                <!-- Un solo formulario que engloba usuario y contraseña -->
+                <form id="formLogin">
+                    <div>
+                        <input type="email" id="username" placeholder="Correo electrónico" required>
+                    </div>
+                    <div style="margin-top: 10px;">
+                        <input type="password" id="password" placeholder="Contraseña" required>
+                    </div>
+                    <div class="text-center" style="margin-top: 15px;">
+                        <input style="background-color:#ADC178; cursor: pointer;" type="submit" value="Iniciar sesión">
+                    </div>
+                </form>
+                <div style="font-family: 'Tw Cen MT Condensed', 'Tw Cen MT', sans-serif; color: #6C584C; font-size:40px; text-align: center;">
+                                 con
+                            </div>
+                <!-- Botones para Iniciar Sesión / Registro con Google y GitHub -->
+                <div class="text-center" style="margin-top: 15px; display: flex; gap: 10px; justify-content: center;">
+                    <button type="button" onclick="iniciarSesionConGoogle()" style="background-color: #ffffff; color: #757575; padding: 10px 15px; border-radius: 6px; border: 1px solid #dadce0; cursor: pointer; font-size: 14px; font-weight: 500;">
+                        <i class="fa-brands fa-google" style="color: #ea4335; margin-right: 5px;"></i> Google
+                    </button>
 
-                
+                    <button type="button" onclick="iniciarSesionConTelefono()" style="background-color: #24292e; color: white; padding: 10px 15px; border-radius: 6px; border: none; cursor: pointer; font-size: 14px;">
+                        <i class="fa-solid fa-phone" style="margin-right: 5px;"></i> Teléfono
+                    </button>
+                </div>
+                <div id="recaptcha-container"></div>
+
+                <!-- Enlaces de registro y recuperación -->
+                <div class="text-center" style="color: #A98467; margin-top: 20px;">
+                    ¿No tienes cuenta? <a href="nucestudiante.html" style="color: #A98467;"><u>Crea una aquí</u></a>  
+                    ||
+                    <a href="nucestudiante.html" style="color: #A98467;"><u>Olvidé mi contraseña</u></a>
+                </div>      
+            </div>     
+
         </div> 
+    </div>
 
-
-<!-- ... Todo el contenido visual de tu página web ... -->
-
-    <!-- 1. Librerías de Firebase desde la red de Google -->
+    <!-- 1. Librerías de Firebase -->
     <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 
-    <!-- 2. Tu archivo de configuración de Firebase -->
+    <!-- 2. Archivos JS del proyecto -->
     <script src="firebase-config.js"></script>
-
-    <!-- 3. Tu archivo script.js (donde programas las funciones) -->
     <script src="script.js"></script>
 </body>
-
-
 </html>
