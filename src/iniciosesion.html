@@ -1,84 +1,533 @@
 <!DOCTYPE html>
+<html lang="es">
 <head>
-    <title> Inicio Sesión</title>
-    <link rel="stylesheet" href="styles.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <meta charset="UTF-8">
+    <title>Inicio de Sesión - Dromos</title>
+    <style>
+        @font-face {
+            font-family: 'TwCenMTCondensedExtraBold';
+            src: url('TwCenMTCondensedExtraBold.ttf') format('truetype');
+            font-weight: bold;
+        }
 
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #429EA6;
+            font-family: Helvetica, Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* HEADER */
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-family: 'TwCenMTCondensedExtraBold';
+            font-size: 48px;
+            color: #EAF2F5;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 16px;
+            color: #429EA6;
+            font-weight: 500;
+        }
+
+        /* SELECTOR DE TIPO DE USUARIO */
+        .type-selector {
+            display: flex;
+            gap: 30px;
+            margin-bottom: 40px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .type-card {
+            background-color: white;
+            border: 3px solid #2A53B9;
+            border-radius: 15px;
+            padding: 25px;
+            width: 220px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .type-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0px 8px 16px rgba(0,0,0,0.15);
+            border-color: #F87575;
+        }
+
+        .type-card.selected {
+            background-color: #2A53B9;
+            color: white;
+            border-color: #F87575;
+        }
+
+        .type-card h3 {
+            font-family: 'TwCenMTCondensedExtraBold';
+            font-size: 24px;
+            margin-bottom: 10px;
+            color: #2A53B9;
+        }
+
+        .type-card.selected h3 {
+            color: #F87575;
+        }
+
+        .type-card p {
+            font-size: 13px;
+            color: #429EA6;
+            line-height: 1.4;
+        }
+
+        .type-card.selected p {
+            color: white;
+        }
+
+        /* FORMULARIOS */
+        .form-container {
+            background-color: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0px 4px 15px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 400px;
+            display: none;
+        }
+
+        .form-container.active {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .form-container h2 {
+            font-family: 'TwCenMTCondensedExtraBold';
+            font-size: 28px;
+            color: #2A53B9;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            color: #2A53B9;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .form-group input {
+            padding: 12px;
+            border: 2px solid #429EA6;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: Helvetica, Arial, sans-serif;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #2A53B9;
+            box-shadow: 0 0 5px rgba(42, 83, 185, 0.3);
+        }
+
+        /* BOTONES */
+        .form-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background-color: #F87575;
+            color: white;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            background-color: #E05555;
+            transform: translateY(-2px);
+            box-shadow: 0px 4px 10px rgba(248, 117, 117, 0.3);
+        }
+
+        .register-link {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 14px;
+            color: #429EA6;
+        }
+
+        .register-link a {
+            color: #2A53B9;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .register-link a:hover {
+            text-decoration: underline;
+        }
+
+        /* MENSAJES */
+        .message {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+            font-size: 14px;
+        }
+
+        .message.success {
+            background-color: #D4EDDA;
+            color: #155724;
+            border: 1px solid #C3E6CB;
+            display: block;
+        }
+
+        .message.error {
+            background-color: #F8D7DA;
+            color: #721C24;
+            border: 1px solid #F5C6CB;
+            display: block;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            font-size: 14px;
+            color: #429EA6;
+            margin-top: 10px;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 32px;
+            }
+
+            .type-selector {
+                flex-direction: column;
+                gap: 20px;
+            }
+
+            .type-card {
+                width: 100%;
+            }
+
+            .form-container {
+                padding: 25px;
+                max-width: 100%;
+            }
+        }
+    </style>
 </head>
+
 <body>
-    <!--MENÚ-->
-    <nav class="ocultarSeccionNav" id="nav">
-        <i id="mostrarOcultarNav" class="fa-solid fa-bars" style="color:#429EA6; font-size:50px ;"></i>
-        <!-- Tipo 1 -->
-        <div class="header">
 
-            <h2>Furniture333</h2>
-
-
-        </div>
-        <!-- Tipo 2 icono menu -->
-        <div class="seccionNav">
-            <div class="visible">
-                <img src="img/IconoHome.svg" alt="Icono Home" loading="lazy" width="200px" height="300px">
-                <p>Home</p>
-                <img src="img/IconoFlecha.svg" class="abajo" id="desplegar" alt="Icono Flecha" loading="lazy"
-                    width="200px" height="300px">
-            </div>
-        </div>
-    </nav>
-    
-    <div class="centro">
-        <div style="flex-wrap:wrap;">
-
-            <div style="font-family: 'Tw Cen MT Condensed Extra Bold', 'Tw Cen MT', sans-serif; color: #6C584C; font-size:180px; text-align: center;">
-                EMPRESA
-            </div>
-     <div>
-                <!-- Un solo formulario que engloba usuario y contraseña -->
-                <form id="formLogin">
-                    <div>
-                        <input type="email" id="username" placeholder="Correo electrónico" required>
-                    </div>
-                    <div style="margin-top: 10px;">
-                        <input type="password" id="password" placeholder="Contraseña" required>
-                    </div>
-                    <div class="text-center" style="margin-top: 15px;">
-                        <input style="background-color:#ADC178; cursor: pointer;" type="submit" value="Iniciar sesión">
-                    </div>
-                </form>
-                <div style="font-family: 'Tw Cen MT Condensed', 'Tw Cen MT', sans-serif; color: #6C584C; font-size:40px; text-align: center;">
-                                 con
-                            </div>
-                <!-- Botones para Iniciar Sesión / Registro con Google y GitHub -->
-                <div class="text-center" style="margin-top: 15px; display: flex; gap: 10px; justify-content: center;">
-                    <button type="button" onclick="iniciarSesionConGoogle()" style="background-color: #ffffff; color: #757575; padding: 10px 15px; border-radius: 6px; border: 1px solid #dadce0; cursor: pointer; font-size: 14px; font-weight: 500;">
-                        <i class="fa-brands fa-google" style="color: #ea4335; margin-right: 5px;"></i> Google
-                    </button>
-
-                    <button type="button" onclick="iniciarSesionConTelefono()" style="background-color: #24292e; color: white; padding: 10px 15px; border-radius: 6px; border: none; cursor: pointer; font-size: 14px;">
-                        <i class="fa-solid fa-phone" style="margin-right: 5px;"></i> Teléfono
-                    </button>
-                </div>
-                <div id="recaptcha-container"></div>
-
-                <!-- Enlaces de registro y recuperación -->
-                <div class="text-center" style="color: #A98467; margin-top: 20px;">
-                    ¿No tienes cuenta? <a href="nucestudiante.html" style="color: #A98467;"><u>Crea una aquí</u></a>  
-                    ||
-                    <a href="nucestudiante.html" style="color: #A98467;"><u>Olvidé mi contraseña</u></a>
-                </div>      
-            </div>     
-
-        </div> 
+    <!-- HEADER -->
+    <div class="header">
+        <h1>DROMOS</h1>
+        <p>Inicia sesión en tu cuenta</p>
     </div>
 
-    <!-- 1. Librerías de Firebase -->
-    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+    <!-- SELECTOR DE TIPO DE USUARIO -->
+    <div class="type-selector">
+        <div class="type-card" onclick="selectType('pasante')">
+            <h3>👤 Pasante</h3>
+            <p>Accede a tus oportunidades</p>
+        </div>
+        <div class="type-card" onclick="selectType('empresa')">
+            <h3>🏢 Empresa</h3>
+            <p>Gestiona tus pasantías</p>
+        </div>
+    </div>
 
-    <!-- 2. Archivos JS del proyecto -->
-    <script src="firebase-config.js"></script>
-    <script src="script.js"></script>
+    <!-- FORMULARIO PASANTE -->
+    <div class="form-container" id="formPasante">
+        <h2>Pasante</h2>
+        <div class="message" id="messagePasante"></div>
+        
+        <form id="pasanteLoginForm">
+            <div class="form-group">
+                <label for="pasanteUsername">Nombre de Usuario</label>
+                <input 
+                    type="text" 
+                    id="pasanteUsername" 
+                    name="username" 
+                    required 
+                    placeholder="Tu nombre de usuario"
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="pasantePassword">Contraseña</label>
+                <input 
+                    type="password" 
+                    id="pasantePassword" 
+                    name="password" 
+                    required 
+                    placeholder="Tu contraseña"
+                >
+            </div>
+
+            <div class="form-buttons">
+                <button type="submit" class="btn btn-primary">Iniciar Sesión</button>
+            </div>
+        </form>
+
+        <div class="loading" id="loadingPasante">Validando credenciales...</div>
+
+        <div class="register-link">
+            ¿No tienes cuenta? <a href="registro.html">Regístrate aquí</a>
+        </div>
+    </div>
+
+    <!-- FORMULARIO EMPRESA -->
+    <div class="form-container" id="formEmpresa">
+        <h2>Empresa</h2>
+        <div class="message" id="messageEmpresa"></div>
+        
+        <form id="empresaLoginForm">
+            <div class="form-group">
+                <label for="empresaEmail">Email</label>
+                <input 
+                    type="email" 
+                    id="empresaEmail" 
+                    name="email" 
+                    required 
+                    placeholder="Tu email"
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="empresaPassword">Contraseña</label>
+                <input 
+                    type="password" 
+                    id="empresaPassword" 
+                    name="password" 
+                    required 
+                    placeholder="Tu contraseña"
+                >
+            </div>
+
+            <div class="form-buttons">
+                <button type="submit" class="btn btn-primary">Iniciar Sesión</button>
+            </div>
+        </form>
+
+        <div class="loading" id="loadingEmpresa">Validando credenciales...</div>
+
+        <div class="register-link">
+            ¿No tienes cuenta? <a href="registro.html">Regístrate aquí</a>
+        </div>
+    </div>
+
+    <!-- Firebase SDK (v8 compat) -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+    <script src="./firebase-config.js"></script>
+
+    <script>
+        let selectedType = null;
+
+        // Seleccionar tipo de usuario
+        function selectType(type) {
+            selectedType = type;
+            
+            // Actualizar visual de tarjetas
+            document.querySelectorAll('.type-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            event.target.closest('.type-card').classList.add('selected');
+
+            // Mostrar formulario correspondiente
+            document.querySelectorAll('.form-container').forEach(form => {
+                form.classList.remove('active');
+            });
+            
+            if (type === 'pasante') {
+                document.getElementById('formPasante').classList.add('active');
+            } else if (type === 'empresa') {
+                document.getElementById('formEmpresa').classList.add('active');
+            }
+        }
+
+        // Manejar login de pasante
+        document.getElementById('pasanteLoginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const username = document.getElementById('pasanteUsername').value.trim();
+            const password = document.getElementById('pasantePassword').value;
+            const messageDiv = document.getElementById('messagePasante');
+            const loadingDiv = document.getElementById('loadingPasante');
+
+            if (!username || !password) {
+                messageDiv.className = 'message error';
+                messageDiv.textContent = 'Por favor completa todos los campos.';
+                return;
+            }
+
+            loadingDiv.classList.add('active');
+
+            try {
+                // Buscar pasante por username
+                const db = firebase.firestore();
+                const snapshot = await db.collection('pasantes')
+                    .where('username', '==', username)
+                    .get();
+
+                if (snapshot.empty) {
+                    messageDiv.className = 'message error';
+                    messageDiv.textContent = 'Usuario o contraseña incorrectos.';
+                    loadingDiv.classList.remove('active');
+                    return;
+                }
+
+                const pasanteData = snapshot.docs[0].data();
+                const email = pasanteData.email;
+
+                // Intentar autenticar con Firebase Auth
+                const auth = firebase.auth();
+                try {
+                    await auth.signInWithEmailAndPassword(email, password);
+
+                    // Guardar datos en sessionStorage
+                    sessionStorage.setItem('usuario', JSON.stringify({
+                        uid: pasanteData.uid,
+                        tipo: 'pasante',
+                        ...pasanteData
+                    }));
+
+                    messageDiv.className = 'message success';
+                    messageDiv.textContent = '¡Inicio de sesión exitoso! Redirigiendo...';
+                    
+                    setTimeout(() => {
+                        window.location.href = 'principal.html';
+                    }, 1500);
+
+                } catch (authError) {
+                    messageDiv.className = 'message error';
+                    messageDiv.textContent = 'Usuario o contraseña incorrectos.';
+                }
+            } catch (error) {
+                messageDiv.className = 'message error';
+                messageDiv.textContent = 'Error en el inicio de sesión: ' + error.message;
+                console.error('Error:', error);
+            } finally {
+                loadingDiv.classList.remove('active');
+            }
+        });
+
+        // Manejar login de empresa
+        document.getElementById('empresaLoginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const email = document.getElementById('empresaEmail').value.trim();
+            const password = document.getElementById('empresaPassword').value;
+            const messageDiv = document.getElementById('messageEmpresa');
+            const loadingDiv = document.getElementById('loadingEmpresa');
+
+            if (!email || !password) {
+                messageDiv.className = 'message error';
+                messageDiv.textContent = 'Por favor completa todos los campos.';
+                return;
+            }
+
+            loadingDiv.classList.add('active');
+
+            try {
+                // Intentar autenticar con Firebase Auth
+                const auth = firebase.auth();
+                const userCredential = await auth.signInWithEmailAndPassword(email, password);
+
+                // Buscar datos de la empresa en Firestore
+                const db = firebase.firestore();
+                const doc = await db.collection('empresas').doc(userCredential.user.uid).get();
+
+                if (!doc.exists) {
+                    messageDiv.className = 'message error';
+                    messageDiv.textContent = 'Datos de empresa no encontrados.';
+                    loadingDiv.classList.remove('active');
+                    return;
+                }
+
+                const empresaData = doc.data();
+
+                // Guardar datos en sessionStorage
+                sessionStorage.setItem('usuario', JSON.stringify({
+                    uid: userCredential.user.uid,
+                    tipo: 'empresa',
+                    ...empresaData
+                }));
+
+                messageDiv.className = 'message success';
+                messageDiv.textContent = '¡Inicio de sesión exitoso! Redirigiendo...';
+                
+                setTimeout(() => {
+                    window.location.href = 'principal.html';
+                }, 1500);
+
+            } catch (error) {
+                messageDiv.className = 'message error';
+                if (error.code === 'auth/user-not-found') {
+                    messageDiv.textContent = 'Email no encontrado.';
+                } else if (error.code === 'auth/wrong-password') {
+                    messageDiv.textContent = 'Contraseña incorrecta.';
+                } else {
+                    messageDiv.textContent = 'Error en el inicio de sesión: ' + error.message;
+                }
+                console.error('Error:', error);
+            } finally {
+                loadingDiv.classList.remove('active');
+            }
+        });
+    </script>
+
 </body>
 </html>

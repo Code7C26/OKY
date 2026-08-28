@@ -156,6 +156,68 @@
             transition: 0.3s;
         }
 
+        .product-card.expanded {
+            position: fixed;
+            z-index: 100;
+            top: 4vh;
+            left: 5vw;
+            width: 90vw;
+            max-height: 92vh;
+            overflow-y: auto;
+            box-shadow: 0px 18px 45px rgba(0,0,0,0.35);
+        }
+
+        body.detail-open {
+            overflow: hidden;
+        }
+
+        body.detail-open::before {
+            content: '';
+            position: fixed;
+            z-index: 90;
+            inset: 0;
+            background: rgba(12, 24, 54, 0.72);
+        }
+
+        .product-card.expanded .product-img {
+            height: 240px;
+        }
+
+        .detail-close {
+            display: none;
+            position: absolute;
+            z-index: 2;
+            top: 12px;
+            right: 12px;
+            width: 38px;
+            height: 38px;
+            padding: 0;
+            border: 0;
+            border-radius: 50%;
+            background: rgba(12, 24, 54, 0.78);
+            color: white;
+            font-size: 28px;
+            line-height: 1;
+            cursor: pointer;
+        }
+
+        .product-card.expanded .detail-close {
+            display: block;
+        }
+
+        @media (max-width: 700px) {
+            .product-card.expanded {
+                top: 2vh;
+                left: 3vw;
+                width: 94vw;
+                max-height: 96vh;
+            }
+
+            .product-card.expanded .product-img {
+                height: 180px;
+            }
+        }
+
         .product-card:hover {
             transform: translateY(-5px);
             box-shadow: 0px 6px 14px rgba(0,0,0,0.15);
@@ -197,6 +259,28 @@
             background-color: #0C189B;
         }
 
+        .product-details {
+            display: none;
+            margin-top: 18px;
+            padding-top: 16px;
+            border-top: 2px solid #EAF2F5;
+            color: #4A5568;
+            font-size: 15px;
+            line-height: 1.5;
+        }
+
+        .product-card.expanded .product-details {
+            display: block;
+        }
+
+        .product-details p {
+            margin: 7px 0;
+        }
+
+        .product-details strong {
+            color: #0C189B;
+        }
+
         .sidebar.collapsed .menu-item,
         .sidebar.collapsed h2 {
             display: none;
@@ -217,7 +301,7 @@
 
         <h2>DROMOS</h2>
 
-        <div class="profile-box">Mi Perfil</div>
+        <a class="profile-box" href="Mi_perfil.html">Mi Perfil</a>
 
         <a class="menu-item" href="#">Inicio</a>
         <a class="menu-item" href="#">Pasantías</a>
@@ -318,14 +402,59 @@
                 const safeUrl = (typeof rawUrl === 'string') ? rawUrl.replace(/^\"+|\"+$/g, '').replace(/^'+|'+$/g, '') : rawUrl;
 
                 card.innerHTML = `
+                    <button class="detail-close" type="button" aria-label="Cerrar detalles">&times;</button>
                     <img class="product-img" src="${p.image || 'IMG/img1.jpg'}" alt="${p.title}">
                     <div class="product-title">${p.title || 'Sin título'}</div>
                     <div class="product-desc">${p.company || ''} · ${locationText}<br>${p.description || ''}</div>
-                    <a class="product-btn" href="${safeUrl}" target="_blank">Ver más</a>
+                    <button class="product-btn" type="button" aria-expanded="false">Ver más</button>
+                    <div class="product-details">
+                        <p><strong>Duración:</strong> ${p.duration || p.duracion || 'No especificada'}</p>
+                        <p><strong>Horario:</strong> ${p.schedule || p.horario || 'No especificado'}</p>
+                        <p><strong>Ubicación:</strong> ${locationText || 'No especificada'}</p>
+                        <p><strong>Remuneración:</strong> ${p.paid === true || p.remunerada === true || p.remuneracion === 'Paga' ? 'Paga' : (p.paid === false || p.remunerada === false || p.remuneracion === 'No paga' ? 'No paga' : 'No especificada')}</p>
+                        <p><strong>Descripción detallada:</strong> ${p.detailedDescription || p.descripcionDetallada || p.description || 'No disponible'}</p>
+                    </div>
                 `;
+                const detailsButton = card.querySelector('.product-btn');
+                const closeButton = card.querySelector('.detail-close');
+                const closeDetails = () => {
+                    card.classList.remove('expanded');
+                    document.body.classList.remove('detail-open');
+                    detailsButton.setAttribute('aria-expanded', 'false');
+                    detailsButton.textContent = 'Ver más';
+                };
+                detailsButton.addEventListener('click', () => {
+                    const expanded = card.classList.toggle('expanded');
+                    document.body.classList.toggle('detail-open', expanded);
+                    detailsButton.setAttribute('aria-expanded', expanded);
+                    detailsButton.textContent = expanded ? 'Ver menos' : 'Ver más';
+                });
+                closeButton.addEventListener('click', closeDetails);
                 grid.appendChild(card);
             });
         }
+
+        document.addEventListener('keydown', event => {
+            if (event.key !== 'Escape') return;
+            const expandedCard = document.querySelector('.product-card.expanded');
+            if (!expandedCard) return;
+            expandedCard.classList.remove('expanded');
+            document.body.classList.remove('detail-open');
+            const detailsButton = expandedCard.querySelector('.product-btn');
+            detailsButton.setAttribute('aria-expanded', 'false');
+            detailsButton.textContent = 'Ver más';
+        });
+
+        document.addEventListener('click', event => {
+            const expandedCard = document.querySelector('.product-card.expanded');
+            if (expandedCard && !expandedCard.contains(event.target)) {
+                expandedCard.classList.remove('expanded');
+                document.body.classList.remove('detail-open');
+                const detailsButton = expandedCard.querySelector('.product-btn');
+                detailsButton.setAttribute('aria-expanded', 'false');
+                detailsButton.textContent = 'Ver más';
+            }
+        });
 
         document.addEventListener('DOMContentLoaded', loadPasantias);
     </script>
