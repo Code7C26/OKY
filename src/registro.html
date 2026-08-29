@@ -303,33 +303,6 @@
             }
         }
 
-        /* CHECKBOXES PARA ESPECIALIDADES */
-        .checkbox-group {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 12px;
-            margin-top: 10px;
-        }
-
-        .checkbox-item {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .checkbox-item input[type="checkbox"] {
-            width: 18px;
-            height: 18px;
-            cursor: pointer;
-            accent-color: #2A53B9;
-        }
-
-        .checkbox-item label {
-            cursor: pointer;
-            font-size: 14px;
-            color: #2A53B9;
-            margin: 0;
-        }
     </style>
 </head>
 
@@ -478,14 +451,6 @@
             </div>
 
             <div class="form-group">
-                <label>Campos de Especialidad * (selecciona al menos uno)</label>
-                <div class="checkbox-group" id="especialidadesGroup">
-                    <!-- Se cargará dinámicamente desde Firestore -->
-                    <p style="font-size: 12px; color: #999;">Cargando opciones...</p>
-                </div>
-            </div>
-
-            <div class="form-group">
                 <label for="empresaUbicacion">Ubicación (Ciudad/Provincia) *</label>
                 <input 
                     type="text" 
@@ -569,68 +534,6 @@
             }
         }
 
-        // Cargar especialidades para el formulario de empresas
-        async function loadEspecialidades() {
-            try {
-                const db = firebase.firestore();
-                const snapshot = await db.collection('campos').orderBy('nombre').get();
-                const container = document.getElementById('especialidadesGroup');
-                
-                // Limpiar contenedor
-                container.innerHTML = '';
-                
-                if (snapshot.empty) {
-                    container.innerHTML = '<p style="font-size: 12px; color: #999;">No hay opciones disponibles aún</p>';
-                    return;
-                }
-
-                snapshot.forEach(doc => {
-                    const data = doc.data();
-                    const id = `esp-${doc.id}`;
-                    
-                    const item = document.createElement('div');
-                    item.className = 'checkbox-item';
-                    item.innerHTML = `
-                        <input type="checkbox" id="${id}" name="especialidades" value="${data.nombre}">
-                        <label for="${id}">${data.nombre}</label>
-                    `;
-                    container.appendChild(item);
-                });
-            } catch (error) {
-                console.error('Error cargando especialidades:', error);
-                document.getElementById('especialidadesGroup').innerHTML = 
-                    '<p style="font-size: 12px; color: red;">Error al cargar opciones</p>';
-            }
-        }
-
-        // Agregar campos a Firestore (solo si no existen)
-        async function agregarCampos(campos) {
-            try {
-                const db = firebase.firestore();
-                
-                for (const campo of campos) {
-                    // Verificar si el campo ya existe
-                    const existing = await db.collection('campos')
-                        .where('nombre', '==', campo)
-                        .get();
-                    
-                    if (existing.empty) {
-                        // Agregar nuevo campo
-                        await db.collection('campos').add({
-                            nombre: campo,
-                            fechaCreacion: new Date()
-                        });
-                    }
-                }
-
-                // Recargar los selects después de agregar nuevos campos
-                loadCampos();
-                loadEspecialidades();
-            } catch (error) {
-                console.error('Error agregando campos:', error);
-            }
-        }
-
         // Validar que un username de pasante sea único
         async function validarUsernamePasante(username) {
             try {
@@ -684,8 +587,6 @@
                 document.getElementById('formPasante').classList.add('active');
             } else if (type === 'empresa') {
                 document.getElementById('formEmpresa').classList.add('active');
-                // Cargar especialidades cuando se selecciona el formulario de empresa
-                loadEspecialidades();
             }
         }
 
@@ -795,20 +696,10 @@
             const email = document.getElementById('empresaEmail').value.trim();
             const messageDiv = document.getElementById('messageEmpresa');
 
-            // Obtener especialidades seleccionadas
-            const especialidadesCheckboxes = document.querySelectorAll('input[name="especialidades"]:checked');
-            const especialidades = Array.from(especialidadesCheckboxes).map(cb => cb.value);
-
             // Validaciones
             if (!nombre || !password || !actividad || !ubicacion || !personaJuridica || !email) {
                 messageDiv.className = 'message error';
                 messageDiv.textContent = 'Por favor completa todos los campos.';
-                return;
-            }
-
-            if (especialidades.length === 0) {
-                messageDiv.className = 'message error';
-                messageDiv.textContent = 'Por favor selecciona al menos una especialidad.';
                 return;
             }
 
@@ -849,7 +740,6 @@
                     ubicacion: ubicacion,
                     personaJuridica: personaJuridica,
                     email: email,
-                    especialidades: especialidades,
                     fechaRegistro: new Date(),
                     tipo: 'empresa'
                 });

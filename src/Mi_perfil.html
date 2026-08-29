@@ -40,6 +40,8 @@
             font-weight: 700;
             text-decoration: none;
         }
+        .logout-button { background: transparent; color: #d8eeee; padding: 8px 0; }
+        .logout-button:hover { color: white; }
         .topbar nav { display: flex; gap: 18px; }
         .topbar nav a { color: #d8eeee; text-decoration: none; }
         .topbar nav a:hover { color: white; }
@@ -50,11 +52,17 @@
         h1 { font-size: clamp(34px, 5vw, 58px); }
         h2 { font-size: 25px; }
         .intro p { color: var(--muted); margin: 8px 0 0; }
-        .layout { display: grid; gap: 24px; grid-template-columns: minmax(280px, .8fr) minmax(0, 1.2fr); }
+        .layout { display: grid; gap: 24px; grid-template-columns: 1fr; }
+        .profile-panel { min-height: 72vh; }
         .panel { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 26px; box-shadow: 0 12px 30px rgba(23, 50, 77, .06); }
         .panel-header { align-items: start; display: flex; justify-content: space-between; gap: 14px; margin-bottom: 20px; }
         .panel-header h2 { margin: 0; }
         .role-badge { background: #e0f2f0; border-radius: 999px; color: #176f72; font-size: 12px; font-weight: 700; padding: 7px 10px; white-space: nowrap; }
+        .profile-photo-section { align-items: center; border-bottom: 1px solid var(--line); display: grid; gap: 24px; grid-template-columns: 150px 1fr; margin: -26px -26px 28px; padding: 38px 26px 30px; }
+        .profile-photo { background: #dce7e6; border-radius: 50%; height: 150px; width: 150px; }
+        .profile-photo-controls { display: flex; flex-direction: column; gap: 8px; }
+        .profile-photo-section input { margin-top: 7px; width: 70px; }
+        .photo-help { color: var(--muted); font-size: 12px; margin: 6px 0 0; }
         .form-grid { display: grid; gap: 16px; grid-template-columns: 1fr 1fr; }
         .field { display: flex; flex-direction: column; gap: 7px; }
         .field.full { grid-column: 1 / -1; }
@@ -63,6 +71,13 @@
         textarea { min-height: 94px; resize: vertical; }
         input:focus, select:focus, textarea:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(37, 143, 145, .13); outline: 0; }
         .actions { display: flex; gap: 10px; margin-top: 22px; }
+        .change-actions { display: none; gap: 8px; margin-top: 22px; }
+        .change-actions.visible { display: flex; }
+        .field-change-actions { display: none; gap: 6px; margin-top: 8px; }
+        .field-change-actions.visible { display: flex; }
+        .icon-action { align-items: center; border-radius: 50%; display: inline-flex; font-size: 23px; height: 40px; justify-content: center; padding: 0; width: 40px; }
+        .confirm-action { background: #dff2e9; color: #227c64; }
+        .cancel-action { background: #fff0f0; color: #b43f4b; }
         button { border: 0; border-radius: 7px; cursor: pointer; font: inherit; font-weight: 700; padding: 11px 16px; }
         .primary { background: var(--coral); color: white; }
         .primary:hover { background: #e35f68; }
@@ -72,16 +87,33 @@
         .success { color: #227c64; }
         .error { color: #b43f4b; }
         .internship-list { display: grid; gap: 12px; }
+        .saved-panel { grid-column: 1 / -1; }
         .internship { border: 1px solid var(--line); border-left: 4px solid var(--teal); border-radius: 8px; padding: 16px; }
         .internship h3 { font-family: 'Space Grotesk', sans-serif; margin: 0 0 5px; }
         .internship p { color: var(--muted); font-size: 14px; line-height: 1.45; margin: 5px 0; }
         .internship-actions { display: flex; gap: 8px; margin-top: 13px; }
         .internship-actions button { font-size: 12px; padding: 8px 11px; }
+        .notification-list { display: grid; gap: 12px; }
+        .notification { border: 1px solid var(--line); border-left: 4px solid var(--coral); border-radius: 8px; padding: 16px; }
+        .notification h3 { font-family: 'Tw Cen MT Condensed', 'Space Grotesk', sans-serif; margin: 0 0 6px; }
+        .notification p { color: var(--muted); font-size: 14px; line-height: 1.45; margin: 6px 0; }
+        .application-board { display: grid; gap: 14px; grid-template-columns: repeat(4, 1fr); }
+        .board-column { background: #f5f8f7; border-radius: 8px; min-height: 180px; padding: 12px; }
+        .board-column h3 { font-size: 16px; margin: 0 0 12px; }
+        .application-card { background: white; border: 1px solid var(--line); border-radius: 7px; margin-bottom: 10px; padding: 12px; }
+        .application-card p { color: var(--muted); font-size: 13px; line-height: 1.4; margin: 5px 0; }
+        .application-card select, .application-card input { font-size: 12px; margin-top: 8px; padding: 7px; }
+        .stars { color: #d68b00; letter-spacing: 2px; }
+        .review-form { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 12px; }
+        .review-form select, .review-form textarea { margin-top: 6px; }
         .empty, .loading { color: var(--muted); font-size: 14px; }
         .hidden { display: none !important; }
         @media (max-width: 760px) {
             .topbar { align-items: flex-start; flex-direction: column; gap: 12px; }
             .layout, .form-grid { grid-template-columns: 1fr; }
+            .profile-photo-section { align-items: start; grid-template-columns: 82px 1fr; margin: -26px -26px 28px; padding: 28px 20px; }
+            .profile-photo { height: 82px; width: 82px; }
+            .profile-photo-controls { min-width: 0; }
             .field.full { grid-column: auto; }
             main { padding-top: 32px; }
         }
@@ -90,15 +122,12 @@
 <body>
     <header class="topbar">
         <a class="brand" href="principal.html">DROMOS</a>
-        <nav aria-label="Navegación principal">
-            <a href="principal.html">Pasantías</a>
-            <a href="Mi_perfil.html">Mi perfil</a>
-        </nav>
+        <button id="logoutButton" class="logout-button" type="button">Cerrar sesión</button>
     </header>
 
     <main>
         <section class="intro">
-            <div class="eyebrow">Cuenta personal</div>
+            <div id="accountLabel" class="eyebrow">Cuenta de pasante</div>
             <h1>Mi perfil</h1>
             <p id="welcome">Cargando tus datos...</p>
         </section>
@@ -110,14 +139,26 @@
         </div>
 
         <div id="profileContent" class="layout hidden">
-            <section class="panel">
+            <section class="panel profile-panel">
                 <div class="panel-header">
                     <h2>Datos personales</h2>
                     <span id="roleBadge" class="role-badge"></span>
                 </div>
+                <div id="studentRating" class="stars hidden"></div>
+                <div class="profile-photo-section">
+                    <div id="profilePhoto" class="profile-photo" role="img" aria-label="Color de perfil"></div>
+                    <div class="profile-photo-controls">
+                        <label for="profilePhotoInput">Color de perfil</label>
+                        <input id="profilePhotoInput" type="color" value="#429EA6">
+                        <div id="photoActions" class="change-actions">
+                            <button id="confirmPhotoButton" class="icon-action confirm-action" type="button" aria-label="Confirmar color">&#10003;</button>
+                            <button id="cancelPhotoButton" class="icon-action cancel-action" type="button" aria-label="Cancelar cambio de color">&#10005;</button>
+                        </div>
+                    </div>
+                </div>
+                <div id="photoMessage" class="message" role="status"></div>
                 <form id="profileForm">
                     <div id="profileFields" class="form-grid"></div>
-                    <div class="actions"><button class="primary" type="submit">Guardar cambios</button></div>
                     <div id="profileMessage" class="message" role="status"></div>
                 </form>
             </section>
@@ -141,6 +182,21 @@
                     <div id="internshipMessage" class="message" role="status"></div>
                 </form>
                 <div id="internshipList" class="internship-list"><div class="loading">Cargando pasantías...</div></div>
+            </section>
+
+            <section id="notificationsPanel" class="panel saved-panel hidden">
+                <div class="panel-header"><h2>Notificaciones</h2></div>
+                <div id="applicationBoard" class="application-board"><div class="loading">Cargando solicitudes...</div></div>
+            </section>
+
+            <section id="savedPanel" class="panel saved-panel hidden">
+                <div class="panel-header"><h2>Mi carpeta de pasantías</h2></div>
+                <div id="savedList" class="internship-list"><div class="loading">Cargando pasantías guardadas...</div></div>
+            </section>
+
+            <section id="pasanteNotificationsPanel" class="panel saved-panel hidden">
+                <div class="panel-header"><h2>Mis notificaciones</h2></div>
+                <div id="pasanteNotificationsList" class="notification-list"></div>
             </section>
         </div>
     </main>
@@ -187,12 +243,40 @@
                     ['nombre', 'Nombre completo', profile.nombre || '', 'text'],
                     ['username', 'Nombre de usuario', profile.username || '', 'text'],
                     ['campo', 'Campo de interés', profile.campo || '', 'text'],
+                    ['pronombres', 'Pronombres', profile.pronombres || '', 'text'],
+                    ['bio', 'Mini bio', profile.bio || '', 'textarea'],
                     ['email', 'Email', profile.email || currentUser.email || '', 'email']
                 ];
             get('profileFields').innerHTML = fields.map(([id, label, value, type]) => type === 'textarea'
-                ? `<div class="field full"><label for="profile-${id}">${label}</label><textarea id="profile-${id}">${escapeHtml(value)}</textarea></div>`
-                : `<div class="field"><label for="profile-${id}">${label}</label><input id="profile-${id}" type="${type}" value="${escapeHtml(value)}"${id === 'email' ? ' readonly' : ''}></div>`
+                ? `<div class="field full"><label for="profile-${id}">${label}</label><textarea id="profile-${id}">${escapeHtml(value)}</textarea><div class="field-change-actions" data-actions-for="${id}"><button class="icon-action confirm-action" type="button" data-confirm-field="${id}" aria-label="Confirmar cambio">&#10003;</button><button class="icon-action cancel-action" type="button" data-cancel-field="${id}" aria-label="Cancelar cambio">&#10005;</button></div></div>`
+                : `<div class="field"><label for="profile-${id}">${label}</label><input id="profile-${id}" type="${type}" value="${escapeHtml(value)}"${id === 'email' ? ' readonly' : ''}><div class="field-change-actions" data-actions-for="${id}"><button class="icon-action confirm-action" type="button" data-confirm-field="${id}" aria-label="Confirmar cambio">&#10003;</button><button class="icon-action cancel-action" type="button" data-cancel-field="${id}" aria-label="Cancelar cambio">&#10005;</button></div></div>`
             ).join('');
+            get('profileFields').dataset.savedValues = JSON.stringify(Object.fromEntries(fields.map(([id, , value]) => [id, value])));
+        }
+
+        async function renderProfilePhoto(profile) {
+            let color = profile.colorPerfil;
+            if (!color) {
+                color = `hsl(${Math.floor(Math.random() * 360)}, 58%, 58%)`;
+                await firebase.firestore().collection(profileCollection).doc(currentUser.uid).set({ colorPerfil: color }, { merge: true });
+            }
+            get('profilePhoto').style.backgroundColor = color;
+            get('profilePhotoInput').value = color.startsWith('#') ? color : '#429EA6';
+            get('profilePhotoInput').dataset.savedColor = color.startsWith('#') ? color : '#429EA6';
+        }
+
+        async function saveProfilePhoto() {
+            const color = get('profilePhotoInput').value;
+            try {
+                await firebase.firestore().collection(profileCollection).doc(currentUser.uid).set({ colorPerfil: color }, { merge: true });
+                get('profilePhoto').style.backgroundColor = color;
+                get('profilePhotoInput').dataset.savedColor = color;
+                get('photoActions').classList.remove('visible');
+                showMessage(get('photoMessage'), 'Color de perfil actualizado.', 'success');
+            } catch (error) {
+                showMessage(get('photoMessage'), 'No se pudo guardar el color.', 'error');
+                console.error(error);
+            }
         }
 
         async function saveProfile(event) {
@@ -204,6 +288,7 @@
             });
             try {
                 await firebase.firestore().collection(profileCollection).doc(currentUser.uid).set(profile, { merge: true });
+                get('profileFields').dataset.savedValues = JSON.stringify(profile);
                 showMessage(get('profileMessage'), 'Perfil actualizado correctamente.', 'success');
                 get('welcome').textContent = `Hola, ${profile.nombre || 'bienvenido/a'}.`;
             } catch (error) {
@@ -242,6 +327,152 @@
                 .map(document => ({ id: document.id, data: document.data() }))
                 .filter(({ data }) => data.empresaId === currentUser.uid || data.ownerId === currentUser.uid);
             renderInternships();
+        }
+
+        function renderNotifications(documents) {
+            const list = get('applicationBoard');
+            const columns = { nuevo: [], revisada: [], aceptada: [], finalizada: [] };
+            documents.forEach(item => columns[item.data.estado || 'nuevo']?.push(item));
+            list.innerHTML = Object.entries(columns).map(([status, items]) => `
+                <div class="board-column"><h3>${status === 'nuevo' ? 'Nuevo' : status === 'revisada' ? 'Revisadas' : status === 'aceptada' ? 'Aceptadas' : 'Finalizadas'}</h3>
+                    ${items.length ? items.map(({ id, data }) => `
+                        <article class="application-card">
+                            <strong>${escapeHtml(data.pasanteNombre || 'Un pasante')}</strong>
+                            <p>${escapeHtml(data.pasantiaTitulo || 'Sin título')}</p>
+                            <p>${escapeHtml(data.motivo || '')}</p>
+                            <p>${escapeHtml(data.contacto || 'Sin contacto')} · <a href="${escapeHtml(data.cvUrl || '#')}" target="_blank" rel="noopener">CV</a></p>
+                            ${status === 'aceptada' ? `<p>Inicio: ${escapeHtml(data.fechaInicio || 'No indicada')}</p><button class="secondary" type="button" data-finish="${escapeHtml(id)}">Finalizar pasantía</button>` : ''}
+                            <select data-status="${escapeHtml(id)}"><option value="nuevo"${status === 'nuevo' ? ' selected' : ''}>Nuevo</option><option value="revisada"${status === 'revisada' ? ' selected' : ''}>Revisada</option><option value="aceptada"${status === 'aceptada' ? ' selected' : ''}>Aceptada</option><option value="finalizada"${status === 'finalizada' ? ' selected' : ''}>Finalizada</option></select>
+                            ${status === 'aceptada' ? `<input type="date" data-start="${escapeHtml(id)}" value="${escapeHtml(data.fechaInicio || '')}" aria-label="Fecha de inicio">` : ''}
+                            <div class="stars">${'★'.repeat(data.valoracionPasante || 0)}${'☆'.repeat(5 - (data.valoracionPasante || 0))}</div>
+                            ${status === 'finalizada' ? `<div><button class="secondary" type="button" data-rate-student="${escapeHtml(id)}">Valorar pasante</button></div>` : ''}
+                        </article>`).join('') : '<p class="empty">Sin solicitudes</p>'}
+                </div>`).join('');
+        }
+
+        async function loadNotifications() {
+            const snapshot = await firebase.firestore().collection('solicitudes')
+                .where('empresaId', '==', currentUser.uid).get();
+            renderNotifications(snapshot.docs.map(document => ({ id: document.id, data: document.data() })));
+        }
+
+        async function updateApplicationStatus(id, status, startDate) {
+            const data = { estado: status };
+            if (status === 'aceptada' && startDate) data.fechaInicio = startDate;
+            await firebase.firestore().collection('solicitudes').doc(id).update(data);
+            const application = await firebase.firestore().collection('solicitudes').doc(id).get();
+            const applicationData = application.data();
+            if (status === 'aceptada') {
+                await firebase.firestore().collection('pasantes').doc(applicationData.pasanteId).collection('notificaciones').add({
+                    tipo: 'aceptacion', mensaje: `Fuiste aceptado/a en ${applicationData.pasantiaTitulo}.`, fechaInicio: startDate || '', leida: false, fecha: new Date()
+                });
+            }
+            await loadNotifications();
+        }
+
+        async function finishApplication(id) {
+            await firebase.firestore().collection('solicitudes').doc(id).update({ estado: 'finalizada' });
+            await loadNotifications();
+        }
+
+        async function rateStudent(id) {
+            const rating = Number(window.prompt('Puntaje para el pasante (0 a 5):'));
+            if (!Number.isInteger(rating) || rating < 0 || rating > 5) return;
+            await firebase.firestore().collection('solicitudes').doc(id).update({ valoracionPasante: rating });
+            const application = await firebase.firestore().collection('solicitudes').doc(id).get();
+            const data = application.data();
+            await loadNotifications();
+        }
+
+        async function loadPasanteNotifications() {
+            const snapshot = await firebase.firestore().collection('pasantes').doc(currentUser.uid).collection('notificaciones').get();
+            const list = get('pasanteNotificationsList');
+            if (snapshot.empty) {
+                list.innerHTML = '<div class="empty">No tenés notificaciones nuevas.</div>';
+                return;
+            }
+            list.innerHTML = snapshot.docs.map(document => {
+                const data = document.data();
+                return `<article class="notification"><h3>${escapeHtml(data.mensaje || 'Actualización de postulación')}</h3><p>Fecha de inicio: ${escapeHtml(data.fechaInicio || 'No indicada')}</p></article>`;
+            }).join('');
+        }
+
+        async function reviewInternship(event) {
+            event.preventDefault();
+            const form = event.target;
+            const rating = Number(form.rating.value);
+            const text = form.review.value.trim();
+            if (!Number.isInteger(rating) || rating < 0 || rating > 5) return;
+            const internshipRef = firebase.firestore().collection('pasantias').doc(form.dataset.internship);
+            const applicationRef = firebase.firestore().collection('solicitudes').doc(form.dataset.application);
+            await firebase.firestore().runTransaction(async transaction => {
+                const internship = await transaction.get(internshipRef);
+                const data = internship.data() || {};
+                const sum = (data.ratingSum || 0) + rating;
+                const count = (data.ratingCount || 0) + 1;
+                transaction.update(internshipRef, { ratingSum: sum, ratingCount: count, ratingAverage: sum / count });
+                transaction.update(applicationRef, { valoracionPasantia: rating, reseñaPasantia: text });
+            });
+            form.innerHTML = '<p class="success">Reseña guardada.</p>';
+        }
+
+        function renderPasanteApplications(applications) {
+            const list = get('savedList');
+            if (!applications.length) return;
+            const reviews = applications.filter(({ data }) => data.estado === 'finalizada' && data.pasantiaId && !data.valoracionPasantia);
+            if (!reviews.length) return;
+            list.insertAdjacentHTML('afterbegin', reviews.map(({ id, data }) => `<article class="notification"><h3>¿Cómo fue tu experiencia en ${escapeHtml(data.pasantiaTitulo)}?</h3><form class="review-form" data-application="${escapeHtml(id)}" data-internship="${escapeHtml(data.pasantiaId)}"><label>Estrellas</label><select name="rating" required><option value="">Elegí un puntaje</option>${[0,1,2,3,4,5].map(value => `<option value="${value}">${value} estrellas</option>`).join('')}</select><label>Contá tu experiencia (opcional)</label><textarea name="review"></textarea><button class="primary" type="submit">Enviar reseña</button></form></article>`).join(''));
+        }
+
+        async function loadPasanteApplications() {
+            const snapshot = await firebase.firestore().collection('solicitudes').where('pasanteId', '==', currentUser.uid).get();
+            const ratings = snapshot.docs.map(document => document.data().valoracionPasante).filter(value => Number.isInteger(value));
+            if (ratings.length) {
+                const average = ratings.reduce((sum, value) => sum + value, 0) / ratings.length;
+                get('studentRating').textContent = `Valoración como pasante: ${average.toFixed(1)}/5 ${'★'.repeat(Math.round(average))}${'☆'.repeat(5 - Math.round(average))}`;
+                get('studentRating').classList.remove('hidden');
+            }
+            renderPasanteApplications(snapshot.docs.map(document => ({ id: document.id, data: document.data() })));
+        }
+
+        function renderSavedInternships(savedDocuments) {
+            const list = get('savedList');
+            if (!savedDocuments.length) {
+                list.innerHTML = '<div class="empty">Todavía no guardaste ninguna pasantía.</div>';
+                return;
+            }
+            list.innerHTML = savedDocuments.map(({ id, data }) => `
+                <article class="internship">
+                    <h3>${escapeHtml(data.title || 'Sin título')}</h3>
+                    <p>${escapeHtml(data.company || 'Empresa no especificada')} · ${escapeHtml(data.location || 'Sin ubicación')}</p>
+                    <p><strong>${escapeHtml(data.duration || data.duracion || 'Sin duración')}</strong> · ${escapeHtml(data.schedule || data.horario || 'Sin horario')} · ${escapeHtml(data.remuneracion || 'Remuneración no especificada')}</p>
+                    <p>${escapeHtml(data.detailedDescription || data.description || 'Sin descripción')}</p>
+                    <div class="internship-actions"><button class="danger" type="button" data-remove-saved="${escapeHtml(id)}">Quitar de la carpeta</button></div>
+                </article>
+            `).join('');
+        }
+
+        async function loadSavedInternships() {
+            const snapshot = await firebase.firestore().collection('pasantes').doc(currentUser.uid).collection('guardadas').get();
+            renderSavedInternships(snapshot.docs.map(document => ({ id: document.id, data: document.data() })));
+        }
+
+        async function removeSavedInternship(id) {
+            try {
+                await firebase.firestore().collection('pasantes').doc(currentUser.uid).collection('guardadas').doc(id).delete();
+                await loadSavedInternships();
+            } catch (error) {
+                console.error('Error quitando pasantía guardada:', error);
+            }
+        }
+
+        async function logout() {
+            try {
+                await firebase.auth().signOut();
+                window.location.href = 'iniciosesion.html';
+            } catch (error) {
+                console.error('Error cerrando sesión:', error);
+            }
         }
 
         function editInternship(id) {
@@ -314,11 +545,21 @@
                     profileCollection = profile.collection;
                     get('profileContent').classList.remove('hidden');
                     get('roleBadge').textContent = currentRole;
+                    get('accountLabel').textContent = currentRole === 'pasante' ? 'Cuenta de pasante' : 'Cuenta de empresa';
                     get('welcome').textContent = `Hola, ${profile.data.nombre || user.email || 'bienvenido/a'}.`;
                     renderProfileFields(profile.data);
+                    await renderProfilePhoto(profile.data);
                     if (currentRole === 'empresa') {
                         get('companyPanel').classList.remove('hidden');
+                        get('notificationsPanel').classList.remove('hidden');
                         await loadInternships();
+                        await loadNotifications();
+                    } else if (currentRole === 'pasante') {
+                        get('savedPanel').classList.remove('hidden');
+                        get('pasanteNotificationsPanel').classList.remove('hidden');
+                        await loadSavedInternships();
+                        await loadPasanteNotifications();
+                        await loadPasanteApplications();
                     }
                 } catch (error) {
                     get('welcome').textContent = 'No se pudieron cargar tus datos.';
@@ -328,12 +569,65 @@
         }
 
         get('profileForm').addEventListener('submit', saveProfile);
+        get('logoutButton').addEventListener('click', logout);
+        get('profilePhotoInput').addEventListener('input', () => {
+            get('profilePhoto').style.backgroundColor = get('profilePhotoInput').value;
+            get('photoActions').classList.add('visible');
+        });
+        get('confirmPhotoButton').addEventListener('click', saveProfilePhoto);
+        get('cancelPhotoButton').addEventListener('click', () => {
+            const savedColor = get('profilePhotoInput').dataset.savedColor;
+            get('profilePhotoInput').value = savedColor;
+            get('profilePhoto').style.backgroundColor = savedColor;
+            get('photoActions').classList.remove('visible');
+        });
+        get('profileFields').addEventListener('input', event => {
+            const field = event.target;
+            if (!field.id.startsWith('profile-')) return;
+            const key = field.id.replace('profile-', '');
+            const actions = get('profileFields').querySelector(`[data-actions-for="${key}"]`);
+            if (actions) actions.classList.add('visible');
+        });
+        get('profileFields').addEventListener('click', async event => {
+            const key = event.target.dataset.confirmField || event.target.dataset.cancelField;
+            if (!key) return;
+            const field = get(`profile-${key}`);
+            const actions = get('profileFields').querySelector(`[data-actions-for="${key}"]`);
+            const savedValues = JSON.parse(get('profileFields').dataset.savedValues || '{}');
+            if (event.target.dataset.cancelField) {
+                field.value = savedValues[key] || '';
+                actions.classList.remove('visible');
+                return;
+            }
+            const value = field.value.trim();
+            await firebase.firestore().collection(profileCollection).doc(currentUser.uid).set({ [key]: value }, { merge: true });
+            savedValues[key] = value;
+            get('profileFields').dataset.savedValues = JSON.stringify(savedValues);
+            actions.classList.remove('visible');
+            showMessage(get('profileMessage'), 'Cambio guardado.', 'success');
+        });
         get('newInternshipButton').addEventListener('click', () => get('internshipForm').classList.remove('hidden'));
         get('cancelInternshipButton').addEventListener('click', resetInternshipForm);
         get('internshipForm').addEventListener('submit', saveInternship);
         get('internshipList').addEventListener('click', event => {
             if (event.target.dataset.edit) editInternship(event.target.dataset.edit);
             if (event.target.dataset.delete) deleteInternship(event.target.dataset.delete);
+        });
+        get('savedList').addEventListener('click', event => {
+            if (event.target.dataset.removeSaved) removeSavedInternship(event.target.dataset.removeSaved);
+        });
+        get('applicationBoard').addEventListener('change', event => {
+            if (event.target.dataset.status) {
+                const start = get('applicationBoard').querySelector(`[data-start="${event.target.dataset.status}"]`);
+                updateApplicationStatus(event.target.dataset.status, event.target.value, start ? start.value : '');
+            }
+        });
+        get('applicationBoard').addEventListener('click', event => {
+            if (event.target.dataset.finish) finishApplication(event.target.dataset.finish);
+            if (event.target.dataset.rateStudent) rateStudent(event.target.dataset.rateStudent);
+        });
+        get('savedList').addEventListener('submit', event => {
+            if (event.target.classList.contains('review-form')) reviewInternship(event);
         });
         initialize();
     </script>
