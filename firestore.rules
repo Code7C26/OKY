@@ -29,5 +29,25 @@ service cloud.firestore {
       allow update, delete: if request.auth != null &&
         (resource.data.empresaId == request.auth.uid || resource.data.ownerId == request.auth.uid);
     }
+
+    match /pasantes/{userId}/guardadas/{internshipId} {
+      allow read, create, update, delete: if request.auth != null && request.auth.uid == userId;
+    }
+
+    match /solicitudes/{solicitudId} {
+      allow create: if request.auth != null &&
+        request.resource.data.pasanteId == request.auth.uid;
+      allow read: if request.auth != null &&
+        (resource.data.pasanteId == request.auth.uid || resource.data.empresaId == request.auth.uid);
+      allow update: if request.auth != null &&
+        (resource.data.empresaId == request.auth.uid ||
+        (resource.data.pasanteId == request.auth.uid &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['valoracionPasantia', 'reseñaPasantia'])));
+    }
+
+    match /pasantes/{userId}/notificaciones/{notificationId} {
+      allow read, update, delete: if request.auth != null && request.auth.uid == userId;
+      allow create: if request.auth != null;
+    }
   }
 }
