@@ -1,17 +1,185 @@
 <!DOCTYPE html>
 
 <head>
-
-    <title> DROMOS - OKY </title>
-    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    <link rel="stylesheet" href="styles.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <title> DROMOS - OKY </title>
+    <style>
+        @font-face {
+            font-family: 'TwCenMTCondensedExtraBold';
+            src: url('TwCenMTCondensedExtraBold.ttf') format('truetype');
+            font-weight: bold;
+        }
 
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body{
+            margin: 0;
+            padding: 0;
+            background-color:  #429EA6 ;
+            font-size: 20px;
+            text-align: center;
+            overflow-x: hidden;
+        }
+        .centro {
+            margin-top: 0;
+            top:0;
+            position: relative;
+            display:flex;
+            /* style=" flex-direction: row; */
+            justify-content: flex-start;   /* justifica en horizontal */
+            align-items: center;       /* ""           vertical */
+            height: 100vh;             /*para q ocupe toda la pantalla */
+            min-height: 100vh; /* Permite que el contenido respire sin romperse */
+            padding-top: 0;  /* Espacio libre para evitar colisión con el menú flotante */
+            box-sizing: border-box;
+        }
 
+        .encabezado-logo {
+            display: flex;
+            justify-content: space-around; /* Distribuye los elementos hacia los extremos */
+            align-items: center;            /* Centra los elementos verticalmente */
+            flex-direction: column;
+            width: 100vw;
+            margin-left: calc(-50vw + 50%);
+            margin-right: calc(-50vw + 50%);
+            margin-top: 0;
+            margin-bottom: 20px;
+            background-color: #EAF2F5;
+            box-sizing: border-box;         /* Asegura que el padding no rompa el ancho total */
+            padding: 50px 40px
+        }
+        
+        /*menu horizontal*/
+        nav {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px; /* Separación entre el menú y el logo */
+        }
+        ul.menu-animado { 
+            margin: auto 0; 
+            padding: 0; 
+            list-style: none; 
+            display: flex;
+            width: 600px;
+            justify-content: center;
+            gap: 20px;
+            text-align: center;
+        }
+        ul.menu-animado li{ 
+            display: inline-block; 
+            position: relative; 
+        }
+        ul.menu-animado a {
+            color: #429EA6;
+            font-weight: 700;
+            font-size: 14px;
+            text-transform: uppercase;
+            text-decoration: none;
+            letter-spacing: 0.15em;
+            display: inline-block;
+            padding: 8px 16px;
+            position: relative;
+        }
+        ul.menu-animado a:after {    
+            background: none repeat scroll 0 0 transparent;
+            bottom: 0;
+            content: "";
+            display: block;
+            height: 3px;
+            left: 50%;
+            position: absolute;
+            background:  #F87575;
+            transition: width 0.3s ease 0s, left 0.3s ease 0s;
+            width: 0;
+        }
+        ul.menu-animado a:hover:after { 
+            width: 100%; 
+            left: 0; 
+        }
+        @media screen and (max-height: 300px) {
+            ul {
+                margin-top: 40px;
+            }
+        }
+        .contenido-marca {
+            display: flex;
+            flex-direction: row; /* Fuerza el orden horizontal: Logo -> Textos -> Botón */
+            justify-content: space-between; /* Distribuye espacio entre los 3 bloques */
+            align-items: center;
+            width: 100%;
+            max-width: 1300px;
+        }
+        /* Control de tamaño del logo */
+        .logo-oky {
+            width: 300px; /* Cambia este valor para hacer el logo más grande o pequeño */
+        }
+        .texto-marca {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+        .subtitulo {
+            font-family: 'Avenir Next', 'Avenir', 'Montserrat', Arial, sans-serif;
+            font-size: 30px;       /* Tamaño grande para destacar como logo */
+            font-weight: 600;        /* Extra bold (o usa 'bold' / 900) */
+            letter-spacing: 1.5px;   /* Un ligero espaciado entre letras le da un toque distintivo */
+            text-transform: uppercase;
+            color: #4f72ca;
+            margin: 10px 0;
+        }
+        .titulo {
+            font-family: 'Avenir Next', 'Avenir', 'Montserrat', Arial, sans-serif;
+            font-size: 100px;       /* Tamaño grande para destacar como logo */
+            font-weight: 800;        /* Extra bold (o usa 'bold' / 900) */
+            letter-spacing: 1.5px;   /* Un ligero espaciado entre letras le da un toque distintivo */
+            text-transform: uppercase;
+            color: #2A53B9;
+            margin: 10px 0;
+        }
+
+        .eslogan {
+            font-family: 'Avenir Next', 'Avenir', 'Montserrat', Arial, sans-serif;
+            font-size: 20px;       /* Tamaño grande para destacar como logo */
+            font-weight: 800;        /* Extra bold (o usa 'bold' / 900) */
+            letter-spacing: 1.5px;   /* Un ligero espaciado entre letras le da un toque distintivo */
+            text-transform: uppercase;
+            color: #4f72ca;
+            margin: 0px 0;
+        }
+        button.button {
+            padding: 1.1em 2.8em;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 2.5px;
+            font-weight: 700;
+            color: #000;
+            background-color: #fff;
+            border: none;
+            border-radius: 45px;
+            box-shadow: 0px 8px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease 0s;
+            cursor: pointer;
+            outline: none;
+            margin-top: 10px;
+        }
+
+        button.button:hover {
+            background-color: #23c483;
+            box-shadow: 0px 15px 20px rgba(46, 229, 157, 0.4);
+            color: #fff;
+            transform: translateY(-3px);
+        }
+
+        button.button:active {
+            transform: translateY(-1px);
+        }
+    </style>
 
 </head>
 
@@ -20,43 +188,28 @@
     <script src="script.js" defer></script>
 
     <div class="centro">
-        <div style="flex-wrap:wrap;">
-            <nav class="menu-horizontal">
-                    <div class="menu-opciones">
-                        <a href="#">Diseño</a>
-                        <a href="#">Producto</a>
-                        <a href="#">Planes</a>
-                        <a href="#">Empresas</a>
-                        <a href="#">Educación</a>
-                        <a href="#">Ayuda</a>
-                     </div>
-                </nav>
-
-            <div class="encabezado-logo">
+        <div class="encabezado-logo">
+             <nav>
+                <ul class="menu-animado">
+                    <li><a href="#">About</a></li>
+                    <li><a href="#">Portfolio</a></li>
+                    <li><a href="#">Blog</a></li>
+                    <li><a href="#">Contact</a></li>
+                </ul>
+            </nav>
+                <!-- MENÚ COLOCADO EN LA PARTE SUPERIOR -->
+            <div class="contenido-marca">
                 <img src="img/LOGOOKIIIIconcolores.svg" alt="Logo OKY" class="logo-oky">
+
                 <div class="texto-marca">
                     <span class="subtitulo">¿Quiénes somos?</span>
                     <h1 class="titulo">DROMOS</h1>
                     <span class="eslogan">El camino entre tu potencial y tu futuro.</span>
                 </div>
             </div>
-
-
-            <!-- Primera columna -->
-            <div style="font-family: 'Tw Cen MT Condensed Extra Bold', 'Tw Cen MT', sans-serif;color: #2A53B9;font-size:40px; text-align: center;">
-                ¿QUIÉN ERES?
-            </div>
-
-            <!-- Second Column -->
-            <div>
-                <a href="sesiónempresa.html"><button class="botonperfil"> Empresa </button></a>
-                <a href="sesionestudiante.html"> <button class="botonperfil"> Estudiante </button></a>
-            </div>
-        </div>
-
-
-
-    </div>
+                 <button class="button" role="button">¡Empieza aquí! <a href="iniciosesion.html"></a></button>
+                 
+           
 
 
 
@@ -77,3 +230,4 @@
 </body>
 
 </html>
+
