@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-
+<html lang="es">
 <head>
-     <meta charset="UTF-8">
+    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title> DROMOS - OKY </title>
+    <title>DROMOS - OKY</title>
     <style>
         @font-face {
             font-family: 'TwCenMTCondensedExtraBold';
@@ -16,32 +16,31 @@
             padding: 0;
             box-sizing: border-box;
         }
-        body{
+        body {
             margin: 0;
             padding: 0;
-            background-color:  #429EA6 ;
+            background-color: #429EA6;
             font-size: 20px;
             text-align: center;
             overflow-x: hidden;
         }
         .centro {
             margin-top: 0;
-            top:0;
+            top: 0;
             position: relative;
-            display:flex;
-            /* style=" flex-direction: row; */
-            justify-content: flex-start;   /* justifica en horizontal */
-            align-items: center;       /* ""           vertical */
-            height: 100vh;             /*para q ocupe toda la pantalla */
-            min-height: 100vh; /* Permite que el contenido respire sin romperse */
-            padding-top: 0;  /* Espacio libre para evitar colisión con el menú flotante */
+            display: flex;
+            justify-content: flex-start;
+            align-items: center;
+            height: 100vh;
+            min-height: 100vh;
+            padding-top: 0;
             box-sizing: border-box;
         }
 
         .encabezado-logo {
             display: flex;
-            justify-content: space-around; /* Distribuye los elementos hacia los extremos */
-            align-items: center;            /* Centra los elementos verticalmente */
+            justify-content: space-around;
+            align-items: center;
             flex-direction: column;
             width: 100vw;
             margin-left: calc(-50vw + 50%);
@@ -49,33 +48,34 @@
             margin-top: 0;
             margin-bottom: 20px;
             background-color: #EAF2F5;
-            box-sizing: border-box;         /* Asegura que el padding no rompa el ancho total */
-            padding: 50px 40px
+            box-sizing: border-box;
+            padding: 50px 40px;
+            min-height: 100vh;
         }
         
-        /*menu horizontal*/
+        /* Menú horizontal */
         nav {
             width: 100%;
             display: flex;
             justify-content: center;
-            margin-bottom: 20px; /* Separación entre el menú y el logo */
+            margin-bottom: 20px;
         }
         ul.menu-animado { 
             margin: auto 0; 
             padding: 0; 
             list-style: none; 
             display: flex;
-            width: 600px;
+            width: 700px;
             justify-content: center;
             gap: 20px;
             text-align: center;
         }
-        ul.menu-animado li{ 
+        ul.menu-animado li { 
             display: inline-block; 
             position: relative; 
         }
         ul.menu-animado a {
-            color: #429EA6;
+            color: #2A53B9;
             font-weight: 700;
             font-size: 14px;
             text-transform: uppercase;
@@ -84,6 +84,7 @@
             display: inline-block;
             padding: 8px 16px;
             position: relative;
+            cursor: pointer;
         }
         ul.menu-animado a:after {    
             background: none repeat scroll 0 0 transparent;
@@ -93,30 +94,28 @@
             height: 3px;
             left: 50%;
             position: absolute;
-            background:  #F87575;
+            background: #F87575;
             transition: width 0.3s ease 0s, left 0.3s ease 0s;
             width: 0;
         }
-        ul.menu-animado a:hover:after { 
+        ul.menu-animado a:hover:after,
+        ul.menu-animado a.activo:after { 
             width: 100%; 
             left: 0; 
         }
-        @media screen and (max-height: 300px) {
-            ul {
-                margin-top: 40px;
-            }
-        }
+
+        /* Contenido principal */
         .contenido-marca {
             display: flex;
-            flex-direction: row; /* Fuerza el orden horizontal: Logo -> Textos -> Botón */
-            justify-content: space-between; /* Distribuye espacio entre los 3 bloques */
+            flex-direction: row;
+            justify-content: space-between;
             align-items: center;
             width: 100%;
             max-width: 1300px;
         }
-        /* Control de tamaño del logo */
         .logo-oky {
-            width: 300px; /* Cambia este valor para hacer el logo más grande o pequeño */
+            width: 300px;
+            margin-left: 80px;
         }
         .texto-marca {
             display: flex;
@@ -126,28 +125,27 @@
         }
         .subtitulo {
             font-family: 'Avenir Next', 'Avenir', 'Montserrat', Arial, sans-serif;
-            font-size: 30px;       /* Tamaño grande para destacar como logo */
-            font-weight: 600;        /* Extra bold (o usa 'bold' / 900) */
-            letter-spacing: 1.5px;   /* Un ligero espaciado entre letras le da un toque distintivo */
+            font-size: 30px;
+            font-weight: 600;
+            letter-spacing: 1.5px;
             text-transform: uppercase;
-            color: #4f72ca;
+            color: #F87575;
             margin: 10px 0;
         }
         .titulo {
             font-family: 'Avenir Next', 'Avenir', 'Montserrat', Arial, sans-serif;
-            font-size: 100px;       /* Tamaño grande para destacar como logo */
-            font-weight: 800;        /* Extra bold (o usa 'bold' / 900) */
-            letter-spacing: 1.5px;   /* Un ligero espaciado entre letras le da un toque distintivo */
+            font-size: 100px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
             text-transform: uppercase;
-            color: #2A53B9;
+            color: #429EA6;
             margin: 10px 0;
         }
-
         .eslogan {
             font-family: 'Avenir Next', 'Avenir', 'Montserrat', Arial, sans-serif;
-            font-size: 20px;       /* Tamaño grande para destacar como logo */
-            font-weight: 800;        /* Extra bold (o usa 'bold' / 900) */
-            letter-spacing: 1.5px;   /* Un ligero espaciado entre letras le da un toque distintivo */
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
             text-transform: uppercase;
             color: #4f72ca;
             margin: 0px 0;
@@ -168,66 +166,136 @@
             outline: none;
             margin-top: 10px;
         }
-
         button.button:hover {
-            background-color: #23c483;
-            box-shadow: 0px 15px 20px rgba(46, 229, 157, 0.4);
+            background-color: #4f72ca;
+            box-shadow: 0px 15px 20px rgba(42, 83, 185, 0.4);
             color: #fff;
             transform: translateY(-3px);
         }
 
-        button.button:active {
-            transform: translateY(-1px);
+        /* --- VISTAS DE CONTENIDO --- */
+        .seccion-contenido {
+            display: none; /* Ocultas por defecto */
+            max-width: 900px;
+            margin: auto;
+            padding: 40px 20px;
+        }
+        .seccion-contenido p {
+            font-family: 'Avenir Next', 'Avenir', 'Montserrat', Arial, sans-serif;
+            font-size: 26px;
+            line-height: 1.6;
+            color: #2A53B9;
+            font-weight: 600;
+            text-align: center;
+        }
+        .seccion-contenido a {
+            color: #F87575;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        .seccion-contenido a:hover {
+            text-decoration: underline;
         }
     </style>
-
 </head>
 
 <body>
 
-    <script src="script.js" defer></script>
-
     <div class="centro">
         <div class="encabezado-logo">
-             <nav>
+            <nav>
                 <ul class="menu-animado">
-                    <li><a href="#">About</a></li>
-                    <li><a href="#">Portfolio</a></li>
-                    <li><a href="#">Blog</a></li>
-                    <li><a href="#">Contact</a></li>
+                    <li><a class="nav-link" data-target="vista-nosotros">Acerca de nosotros</a></li>
+                    <li><a class="nav-link" data-target="vista-clientes">Clientes</a></li>
+                    <li><a class="nav-link" data-target="vista-blog">Blog</a></li>
+                    <li><a class="nav-link" data-target="vista-contacto">Contacto</a></li>
                 </ul>
             </nav>
-                <!-- MENÚ COLOCADO EN LA PARTE SUPERIOR -->
-            <div class="contenido-marca">
-                <img src="img/LOGOOKIIIIconcolores.svg" alt="Logo OKY" class="logo-oky">
 
-                <div class="texto-marca">
-                    <span class="subtitulo">¿Quiénes somos?</span>
-                    <h1 class="titulo">DROMOS</h1>
-                    <span class="eslogan">El camino entre tu potencial y tu futuro.</span>
+            <!-- VISTA PRINCIPAL ORIGINAL (INDEX) -->
+            <div id="vista-principal" style="width: 100%; display: flex; flex-direction: column; align-items: center;">
+                <div class="contenido-marca">
+                    <img src="img/LOGOOKIIIIconcolores.svg" alt="Logo OKY" class="logo-oky">
+
+                    <div class="texto-marca">
+                        <span class="subtitulo">¿Quiénes somos?</span>
+                        <h1 class="titulo">DROMOS</h1>
+                        <span class="eslogan">El camino entre tu potencial y tu futuro.</span>
+                    </div>
                 </div>
+                <a href="iniciosesion.html">
+                    <button class="button" role="button">¡Empieza aquí!</button>
+                </a>
             </div>
-                 <button class="button" role="button">¡Empieza aquí! <a href="iniciosesion.html"></a></button>
-                 
-           
 
+            <!-- VISTA: ACERCA DE NOSOTROS -->
+            <div id="vista-nosotros" class="seccion-contenido">
+                <p>
+                    Somos una empresa que busca garantizar una buena experiencia en tus primeras pasantías laborales, para que como estudiante te concentres en elegir tu trabajo ideal mientras que nosotros hacemos el match con tu empresa elegida. Y si sos el empresario nos encargamos de difundir tu trabajo e imagen.
+                </p>
+            </div>
 
+            <!-- VISTA: CLIENTES -->
+            <div id="vista-clientes" class="seccion-contenido">
+                <p>
+                    Esta empresa está dirigida especialmente hacia estudiantes de secundaria, empresas, PyMEs, emprendimientos u otro tipo de trabajo.
+                </p>
+            </div>
 
+            <!-- VISTA: BLOG -->
+            <div id="vista-blog" class="seccion-contenido">
+                <p>
+                    ¡Bienvenido a nuestro blog! Próximamente compartiremos artículos, noticias y consejos para potenciar tu carrera e imagen profesional.
+                </p>
+            </div>
 
+            <!-- VISTA: CONTACTO -->
+            <div id="vista-contacto" class="seccion-contenido">
+                <p>
+                    Puedes conectarte con nosotros a través de nuestras redes sociales:<br><br>
+                    <a href="https://www.instagram.com/dromos.oky/" target="_blank">Instagram</a> | 
+                    <a href="#" target="_blank">Facebook</a>
+                </p>
+            </div>
 
-    <!-- ... Todo el contenido visual de tu página web ... -->
+        </div>
+    </div>
 
-    <!-- 1. Librerías de Firebase desde la red de Google -->
+    <!-- Firebase y Scripts -->
     <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
-
-    <!-- 2. Tu archivo de configuración de Firebase -->
     <script src="firebase-config.js"></script>
+    
+    <!-- Lógica de navegación unificada -->
+    <script>
+        const navLinks = document.querySelectorAll('.nav-link');
+        const vistaPrincipal = document.getElementById('vista-principal');
+        const secciones = document.querySelectorAll('.seccion-contenido');
 
-    <!-- 3. Tu archivo script.js (donde programas las funciones) -->
+        navLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                const targetId = link.getAttribute('data-target');
+                const targetSeccion = document.getElementById(targetId);
+
+                // Si la sección elegida ya está visible, volvemos a la vista principal
+                if (targetSeccion.style.display === 'block') {
+                    targetSeccion.style.display = 'none';
+                    vistaPrincipal.style.display = 'flex';
+                    link.classList.remove('activo');
+                } else {
+                    // Ocultamos el index y todas las secciones descriptivas
+                    vistaPrincipal.style.display = 'none';
+                    secciones.forEach(sec => sec.style.display = 'none');
+                    navLinks.forEach(l => l.classList.remove('activo'));
+
+                    // Mostramos solo la sección seleccionada
+                    targetSeccion.style.display = 'block';
+                    link.classList.add('activo');
+                }
+            });
+        });
+    </script>
     <script src="script.js"></script>
 </body>
-
 </html>
-
