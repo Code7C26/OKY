@@ -7,7 +7,7 @@
     <style>
         @font-face {
             font-family: 'TwCenMTCondensedExtraBold';
-            src: url('TwCenMTCondensedExtraBold.ttf') format('truetype');
+            src: url('fonts/TwCenMtCondensedExtraBold.ttf') format('truetype');
             font-weight: bold;
         }
 
@@ -16,16 +16,17 @@
             padding: 0;
             box-sizing: border-box;
         }
-        body {
+        body{
             margin: 0;
             padding: 0;
-            background-color: #429EA6;
+            background-color:  #429EA6 ;
             font-size: 20px;
             text-align: center;
             overflow-x: hidden;
+            font-family: Arial, sans-serif;
         }
         .centro {
-            margin-top: 0;
+            margin-top: 80px;
             top: 0;
             position: relative;
             display: flex;
@@ -59,16 +60,26 @@
             display: flex;
             justify-content: center;
             margin-bottom: 20px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background-color: #EAF2F5;
+            z-index: 1000;
+            padding: 15px 0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
         }
         ul.menu-animado { 
             margin: auto 0; 
             padding: 0; 
             list-style: none; 
             display: flex;
-            width: 700px;
+            width: auto;
+            max-width: 90vw;
             justify-content: center;
-            gap: 20px;
+            gap: 15px;
             text-align: center;
+            white-space: nowrap;
         }
         ul.menu-animado li { 
             display: inline-block; 
@@ -124,27 +135,27 @@
             text-align: center;
         }
         .subtitulo {
-            font-family: 'Avenir Next', 'Avenir', 'Montserrat', Arial, sans-serif;
+            font-family: 'TwCenMTCondensedExtraBold', Arial, sans-serif;
             font-size: 30px;
-            font-weight: 600;
+            font-weight: 700;
             letter-spacing: 1.5px;
             text-transform: uppercase;
             color: #F87575;
             margin: 10px 0;
         }
         .titulo {
-            font-family: 'Avenir Next', 'Avenir', 'Montserrat', Arial, sans-serif;
+            font-family: 'TwCenMTCondensedExtraBold', Arial, sans-serif;
             font-size: 100px;
-            font-weight: 800;
+            font-weight: 700;
             letter-spacing: 1.5px;
             text-transform: uppercase;
             color: #429EA6;
             margin: 10px 0;
         }
         .eslogan {
-            font-family: 'Avenir Next', 'Avenir', 'Montserrat', Arial, sans-serif;
+            font-family: 'TwCenMTCondensedExtraBold', Arial, sans-serif;
             font-size: 20px;
-            font-weight: 800;
+            font-weight: 700;
             letter-spacing: 1.5px;
             text-transform: uppercase;
             color: #4f72ca;
@@ -181,11 +192,11 @@
             padding: 40px 20px;
         }
         .seccion-contenido p {
-            font-family: 'Avenir Next', 'Avenir', 'Montserrat', Arial, sans-serif;
+            font-family: Arial, sans-serif;
             font-size: 26px;
             line-height: 1.6;
             color: #2A53B9;
-            font-weight: 600;
+            font-weight: 400;
             text-align: center;
         }
         .seccion-contenido a {
@@ -205,6 +216,7 @@
         <div class="encabezado-logo">
             <nav>
                 <ul class="menu-animado">
+                    <li><a class="nav-link" data-target="vista-principal">Inicio</a></li>
                     <li><a class="nav-link" data-target="vista-nosotros">Acerca de nosotros</a></li>
                     <li><a class="nav-link" data-target="vista-clientes">Clientes</a></li>
                     <li><a class="nav-link" data-target="vista-blog">Blog</a></li>
