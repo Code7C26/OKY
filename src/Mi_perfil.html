@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mi perfil - Dromos</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css">
     <style>
         @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap');
         
@@ -22,6 +23,17 @@
             --blue: #2a53b9;
             --coral: #f87575;
             --line: #dce7e6;
+            --nav-bg: #17324d;
+        }
+
+        [data-theme="dark"] {
+            --ink: #edf5f5;
+            --muted: #a9bec3;
+            --paper: #12191f;
+            --card: #1d282f;
+            --teal: #67c8c1;
+            --line: #35464e;
+            --nav-bg: #0c1217;
         }
 
         * { box-sizing: border-box; }
@@ -30,10 +42,11 @@
             background: var(--paper);
             color: var(--ink);
             font-family: Arial, sans-serif;
+            transition: background-color .2s ease, color .2s ease;
         }
         .topbar {
             align-items: center;
-            background: var(--ink);
+            background: var(--nav-bg);
             color: white;
             display: flex;
             justify-content: space-between;
@@ -48,6 +61,9 @@
         }
         .logout-button { background: transparent; color: #d8eeee; padding: 8px 0; }
         .logout-button:hover { color: white; }
+        .theme-toggle { background: transparent; color: #d8eeee; padding: 8px 10px; }
+        .theme-toggle:hover { color: white; background: rgba(255, 255, 255, .1); }
+        .topbar-actions { align-items: center; display: flex; gap: 12px; }
         .topbar nav { display: flex; gap: 18px; }
         .topbar nav a { color: #d8eeee; text-decoration: none; }
         .topbar nav a:hover { color: white; }
@@ -65,10 +81,21 @@
         .panel-header h2 { margin: 0; }
         .role-badge { background: #e0f2f0; border-radius: 999px; color: #176f72; font-size: 12px; font-weight: 700; padding: 7px 10px; white-space: nowrap; }
         .profile-photo-section { align-items: center; border-bottom: 1px solid var(--line); display: grid; gap: 24px; grid-template-columns: 150px 1fr; margin: -26px -26px 28px; padding: 38px 26px 30px; }
-        .profile-photo { background: #dce7e6; border-radius: 50%; height: 150px; width: 150px; }
+        .profile-photo { background: #dce7e6 center / cover no-repeat; border-radius: 50%; height: 150px; width: 150px; }
         .profile-photo-controls { display: flex; flex-direction: column; gap: 8px; }
-        .profile-photo-section input { margin-top: 7px; width: 70px; }
+        .file-picker { align-items: center; background: #eef6f5; border: 1px solid #b9cece; border-radius: 8px; color: var(--ink); cursor: pointer; display: inline-flex; font-size: 13px; font-weight: 700; gap: 8px; justify-content: center; margin-top: 7px; max-width: 280px; padding: 11px 14px; transition: border-color .2s, background .2s; width: 100%; }
+        .file-picker:hover { background: #e0f0ef; border-color: var(--teal); }
+        .file-picker input { height: 1px; opacity: 0; overflow: hidden; position: absolute; width: 1px; }
         .photo-help { color: var(--muted); font-size: 12px; margin: 6px 0 0; }
+        .photo-editor { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; margin-top: 14px; max-width: 420px; overflow: hidden; padding: 12px; }
+        .photo-editor img { display: block; max-height: 300px; max-width: 100%; width: 100%; }
+        .photo-editor-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
+        .upload-grid { display: grid; gap: 14px; grid-template-columns: repeat(3, 1fr); margin: 24px 0; }
+        .upload-card { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+        .upload-card h3 { font-family: 'TwCenMTCondensedExtraBold', Arial, sans-serif; font-size: 20px; margin: 0 0 5px; }
+        .upload-card p { color: var(--muted); font-size: 12px; line-height: 1.4; margin: 0; }
+        .upload-card .file-picker { max-width: none; }
+        .upload-button { margin-top: 10px; width: 100%; }
         .form-grid { display: grid; gap: 16px; grid-template-columns: 1fr 1fr; }
         .field { display: flex; flex-direction: column; gap: 7px; }
         .field.full { grid-column: 1 / -1; }
@@ -114,9 +141,19 @@
         .review-form select, .review-form textarea { margin-top: 6px; }
         .empty, .loading { color: var(--muted); font-size: 14px; }
         .hidden { display: none !important; }
+        [data-theme="dark"] .secondary { background: #2d3d44; color: var(--ink); }
+        [data-theme="dark"] .application-card,
+        [data-theme="dark"] .board-column { background: #243139; }
+        [data-theme="dark"] .role-badge { background: #244847; color: #9ce0d8; }
+        [data-theme="dark"] input,
+        [data-theme="dark"] select,
+        [data-theme="dark"] textarea { background: #172228; color: var(--ink); }
+        [data-theme="dark"] .file-picker { background: #24343b; border-color: #4b636d; color: var(--ink); }
+        [data-theme="dark"] .file-picker:hover { background: #2d454d; }
         @media (max-width: 760px) {
             .topbar { align-items: flex-start; flex-direction: column; gap: 12px; }
             .layout, .form-grid { grid-template-columns: 1fr; }
+            .upload-grid { grid-template-columns: 1fr; }
             .profile-photo-section { align-items: start; grid-template-columns: 82px 1fr; margin: -26px -26px 28px; padding: 28px 20px; }
             .profile-photo { height: 82px; width: 82px; }
             .profile-photo-controls { min-width: 0; }
@@ -128,7 +165,10 @@
 <body>
     <header class="topbar">
         <a class="brand" href="principal.html">DROMOS</a>
-        <button id="logoutButton" class="logout-button" type="button">Cerrar sesión</button>
+        <div class="topbar-actions">
+            <button id="themeToggle" class="theme-toggle" type="button" aria-label="Activar modo oscuro">Modo oscuro</button>
+            <button id="logoutButton" class="logout-button" type="button">Cerrar sesión</button>
+        </div>
     </header>
 
     <main>
@@ -152,19 +192,50 @@
                 </div>
                 <div id="studentRating" class="stars hidden"></div>
                 <div class="profile-photo-section">
-                    <div id="profilePhoto" class="profile-photo" role="img" aria-label="Color de perfil"></div>
+                    <div id="profilePhoto" class="profile-photo" role="img" aria-label="Foto de perfil"></div>
                     <div class="profile-photo-controls">
-                        <label for="profilePhotoInput">Color de perfil</label>
-                        <input id="profilePhotoInput" type="color" value="#429EA6">
+                        <label class="file-picker" for="profilePhotoInput">&#128247; Subir foto<input id="profilePhotoInput" type="file" accept="image/jpeg,image/png,image/webp"></label>
+                        <div class="photo-help">Elegí una imagen, ajustala y presioná Guardar.</div>
+                        <div id="photoEditor" class="photo-editor hidden">
+                            <img id="photoCropper" alt="Vista previa para recortar">
+                            <div class="photo-editor-actions">
+                                <button id="cancelCropButton" class="secondary" type="button">Cancelar</button>
+                                <button id="applyCropButton" class="primary" type="button">Guardar</button>
+                            </div>
+                        </div>
                         <div id="photoActions" class="change-actions">
-                            <button id="confirmPhotoButton" class="icon-action confirm-action" type="button" aria-label="Confirmar color">&#10003;</button>
-                            <button id="cancelPhotoButton" class="icon-action cancel-action" type="button" aria-label="Cancelar cambio de color">&#10005;</button>
+                            <button id="confirmPhotoButton" class="icon-action confirm-action" type="button" aria-label="Confirmar foto">&#10003;</button>
+                            <button id="cancelPhotoButton" class="icon-action cancel-action" type="button" aria-label="Eliminar foto">&#128465;</button>
                         </div>
                     </div>
+                </div>
+                <div id="uploadGrid" class="upload-grid">
+                    <article id="cvUploadCard" class="upload-card hidden">
+                        <h3>Currículum</h3>
+                        <p>Subí tu CV en PDF o Word.</p>
+                        <label class="file-picker" for="cvInput">&#128196; Elegir CV<input id="cvInput" type="file" accept="application/pdf,.doc,.docx"></label>
+                        <button id="cvUploadButton" class="primary upload-button" type="button" disabled>Subir CV</button>
+                        <div id="cvMessage" class="message" role="status"></div>
+                    </article>
+                    <article id="companyPhotosCard" class="upload-card hidden">
+                        <h3>Fotos del lugar</h3>
+                        <p>Mostrá el espacio de trabajo de tu empresa.</p>
+                        <label class="file-picker" for="companyPhotosInput">&#128247; Elegir foto<input id="companyPhotosInput" type="file" accept="image/jpeg,image/png,image/webp"></label>
+                        <button id="companyPhotosButton" class="primary upload-button" type="button" disabled>Subir foto</button>
+                        <div id="companyPhotosMessage" class="message" role="status"></div>
+                    </article>
+                    <article id="experiencePhotosCard" class="upload-card hidden">
+                        <h3>Fotos de experiencia</h3>
+                        <p>Compartí imágenes de tu pasantía terminada.</p>
+                        <label class="file-picker" for="experiencePhotosInput">&#128247; Elegir foto<input id="experiencePhotosInput" type="file" accept="image/jpeg,image/png,image/webp"></label>
+                        <button id="experiencePhotosButton" class="primary upload-button" type="button" disabled>Subir foto</button>
+                        <div id="experiencePhotosMessage" class="message" role="status"></div>
+                    </article>
                 </div>
                 <div id="photoMessage" class="message" role="status"></div>
                 <form id="profileForm">
                     <div id="profileFields" class="form-grid"></div>
+                    <div class="actions"><button class="primary" type="submit">Guardar perfil</button></div>
                     <div id="profileMessage" class="message" role="status"></div>
                 </form>
             </section>
@@ -181,6 +252,8 @@
                         <div class="field"><label for="internshipDuration">Duración</label><input id="internshipDuration" placeholder="Ej: 6 meses" required></div>
                         <div class="field"><label for="internshipSchedule">Horario</label><input id="internshipSchedule" placeholder="Ej: Lun a vie, 9 a 13 h" required></div>
                         <div class="field"><label for="internshipLocation">Ubicación</label><input id="internshipLocation" required></div>
+                        <div class="field"><label for="internshipStartDate">Día de inicio</label><input id="internshipStartDate" type="date" required></div>
+                        <div class="field"><label for="internshipEndDate">Día de finalización</label><input id="internshipEndDate" type="date" required></div>
                         <div class="field"><label for="internshipPaid">Remuneración</label><select id="internshipPaid" required><option value="">Seleccioná una opción</option><option value="Paga">Paga</option><option value="No paga">No paga</option></select></div>
                         <div class="field full"><label for="internshipDescription">Descripción detallada</label><textarea id="internshipDescription" required></textarea></div>
                     </div>
@@ -211,6 +284,7 @@
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
     <script src="./firebase-config.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
     <script>
         let currentUser;
         let currentRole;
@@ -254,35 +328,147 @@
                     ['email', 'Email', profile.email || currentUser.email || '', 'email']
                 ];
             get('profileFields').innerHTML = fields.map(([id, label, value, type]) => type === 'textarea'
-                ? `<div class="field full"><label for="profile-${id}">${label}</label><textarea id="profile-${id}">${escapeHtml(value)}</textarea><div class="field-change-actions" data-actions-for="${id}"><button class="icon-action confirm-action" type="button" data-confirm-field="${id}" aria-label="Confirmar cambio">&#10003;</button><button class="icon-action cancel-action" type="button" data-cancel-field="${id}" aria-label="Cancelar cambio">&#10005;</button></div></div>`
-                : `<div class="field"><label for="profile-${id}">${label}</label><input id="profile-${id}" type="${type}" value="${escapeHtml(value)}"${id === 'email' ? ' readonly' : ''}><div class="field-change-actions" data-actions-for="${id}"><button class="icon-action confirm-action" type="button" data-confirm-field="${id}" aria-label="Confirmar cambio">&#10003;</button><button class="icon-action cancel-action" type="button" data-cancel-field="${id}" aria-label="Cancelar cambio">&#10005;</button></div></div>`
+                ? `<div class="field full"><label for="profile-${id}">${label}</label><textarea id="profile-${id}">${escapeHtml(value)}</textarea></div>`
+                : `<div class="field"><label for="profile-${id}">${label}</label><input id="profile-${id}" type="${type}" value="${escapeHtml(value)}"${id === 'email' ? ' readonly' : ''}></div>`
             ).join('');
             get('profileFields').dataset.savedValues = JSON.stringify(Object.fromEntries(fields.map(([id, , value]) => [id, value])));
         }
 
-        async function renderProfilePhoto(profile) {
-            let color = profile.colorPerfil;
-            if (!color) {
-                color = `hsl(${Math.floor(Math.random() * 360)}, 58%, 58%)`;
-                await firebase.firestore().collection(profileCollection).doc(currentUser.uid).set({ colorPerfil: color }, { merge: true });
-            }
-            get('profilePhoto').style.backgroundColor = color;
-            get('profilePhotoInput').value = color.startsWith('#') ? color : '#429EA6';
-            get('profilePhotoInput').dataset.savedColor = color.startsWith('#') ? color : '#429EA6';
+        const cloudinaryConfig = {
+            cloudName: 'xwlnm8xk',
+            uploadPreset: 'oky_profile_photos',
+            cvPreset: 'oky_cvs',
+            companyPhotosPreset: 'oky_company_photos',
+            experiencePhotosPreset: 'oky_experience_photos'
+        };
+        let photoCropper;
+        let selectedPhotoFile;
+        let sourcePhotoUrl;
+        let cropTarget = 'profile';
+        let pendingCvFile;
+        let pendingCompanyPhotoFile;
+        let pendingExperiencePhotoFile;
+
+        function applyTheme(isDark) {
+            document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
+            const toggle = get('themeToggle');
+            toggle.textContent = isDark ? 'Modo claro' : 'Modo oscuro';
+            toggle.setAttribute('aria-label', isDark ? 'Activar modo claro' : 'Activar modo oscuro');
+        }
+
+        applyTheme(localStorage.getItem('dromos-theme') === 'dark');
+
+        function setProfilePhoto(url, saveUrl = true) {
+            const photo = get('profilePhoto');
+            photo.style.backgroundImage = url ? `url("${url}")` : '';
+            photo.style.backgroundColor = url ? 'transparent' : '#dce7e6';
+            if (saveUrl) photo.dataset.savedUrl = url || '';
+        }
+
+        function renderProfilePhoto(profile) {
+            setProfilePhoto(profile.fotoPerfilUrl || profile.foto || currentUser.photoURL || '');
         }
 
         async function saveProfilePhoto() {
-            const color = get('profilePhotoInput').value;
+            const input = get('profilePhotoInput');
+            const file = selectedPhotoFile;
+            if (!file) {
+                showMessage(get('photoMessage'), 'Elegí y recortá una imagen primero.', 'error');
+                return;
+            }
+            if (file.size > 5 * 1024 * 1024) {
+                showMessage(get('photoMessage'), 'La imagen no puede superar los 5 MB.', 'error');
+                return;
+            }
+
+
+        async function removeProfilePhoto() {
             try {
-                await firebase.firestore().collection(profileCollection).doc(currentUser.uid).set({ colorPerfil: color }, { merge: true });
-                get('profilePhoto').style.backgroundColor = color;
-                get('profilePhotoInput').dataset.savedColor = color;
+                await firebase.firestore().collection(profileCollection).doc(currentUser.uid).set({ fotoPerfilUrl: firebase.firestore.FieldValue.delete() }, { merge: true });
+                get('profilePhotoInput').value = '';
+                selectedPhotoFile = null;
+                setProfilePhoto('');
                 get('photoActions').classList.remove('visible');
-                showMessage(get('photoMessage'), 'Color de perfil actualizado.', 'success');
+                showMessage(get('photoMessage'), 'Foto eliminada.', 'success');
             } catch (error) {
-                showMessage(get('photoMessage'), 'No se pudo guardar el color.', 'error');
+                showMessage(get('photoMessage'), `No se pudo eliminar la foto: ${error.message}`, 'error');
+            }
+        }
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('upload_preset', cloudinaryConfig.uploadPreset);
+            try {
+                showMessage(get('photoMessage'), 'Subiendo foto...', '');
+                const response = await fetch(`https://api.cloudinary.com/v1_1/${cloudinaryConfig.cloudName}/image/upload`, {
+                    method: 'POST',
+                    body: formData
+                });
+                const result = await response.json();
+                if (!response.ok) {
+                    throw new Error(`Cloudinary: ${result.error?.message || 'rechazó la imagen.'}`);
+                }
+
+                try {
+                    await firebase.firestore().collection(profileCollection).doc(currentUser.uid).set({ fotoPerfilUrl: result.secure_url }, { merge: true });
+                } catch (error) {
+                    throw new Error(`Firestore: ${error.message}`);
+                }
+                setProfilePhoto(result.secure_url);
+                input.value = '';
+                selectedPhotoFile = null;
+                get('photoActions').classList.remove('visible');
+                showMessage(get('photoMessage'), 'Foto de perfil actualizada.', 'success');
+            } catch (error) {
+                showMessage(get('photoMessage'), `No se pudo subir la foto: ${error.message}`, 'error');
                 console.error(error);
             }
+        }
+
+        async function uploadToCloudinary(file, preset) {
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('upload_preset', preset);
+            const response = await fetch(`https://api.cloudinary.com/v1_1/${cloudinaryConfig.cloudName}/auto/upload`, {
+                method: 'POST',
+                body: formData
+            });
+            const result = await response.json();
+            if (!response.ok) throw new Error(`Cloudinary: ${result.error?.message || 'rechazó el archivo.'}`);
+            return result.secure_url;
+        }
+
+        async function saveAdditionalUpload(file, preset, field, messageId, buttonId, successText) {
+            if (!file) return;
+            const message = get(messageId);
+            const button = get(buttonId);
+            try {
+                button.disabled = true;
+                showMessage(message, 'Subiendo archivo...', '');
+                const url = await uploadToCloudinary(file, preset);
+                const update = field.endsWith('Url')
+                    ? { [field]: url }
+                    : { [field]: firebase.firestore.FieldValue.arrayUnion(url) };
+                await firebase.firestore().collection(profileCollection).doc(currentUser.uid).set(update, { merge: true });
+                showMessage(message, successText, 'success');
+            } catch (error) {
+                showMessage(message, `No se pudo subir: ${error.message}`, 'error');
+                console.error(error);
+            } finally {
+                button.disabled = false;
+            }
+        }
+
+        function closePhotoEditor() {
+            if (photoCropper) {
+                photoCropper.destroy();
+                photoCropper = null;
+            }
+            if (sourcePhotoUrl) {
+                URL.revokeObjectURL(sourcePhotoUrl);
+                sourcePhotoUrl = null;
+            }
+            get('photoEditor').classList.add('hidden');
+            get('photoCropper').removeAttribute('src');
         }
 
         async function saveProfile(event) {
@@ -347,9 +533,9 @@
                             <p>${escapeHtml(data.pasantiaTitulo || 'Sin título')}</p>
                             <p>${escapeHtml(data.motivo || '')}</p>
                             <p>${escapeHtml(data.contacto || 'Sin contacto')} · <a href="${escapeHtml(data.cvUrl || '#')}" target="_blank" rel="noopener">CV</a></p>
-                            ${status === 'aceptada' ? `<p>Inicio: ${escapeHtml(data.fechaInicio || 'No indicada')}</p><button class="secondary" type="button" data-finish="${escapeHtml(id)}">Finalizar pasantía</button>` : ''}
+                            ${status === 'aceptada' ? `<p>Inicio: ${escapeHtml(data.fechaInicio || 'No indicada')} · Fin: ${escapeHtml(data.fechaFin || 'No indicada')}</p><button class="secondary" type="button" data-finish="${escapeHtml(id)}"${data.fechaFin && data.fechaFin > new Date().toISOString().slice(0, 10) ? ' disabled' : ''}>Finalizar pasantía</button>` : ''}
                             <select data-status="${escapeHtml(id)}"><option value="nuevo"${status === 'nuevo' ? ' selected' : ''}>Nuevo</option><option value="revisada"${status === 'revisada' ? ' selected' : ''}>Revisada</option><option value="aceptada"${status === 'aceptada' ? ' selected' : ''}>Aceptada</option><option value="finalizada"${status === 'finalizada' ? ' selected' : ''}>Finalizada</option></select>
-                            ${status === 'aceptada' ? `<input type="date" data-start="${escapeHtml(id)}" value="${escapeHtml(data.fechaInicio || '')}" aria-label="Fecha de inicio">` : ''}
+                            ${status === 'aceptada' ? `<input type="date" data-start="${escapeHtml(id)}" value="${escapeHtml(data.fechaInicio || '')}" aria-label="Fecha de inicio"><input type="date" data-end="${escapeHtml(id)}" value="${escapeHtml(data.fechaFin || '')}" aria-label="Fecha de finalización">` : ''}
                             <div class="stars">${'★'.repeat(data.valoracionPasante || 0)}${'☆'.repeat(5 - (data.valoracionPasante || 0))}</div>
                             ${status === 'finalizada' ? `<div><button class="secondary" type="button" data-rate-student="${escapeHtml(id)}">Valorar pasante</button></div>` : ''}
                         </article>`).join('') : '<p class="empty">Sin solicitudes</p>'}
@@ -364,10 +550,22 @@
 
         async function updateApplicationStatus(id, status, startDate) {
             const data = { estado: status };
-            if (status === 'aceptada' && startDate) data.fechaInicio = startDate;
-            await firebase.firestore().collection('solicitudes').doc(id).update(data);
             const application = await firebase.firestore().collection('solicitudes').doc(id).get();
-            const applicationData = application.data();
+            const applicationData = application.data() || {};
+            if (status === 'aceptada') {
+                const endInput = get('applicationBoard').querySelector(`[data-end="${id}"]`);
+                const endDate = endInput?.value || applicationData.fechaFin || '';
+                const selectedStartDate = startDate || applicationData.fechaInicio || '';
+                const today = new Date().toISOString().slice(0, 10);
+                if (!selectedStartDate || selectedStartDate < today || !endDate || endDate <= selectedStartDate) {
+                    alert('Elegí un inicio desde hoy y una finalización posterior al inicio.');
+                    await loadNotifications();
+                    return;
+                }
+                data.fechaInicio = selectedStartDate;
+                data.fechaFin = endDate;
+            }
+            await firebase.firestore().collection('solicitudes').doc(id).update(data);
             if (status === 'aceptada') {
                 await firebase.firestore().collection('pasantes').doc(applicationData.pasanteId).collection('notificaciones').add({
                     tipo: 'aceptacion', mensaje: `Fuiste aceptado/a en ${applicationData.pasantiaTitulo}.`, fechaInicio: startDate || '', leida: false, fecha: new Date()
@@ -377,7 +575,13 @@
         }
 
         async function finishApplication(id) {
-            await firebase.firestore().collection('solicitudes').doc(id).update({ estado: 'finalizada' });
+            const application = await firebase.firestore().collection('solicitudes').doc(id).get();
+            const endDate = application.data()?.fechaFin;
+            if (!endDate || new Date(`${endDate}T23:59:59`) > new Date()) {
+                alert('La pasantía solo puede finalizar después de la fecha de finalización.');
+                return;
+            }
+            await firebase.firestore().collection('solicitudes').doc(id).update({ estado: 'finalizada', fechaFinalizacionReal: new Date() });
             await loadNotifications();
         }
 
@@ -432,6 +636,12 @@
 
         async function loadPasanteApplications() {
             const snapshot = await firebase.firestore().collection('solicitudes').where('pasanteId', '==', currentUser.uid).get();
+            const today = new Date().toISOString().slice(0, 10);
+            const canUploadExperience = snapshot.docs.some(document => {
+                const data = document.data();
+                return data.estado === 'finalizada' && data.fechaFin && data.fechaFin < today;
+            });
+            get('experiencePhotosCard').classList.toggle('hidden', !canUploadExperience);
             const ratings = snapshot.docs.map(document => document.data().valoracionPasante).filter(value => Number.isInteger(value));
             if (ratings.length) {
                 const average = ratings.reduce((sum, value) => sum + value, 0) / ratings.length;
@@ -490,6 +700,8 @@
             get('internshipDuration').value = data.duration || data.duracion || '';
             get('internshipSchedule').value = data.schedule || data.horario || '';
             get('internshipLocation').value = data.location || '';
+            get('internshipStartDate').value = data.fechaInicio || '';
+            get('internshipEndDate').value = data.fechaFin || '';
             get('internshipPaid').value = data.remuneracion || '';
             get('internshipDescription').value = data.detailedDescription || data.description || '';
             get('internshipForm').classList.remove('hidden');
@@ -498,12 +710,25 @@
 
         async function saveInternship(event) {
             event.preventDefault();
+            const startDate = valueOf('internshipStartDate');
+            const endDate = valueOf('internshipEndDate');
+            const today = new Date().toISOString().slice(0, 10);
+            if (startDate < today) {
+                showMessage(get('internshipMessage'), 'El inicio no puede ser una fecha pasada.', 'error');
+                return;
+            }
+            if (endDate <= startDate) {
+                showMessage(get('internshipMessage'), 'La finalización debe ser posterior al inicio.', 'error');
+                return;
+            }
             const data = {
                 title: valueOf('internshipTitle'),
                 company: get('profile-nombre').value.trim(),
                 duration: valueOf('internshipDuration'),
                 schedule: valueOf('internshipSchedule'),
                 location: valueOf('internshipLocation'),
+                fechaInicio: startDate,
+                fechaFin: endDate,
                 remuneracion: get('internshipPaid').value,
                 detailedDescription: valueOf('internshipDescription'),
                 description: valueOf('internshipDescription'),
@@ -552,6 +777,9 @@
                     get('profileContent').classList.remove('hidden');
                     get('roleBadge').textContent = currentRole;
                     get('accountLabel').textContent = currentRole === 'pasante' ? 'Cuenta de pasante' : 'Cuenta de empresa';
+                    get('cvUploadCard').classList.toggle('hidden', currentRole !== 'pasante');
+                    get('experiencePhotosCard').classList.toggle('hidden', currentRole !== 'pasante');
+                    get('companyPhotosCard').classList.toggle('hidden', currentRole !== 'empresa');
                     get('welcome').textContent = `Hola, ${profile.data.nombre || user.email || 'bienvenido/a'}.`;
                     renderProfileFields(profile.data);
                     await renderProfilePhoto(profile.data);
@@ -576,41 +804,99 @@
 
         get('profileForm').addEventListener('submit', saveProfile);
         get('logoutButton').addEventListener('click', logout);
-        get('profilePhotoInput').addEventListener('input', () => {
-            get('profilePhoto').style.backgroundColor = get('profilePhotoInput').value;
-            get('photoActions').classList.add('visible');
+        get('themeToggle').addEventListener('click', () => {
+            const isDark = document.documentElement.dataset.theme !== 'dark';
+            applyTheme(isDark);
+            localStorage.setItem('dromos-theme', isDark ? 'dark' : 'light');
+        });
+        get('profilePhotoInput').addEventListener('change', event => {
+            const file = event.target.files[0];
+            if (!file) return;
+            if (!file.type.startsWith('image/')) {
+                event.target.value = '';
+                showMessage(get('photoMessage'), 'Seleccioná una imagen JPG, PNG o WEBP.', 'error');
+                return;
+            }
+            if (file.size > 5 * 1024 * 1024) {
+                event.target.value = '';
+                showMessage(get('photoMessage'), 'La imagen no puede superar los 5 MB.', 'error');
+                return;
+            }
+            closePhotoEditor();
+            cropTarget = 'profile';
+            sourcePhotoUrl = URL.createObjectURL(file);
+            const cropImage = get('photoCropper');
+            cropImage.src = sourcePhotoUrl;
+            get('photoEditor').classList.remove('hidden');
+            photoCropper = new Cropper(cropImage, { aspectRatio: 1, viewMode: 1, autoCropArea: .85 });
+        });
+        function openImageCropper(file, target) {
+            closePhotoEditor();
+            cropTarget = target;
+            sourcePhotoUrl = URL.createObjectURL(file);
+            const cropImage = get('photoCropper');
+            cropImage.src = sourcePhotoUrl;
+            get('photoEditor').classList.remove('hidden');
+            photoCropper = new Cropper(cropImage, { aspectRatio: 1, viewMode: 1, autoCropArea: .85 });
+        }
+        get('companyPhotosInput').addEventListener('change', event => {
+            const file = event.target.files[0];
+            if (file) openImageCropper(file, 'company');
+        });
+        get('experiencePhotosInput').addEventListener('change', event => {
+            const file = event.target.files[0];
+            if (file) openImageCropper(file, 'experience');
+        });
+        get('cvInput').addEventListener('change', event => {
+            pendingCvFile = event.target.files[0];
+            get('cvUploadButton').disabled = !pendingCvFile;
+        });
+        get('applyCropButton').addEventListener('click', () => {
+            if (!photoCropper) return;
+            photoCropper.getCroppedCanvas({ width: 600, height: 600, imageSmoothingQuality: 'high' }).toBlob(blob => {
+                const croppedFile = new File([blob], 'foto.jpg', { type: 'image/jpeg' });
+                if (cropTarget === 'profile') {
+                    selectedPhotoFile = croppedFile;
+                    setProfilePhoto(URL.createObjectURL(blob), false);
+                } else if (cropTarget === 'company') {
+                    pendingCompanyPhotoFile = croppedFile;
+                    get('companyPhotosButton').disabled = false;
+                } else {
+                    pendingExperiencePhotoFile = croppedFile;
+                    get('experiencePhotosButton').disabled = false;
+                }
+                closePhotoEditor();
+                if (cropTarget === 'profile') {
+                    get('photoActions').classList.add('visible');
+                    showMessage(get('photoMessage'), 'Recorte listo. Confirmá para subir la foto.', '');
+                } else {
+                    showMessage(get(`${cropTarget === 'company' ? 'companyPhotos' : 'experiencePhotos'}Message`), 'Recorte listo. Confirmá para subir la foto.', '');
+                }
+            }, 'image/jpeg', .9);
+        });
+        get('cancelCropButton').addEventListener('click', () => {
+            closePhotoEditor();
+            get(cropTarget === 'profile' ? 'profilePhotoInput' : cropTarget === 'company' ? 'companyPhotosInput' : 'experiencePhotosInput').value = '';
+            selectedPhotoFile = null;
         });
         get('confirmPhotoButton').addEventListener('click', saveProfilePhoto);
         get('cancelPhotoButton').addEventListener('click', () => {
-            const savedColor = get('profilePhotoInput').dataset.savedColor;
-            get('profilePhotoInput').value = savedColor;
-            get('profilePhoto').style.backgroundColor = savedColor;
-            get('photoActions').classList.remove('visible');
+            removeProfilePhoto();
         });
-        get('profileFields').addEventListener('input', event => {
-            const field = event.target;
-            if (!field.id.startsWith('profile-')) return;
-            const key = field.id.replace('profile-', '');
-            const actions = get('profileFields').querySelector(`[data-actions-for="${key}"]`);
-            if (actions) actions.classList.add('visible');
+        get('cvUploadButton').addEventListener('click', async () => {
+            await saveAdditionalUpload(pendingCvFile, cloudinaryConfig.cvPreset, 'cvUrl', 'cvMessage', 'cvUploadButton', 'CV subido correctamente.');
+            pendingCvFile = null;
+            get('cvInput').value = '';
         });
-        get('profileFields').addEventListener('click', async event => {
-            const key = event.target.dataset.confirmField || event.target.dataset.cancelField;
-            if (!key) return;
-            const field = get(`profile-${key}`);
-            const actions = get('profileFields').querySelector(`[data-actions-for="${key}"]`);
-            const savedValues = JSON.parse(get('profileFields').dataset.savedValues || '{}');
-            if (event.target.dataset.cancelField) {
-                field.value = savedValues[key] || '';
-                actions.classList.remove('visible');
-                return;
-            }
-            const value = field.value.trim();
-            await firebase.firestore().collection(profileCollection).doc(currentUser.uid).set({ [key]: value }, { merge: true });
-            savedValues[key] = value;
-            get('profileFields').dataset.savedValues = JSON.stringify(savedValues);
-            actions.classList.remove('visible');
-            showMessage(get('profileMessage'), 'Cambio guardado.', 'success');
+        get('companyPhotosButton').addEventListener('click', async () => {
+            await saveAdditionalUpload(pendingCompanyPhotoFile, cloudinaryConfig.companyPhotosPreset, 'fotosEmpresa', 'companyPhotosMessage', 'companyPhotosButton', 'Foto del lugar subida correctamente.');
+            pendingCompanyPhotoFile = null;
+            get('companyPhotosInput').value = '';
+        });
+        get('experiencePhotosButton').addEventListener('click', async () => {
+            await saveAdditionalUpload(pendingExperiencePhotoFile, cloudinaryConfig.experiencePhotosPreset, 'fotosExperiencia', 'experiencePhotosMessage', 'experiencePhotosButton', 'Foto de experiencia subida correctamente.');
+            pendingExperiencePhotoFile = null;
+            get('experiencePhotosInput').value = '';
         });
         get('newInternshipButton').addEventListener('click', () => get('internshipForm').classList.remove('hidden'));
         get('cancelInternshipButton').addEventListener('click', resetInternshipForm);
@@ -635,6 +921,9 @@
         get('savedList').addEventListener('submit', event => {
             if (event.target.classList.contains('review-form')) reviewInternship(event);
         });
+        const today = new Date().toISOString().slice(0, 10);
+        get('internshipStartDate').min = today;
+        get('internshipEndDate').min = today;
         initialize();
     </script>
 </body>

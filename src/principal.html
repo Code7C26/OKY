@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <title>Dromos pág principal</title>
+    <link rel="stylesheet" href="theme.css">
 
     <!-- FUENTE TW CEN MT -->
     <style>
@@ -125,6 +126,13 @@
             margin-bottom: 30px;
             overflow: hidden;
             position: relative;
+        }
+
+        .recommendations-title {
+            color: #0C189B;
+            font-family: 'TwCenMTCondensedExtraBold', Arial, sans-serif;
+            font-size: 34px;
+            margin: 28px 0 18px;
         }
 
         .carousel img {
@@ -487,7 +495,7 @@
 
         <!-- HEADER -->
         <div class="header">
-            <div class="header-title">Recomendados</div>
+            <div class="header-title">Dromos</div>
             <input class="search-bar" id="searchBar" type="search" placeholder="Buscar pasantías, empresas o ubicaciones...">
         </div>
 
@@ -497,6 +505,8 @@
             <img src="img2.jpg" style="animation-delay: 4s;">
             <img src="img3.jpg" style="animation-delay: 8s;">
         </div>
+
+        <h2 class="recommendations-title">Recomendados</h2>
 
         <!-- PRODUCTOS -->
         <div class="product-grid">
@@ -622,6 +632,8 @@
                     cvUrl,
                     motivo: reason,
                     contacto: contact,
+                    fechaInicio: pasanta.fechaInicio || '',
+                    fechaFin: pasanta.fechaFin || '',
                     estado: 'pendiente',
                     fecha: new Date()
                 });
@@ -682,6 +694,8 @@
                         <div class="product-details">
                             <div class="rating-summary">★ ${Number(p.ratingAverage || 0).toFixed(1)}/5 (${p.ratingCount || 0} reseñas)</div>
                             <p><strong>Duración:</strong> ${p.duration || p.duracion || 'No especificada'}</p>
+                            <p><strong>Inicio:</strong> ${p.fechaInicio || 'A confirmar'}</p>
+                            <p><strong>Finalización:</strong> ${p.fechaFin || 'A confirmar'}</p>
                             <p><strong>Horario:</strong> ${p.schedule || p.horario || 'No especificado'}</p>
                             <p><strong>Ubicación:</strong> ${locationText || 'No especificada'}</p>
                             <p><strong>Remuneración:</strong> ${p.paid === true || p.remunerada === true || p.remuneracion === 'Paga' ? 'Paga' : (p.paid === false || p.remunerada === false || p.remuneracion === 'No paga' ? 'No paga' : 'No especificada')}</p>
@@ -772,4 +786,5 @@
     </script>
 
 </body>
+<script src="theme.js"></script>
 </html>
