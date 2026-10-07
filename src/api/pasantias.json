@@ -1,0 +1,41 @@
+[
+  {
+    "id": 1,
+    "title": "Pasantía en Desarrollo Web",
+    "company": "Empresa A",
+    "location": "Remoto",
+    "description": "Trabaja con HTML, CSS y JavaScript en proyectos reales.",
+    "duration": "6 meses",
+    "schedule": "Lunes a viernes, 9 a 13 h",
+    "remuneracion": "Paga",
+    "detailedDescription": "Participarás en el desarrollo de sitios web, revisión de código y reuniones de planificación junto al equipo.",
+    "image": "IMG/LOGOOKIIIIconcolores.svg",
+    "url": "#"
+  },
+  {
+    "id": 2,
+    "title": "Pasantía en Data Science",
+    "company": "Empresa B",
+    "location": "Ciudad",
+    "description": "Análisis de datos y modelos predictivos en Python.",
+    "duration": "4 meses",
+    "schedule": "Lunes, miércoles y viernes, 14 a 18 h",
+    "remuneracion": "Paga",
+    "detailedDescription": "Trabajarás con Python, limpieza de datos y construcción de modelos predictivos con acompañamiento del equipo.",
+    "image": "../IMG/img2.jpg",
+    "url": "#"
+  },
+  {
+    "id": 3,
+    "title": "Pasantía en UX/UI",
+    "company": "Empresa C",
+    "location": "Híbrido",
+    "description": "Diseño de interfaces y prototipos.",
+    "duration": "3 meses",
+    "schedule": "Lunes a jueves, 10 a 14 h",
+    "remuneracion": "No paga",
+    "detailedDescription": "Crearás wireframes, prototipos y pruebas de usabilidad para mejorar la experiencia de los productos digitales.",
+    "image": "../IMG/img3.jpg",
+    "url": "#"
+  }
+]

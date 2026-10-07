@@ -1,71 +1,315 @@
-<!-- /////////////////////// COLORES ////////////////////////
-
-Vanilla Cream:                                  #F0EAD2
-Cream:                                          #DDE5B6
-Muted Olive:                                    #ADC178
-Faded Copper:                                   #A98467
-Ash Brown:                                      #6C584C -->
-
 <!DOCTYPE html>
-
+<html lang="es">
 <head>
-
-    <title> Página principal </title>
-    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    <link rel="stylesheet" href="styles.css">
+    <title>DROMOS - OKY</title>
+    <link rel="stylesheet" href="theme.css">
+    <style>
+        @font-face {
+            font-family: 'TwCenMTCondensedExtraBold';
+            src: url('fonts/TwCenMtCondensedExtraBold.ttf') format('truetype');
+            font-weight: bold;
+        }
 
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body{
+            margin: 0;
+            padding: 0;
+            background-color:  #429EA6 ;
+            font-size: 20px;
+            text-align: center;
+            overflow-x: hidden;
+            font-family: Arial, sans-serif;
+        }
+        .centro {
+            margin-top: 80px;
+            top: 0;
+            position: relative;
+            display: flex;
+            justify-content: flex-start;
+            align-items: center;
+            height: 100vh;
+            min-height: 100vh;
+            padding-top: 0;
+            box-sizing: border-box;
+        }
 
+        .encabezado-logo {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            flex-direction: column;
+            width: 100vw;
+            margin-left: calc(-50vw + 50%);
+            margin-right: calc(-50vw + 50%);
+            margin-top: 0;
+            margin-bottom: 20px;
+            background-color: #EAF2F5;
+            box-sizing: border-box;
+            padding: 50px 40px;
+            min-height: 100vh;
+        }
+        
+        /* Menú horizontal */
+        nav {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background-color: #EAF2F5;
+            z-index: 1000;
+            padding: 15px 0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        ul.menu-animado { 
+            margin: auto 0; 
+            padding: 0; 
+            list-style: none; 
+            display: flex;
+            width: auto;
+            max-width: 90vw;
+            justify-content: center;
+            gap: 15px;
+            text-align: center;
+            white-space: nowrap;
+        }
+        ul.menu-animado li { 
+            display: inline-block; 
+            position: relative; 
+        }
+        ul.menu-animado a {
+            color: #2A53B9;
+            font-weight: 700;
+            font-size: 14px;
+            text-transform: uppercase;
+            text-decoration: none;
+            letter-spacing: 0.15em;
+            display: inline-block;
+            padding: 8px 16px;
+            position: relative;
+            cursor: pointer;
+        }
+        ul.menu-animado a:after {    
+            background: none repeat scroll 0 0 transparent;
+            bottom: 0;
+            content: "";
+            display: block;
+            height: 3px;
+            left: 50%;
+            position: absolute;
+            background: #F87575;
+            transition: width 0.3s ease 0s, left 0.3s ease 0s;
+            width: 0;
+        }
+        ul.menu-animado a:hover:after,
+        ul.menu-animado a.activo:after { 
+            width: 100%; 
+            left: 0; 
+        }
 
+        /* Contenido principal */
+        .contenido-marca {
+            display: flex;
+            flex-direction: row;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            max-width: 1300px;
+        }
+        .logo-oky {
+            width: 300px;
+            margin-left: 80px;
+        }
+        .texto-marca {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+        .subtitulo {
+            font-family: 'TwCenMTCondensedExtraBold', Arial, sans-serif;
+            font-size: 30px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: #F87575;
+            margin: 10px 0;
+        }
+        .titulo {
+            font-family: 'TwCenMTCondensedExtraBold', Arial, sans-serif;
+            font-size: 200px;
+            font-weight: 1000;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: #429EA6;
+            margin: 10px 0;
+        }
+        .eslogan {
+            font-family: 'TwCenMTCondensedExtraBold', Arial, sans-serif;
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: #4f72ca;
+            margin: 0px 0;
+        }
+        button.button {
+            padding: 1.1em 2.8em;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 2.5px;
+            font-weight: 700;
+            color: #000;
+            background-color: #fff;
+            border: none;
+            border-radius: 45px;
+            box-shadow: 0px 8px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease 0s;
+            cursor: pointer;
+            outline: none;
+            margin-top: 10px;
+        }
+        button.button:hover {
+            background-color: #4f72ca;
+            box-shadow: 0px 15px 20px rgba(42, 83, 185, 0.4);
+            color: #fff;
+            transform: translateY(-3px);
+        }
+
+        /* --- VISTAS DE CONTENIDO --- */
+        .seccion-contenido {
+            display: none; /* Ocultas por defecto */
+            max-width: 900px;
+            margin: auto;
+            padding: 40px 20px;
+        }
+        .seccion-contenido p {
+            font-family: Arial, sans-serif;
+            font-size: 26px;
+            line-height: 1.6;
+            color: #2A53B9;
+            font-weight: 400;
+            text-align: center;
+        }
+        .seccion-contenido a {
+            color: #F87575;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        .seccion-contenido a:hover {
+            text-decoration: underline;
+        }
+    </style>
 </head>
+
 <body>
-     
-    
-     <nav class="ocultarSeccionNav" id="nav">
-      <i id="mostrarOcultarNav" class="fa-solid fa-bars" style="color:#7a3500; font-size:50px ;"></i>  
-        <!-- Tipo 1 -->
-        <div class="header">
 
-            <h2>Furniture</h2>
-            
-
-        </div>
-         <!-- Tipo 2 -->
-        <div class="seccionNav">
-            <div class="visible">
-                <img src="img/IconoHome.svg" alt="Icono Home" loading="lazy" width="200px" height="300px">
-                <p>Home</p>
-                <img src="img/IconoFlecha.svg" class="abajo" id="desplegar" alt="Icono Flecha" loading="lazy"
-                    width="200px" height="300px">
-            </div>
-        </div>
-     </nav> 
-    <script src="script.js" defer></script>
-        
     <div class="centro">
-        <div style="flex-wrap:wrap;">
+        <div class="encabezado-logo">
+            <nav>
+                <ul class="menu-animado">
+                    <li><a class="nav-link" data-target="vista-principal">Inicio</a></li>
+                    <li><a class="nav-link" data-target="vista-nosotros">Acerca de nosotros</a></li>
+                    <li><a class="nav-link" data-target="vista-clientes">Clientes</a></li>
+                    <li><a class="nav-link" data-target="vista-blog">Blog</a></li>
+                    <li><a class="nav-link" data-target="vista-contacto">Contacto</a></li>
+                </ul>
+            </nav>
 
-                <!-- Primera columna -->
-                <div  style="font-family: 'Tw Cen MT Condensed Extra Bold', 'Tw Cen MT', sans-serif;color: #ADC178;font-size:140px; text-align: center;" >
-                        ¿QUIÉN ERES?
+            <!-- VISTA PRINCIPAL ORIGINAL (INDEX) -->
+            <div id="vista-principal" style="width: 100%; display: flex; flex-direction: column; align-items: center;">
+                <div class="contenido-marca">
+                    <img src="img/LOGOOKIIIIconcolores.svg" alt="Logo OKY" class="logo-oky">
+
+                    <div class="texto-marca">
+                        <span class="subtitulo">¿Quiénes somos?</span>
+                        <h1 class="titulo">DROMOS</h1>
+                        <span class="eslogan">El camino entre tu potencial y tu futuro.</span>
+                    </div>
                 </div>
-        
-                <!-- Second Column -->
-                <div >
-                        <a href="sesiónempresa.html"><button class="botonperfil"> Empresa </button></a>
-                       <a href="sesionestudiante.html"> <button class="botonperfil"> Estudiante </button></a>
-                </div>
+                <a href="iniciosesion.html">
+                    <button class="button" role="button">¡Empieza aquí!</button>
+                </a>
+            </div>
+
+            <!-- VISTA: ACERCA DE NOSOTROS -->
+            <div id="vista-nosotros" class="seccion-contenido">
+                <p>
+                    Somos una empresa que busca garantizar una buena experiencia en tus primeras pasantías laborales, para que como estudiante te concentres en elegir tu trabajo ideal mientras que nosotros hacemos el match con tu empresa elegida. Y si sos el empresario nos encargamos de difundir tu trabajo e imagen.
+                </p>
+            </div>
+
+            <!-- VISTA: CLIENTES -->
+            <div id="vista-clientes" class="seccion-contenido">
+                <p>
+                    Esta empresa está dirigida especialmente hacia estudiantes de secundaria, empresas, PyMEs, emprendimientos u otro tipo de trabajo.
+                </p>
+            </div>
+
+            <!-- VISTA: BLOG -->
+            <div id="vista-blog" class="seccion-contenido">
+                <p>
+                    ¡Bienvenido a nuestro blog! Próximamente compartiremos artículos, noticias y consejos para potenciar tu carrera e imagen profesional.
+                </p>
+            </div>
+
+            <!-- VISTA: CONTACTO -->
+            <div id="vista-contacto" class="seccion-contenido">
+                <p>
+                    Puedes conectarte con nosotros a través de nuestras redes sociales:<br><br>
+                    <a href="https://www.instagram.com/dromos.oky/" target="_blank">Instagram</a> | 
+                    <a href="#" target="_blank">Facebook</a>
+                </p>
+            </div>
+
         </div>
-            
-          
-
     </div>
-   
 
+    <!-- Firebase y Scripts -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+    <script src="firebase-config.js"></script>
+    
+    <!-- Lógica de navegación unificada -->
+    <script>
+        const navLinks = document.querySelectorAll('.nav-link');
+        const vistaPrincipal = document.getElementById('vista-principal');
+        const secciones = document.querySelectorAll('.seccion-contenido');
 
+        navLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                const targetId = link.getAttribute('data-target');
+                const targetSeccion = document.getElementById(targetId);
 
+                // Si la sección elegida ya está visible, volvemos a la vista principal
+                if (targetSeccion.style.display === 'block') {
+                    targetSeccion.style.display = 'none';
+                    vistaPrincipal.style.display = 'flex';
+                    link.classList.remove('activo');
+                } else {
+                    // Ocultamos el index y todas las secciones descriptivas
+                    vistaPrincipal.style.display = 'none';
+                    secciones.forEach(sec => sec.style.display = 'none');
+                    navLinks.forEach(l => l.classList.remove('activo'));
 
-
+                    // Mostramos solo la sección seleccionada
+                    targetSeccion.style.display = 'block';
+                    link.classList.add('activo');
+                }
+            });
+        });
+    </script>
+    <script src="script.js"></script>
 </body>
+<script src="theme.js"></script>
 </html>

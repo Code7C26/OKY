@@ -7,13 +7,14 @@
 ////////////////////// FUENTES ////////////////////////
 
 Fuente del logo:         Tw Cen MT Condensed Extra Bold
+Fuente texto:            Helvetica
 
 
 
 /////////////////////// COLORES ////////////////////////
 
-Vanilla Cream:                                  #FOEAD2
-Cream:                                          #DDE5B6
-Muted Olive:                                    #ADC178
-Faded Copper:                                   #A98467
-Ash Brown:                                      #6C584C
+Grapefruit:                                     #F87575
+Alice Blue:                                     #EAF2F5
+Pacific Blue:                                   #429EA6
+Sapphire:                                       #2A53B9
+Vivid Royal:                                    #0C189B

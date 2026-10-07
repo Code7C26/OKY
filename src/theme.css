@@ -1,0 +1,76 @@
+html.theme-dark {
+    color-scheme: dark;
+}
+
+html.theme-dark body {
+    background: #12191f !important;
+    color: #edf5f5 !important;
+}
+
+html.theme-dark input,
+html.theme-dark select,
+html.theme-dark textarea {
+    background: #1d282f !important;
+    border-color: #35464e !important;
+    color: #edf5f5 !important;
+}
+
+html.theme-dark .type-card,
+html.theme-dark .form-container,
+html.theme-dark .panel,
+html.theme-dark .application-card,
+html.theme-dark .board-column,
+html.theme-dark .internship,
+html.theme-dark .notification {
+    background-color: #1d282f !important;
+    border-color: #35464e !important;
+    color: #edf5f5 !important;
+}
+
+html.theme-dark .sidebar {
+    background-color: #0c1217 !important;
+}
+
+html.theme-dark .main,
+html.theme-dark .seccion-contenido {
+    color: #edf5f5 !important;
+}
+
+html.theme-dark .seccion-contenido p,
+html.theme-dark .header p,
+html.theme-dark .type-card p,
+html.theme-dark .form-group label {
+    color: #a9bec3 !important;
+}
+
+html.theme-dark .encabezado-logo {
+    background-color: #1d282f !important;
+}
+
+.site-theme-toggle {
+    align-items: center;
+    background: rgba(255, 255, 255, .1);
+    border: 1px solid rgba(255, 255, 255, .25);
+    border-radius: 999px;
+    color: #fff;
+    cursor: pointer;
+    display: inline-flex;
+    font: 700 13px Arial, sans-serif;
+    gap: 7px;
+    padding: 8px 12px;
+    position: fixed;
+    right: 18px;
+    top: 18px;
+    z-index: 2000;
+}
+
+.site-theme-toggle:hover {
+    background: rgba(255, 255, 255, .2);
+}
+
+@media (max-width: 600px) {
+    .site-theme-toggle {
+        right: 10px;
+        top: 10px;
+    }
+}

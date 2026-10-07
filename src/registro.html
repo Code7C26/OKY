@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Registro - Dromos</title>
+    <link rel="stylesheet" href="theme.css">
+    <style>
+        @font-face {
+            font-family: 'TwCenMTCondensedExtraBold';
+            src: url('fonts/TwCenMtCondensedExtraBold.ttf') format('truetype');
+            font-weight: bold;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #429EA6;
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        /* HEADER */
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            margin-top: 20px;
+        }
+
+        .header h1 {
+            font-family: 'TwCenMTCondensedExtraBold';
+            font-size: 48px;
+            color: #EAF2F5;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 16px;
+            color: #429EA6;
+            font-weight: 500;
+        }
+
+        /* SELECTOR DE TIPO DE USUARIO */
+        .type-selector {
+            display: flex;
+            gap: 30px;
+            margin-bottom: 40px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .type-card {
+            background-color: white;
+            border: none;
+            border-radius: 15px;
+            padding: 30px;
+            width: 250px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0px 4px 14px rgba(23, 50, 77, 0.12);
+        }
+
+        .type-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0px 8px 16px rgba(0,0,0,0.15);
+        }
+
+        .type-card.selected {
+            background-color: #2A53B9;
+            color: white;
+            box-shadow: 0px 8px 18px rgba(42, 83, 185, 0.28);
+        }
+
+        .type-card h3 {
+            font-family: 'TwCenMTCondensedExtraBold';
+            font-size: 28px;
+            margin-bottom: 15px;
+            color: #2A53B9;
+        }
+
+        .type-card.selected h3 {
+            color: #F87575;
+        }
+
+        .type-card p {
+            font-size: 14px;
+            color: #429EA6;
+            line-height: 1.5;
+        }
+
+        .type-card.selected p {
+            color: white;
+        }
+
+        /* FORMULARIOS */
+        .form-container {
+            background-color: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0px 4px 15px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 500px;
+            display: none;
+        }
+
+        .form-container.active {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .form-container h2 {
+            font-family: 'TwCenMTCondensedExtraBold';
+            font-size: 32px;
+            color: #2A53B9;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            color: #2A53B9;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            padding: 12px;
+            border: 2px solid #429EA6;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: Arial, sans-serif;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #2A53B9;
+            box-shadow: 0 0 5px rgba(42, 83, 185, 0.3);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .form-group.hidden {
+            display: none;
+        }
+
+        .password-requirements {
+            font-size: 12px;
+            color: #429EA6;
+            margin-top: 5px;
+            line-height: 1.4;
+        }
+
+        /* GRUPO DE CAMPOS */
+        .field-group {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .field-group .form-group {
+            flex: 1;
+            margin-bottom: 0;
+        }
+
+        /* BOTONES */
+        .form-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background-color: #F87575;
+            color: white;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            background-color: #E05555;
+            transform: translateY(-2px);
+            box-shadow: 0px 4px 10px rgba(248, 117, 117, 0.3);
+        }
+
+        .btn-secondary {
+            background-color: #EAF2F5;
+            color: #2A53B9;
+            border: 2px solid #2A53B9;
+            flex: 1;
+        }
+
+        .btn-secondary:hover {
+            background-color: #2A53B9;
+            color: white;
+        }
+
+        .login-link {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 14px;
+            color: #429EA6;
+        }
+
+        .login-link a {
+            color: #2A53B9;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .login-link a:hover {
+            text-decoration: underline;
+        }
+
+        /* MENSAJES */
+        .message {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+            font-size: 14px;
+        }
+
+        .message.success {
+            background-color: #D4EDDA;
+            color: #155724;
+            border: 1px solid #C3E6CB;
+            display: block;
+        }
+
+        .message.error {
+            background-color: #F8D7DA;
+            color: #721C24;
+            border: 1px solid #F5C6CB;
+            display: block;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 32px;
+            }
+
+            .type-selector {
+                flex-direction: column;
+                gap: 20px;
+            }
+
+            .type-card {
+                width: 100%;
+            }
+
+            .form-container {
+                padding: 25px;
+                max-width: 100%;
+            }
+
+            .field-group {
+                flex-direction: column;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <!-- HEADER -->
+    <div class="header">
+        <h1>DROMOS</h1>
+        <p>Registra tu cuenta</p>
+    </div>
+
+    <!-- SELECTOR DE TIPO DE USUARIO -->
+    <div class="type-selector">
+        <div class="type-card" onclick="selectType('pasante')">
+            <h3> Pasante</h3>
+            <p>Busca oportunidades de pasantía en las áreas que te interesan</p>
+        </div>
+        <div class="type-card" onclick="selectType('empresa')">
+            <h3> Empresa</h3>
+            <p>Publica tus pasantías y encuentra talento</p>
+        </div>
+    </div>
+
+    <!-- FORMULARIO PASANTE -->
+    <div class="form-container" id="formPasante">
+        <h2>Registro de Pasante</h2>
+        <div class="message" id="messagePasante"></div>
+        
+        <form id="pasanteForm">
+            <div class="form-group">
+                <label for="pasanteNombre">Nombre Completo *</label>
+                <input 
+                    type="text" 
+                    id="pasanteNombre" 
+                    name="nombre" 
+                    required 
+                    placeholder="Ej: Juan Pérez"
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="pasanteUsername">Nombre de Usuario *</label>
+                <input 
+                    type="text" 
+                    id="pasanteUsername" 
+                    name="username" 
+                    required 
+                    placeholder="Ej: juanperez"
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="pasantePassword">Contraseña *</label>
+                <input 
+                    type="password" 
+                    id="pasantePassword" 
+                    name="password" 
+                    required 
+                    placeholder="Mínimo 8 caracteres"
+                >
+                <div class="password-requirements">
+                    Debe tener al menos 8 caracteres, incluir mayúsculas, minúsculas y números
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="pasanteConfirmPassword">Confirmar Contraseña *</label>
+                <input 
+                    type="password" 
+                    id="pasanteConfirmPassword" 
+                    name="confirmPassword" 
+                    required 
+                    placeholder="Repite tu contraseña"
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="pasanteCampo">Campo de Interés (opcional)</label>
+                <select id="pasanteCampo" name="campo">
+                    <option value="">-- Cargando opciones --</option>
+                </select>
+            </div>
+
+            <div class="form-buttons">
+                <button type="submit" class="btn btn-primary">Registrarse</button>
+            </div>
+        </form>
+
+        <div class="login-link">
+            ¿Ya tienes cuenta? <a href="iniciosesion.html">Inicia sesión aquí</a>
+        </div>
+    </div>
+
+    <!-- FORMULARIO EMPRESA -->
+    <div class="form-container" id="formEmpresa">
+        <h2>Registro de Empresa</h2>
+        <div class="message" id="messageEmpresa"></div>
+        
+        <form id="empresaForm">
+            <div class="form-group">
+                <label for="empresaNombre">Nombre de la Empresa *</label>
+                <input 
+                    type="text" 
+                    id="empresaNombre" 
+                    name="nombre" 
+                    required 
+                    placeholder="Ej: Empresa ABC S.A."
+                >
+                <div class="password-requirements">
+                    Este será tu nombre de usuario</div>
+            </div>
+
+            <div class="form-group">
+                <label for="empresaPassword">Contraseña *</label>
+                <input 
+                    type="password" 
+                    id="empresaPassword" 
+                    name="password" 
+                    required 
+                    placeholder="Mínimo 8 caracteres"
+                >
+                <div class="password-requirements">
+                    Debe tener al menos 8 caracteres, incluir mayúsculas, minúsculas y números
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="empresaConfirmPassword">Confirmar Contraseña *</label>
+                <input 
+                    type="password" 
+                    id="empresaConfirmPassword" 
+                    name="confirmPassword" 
+                    required 
+                    placeholder="Repite tu contraseña"
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="empresaActividad">A qué se dedica la empresa *</label>
+                <textarea 
+                    id="empresaActividad" 
+                    name="actividad" 
+                    required 
+                    placeholder="Describe brevemente el rubro y actividades principales de tu empresa"
+                ></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="empresaUbicacion">Ubicación (Ciudad/Provincia) *</label>
+                <input 
+                    type="text" 
+                    id="empresaUbicacion" 
+                    name="ubicacion" 
+                    required 
+                    placeholder="Ej: Buenos Aires, Argentina"
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="empresaPersonaJuridica">Persona Jurídica a Cargo *</label>
+                <input 
+                    type="text" 
+                    id="empresaPersonaJuridica" 
+                    name="personaJuridica" 
+                    required 
+                    placeholder="Nombre del representante legal"
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="empresaEmail">Email de Contacto *</label>
+                <input 
+                    type="email" 
+                    id="empresaEmail" 
+                    name="email" 
+                    required 
+                    placeholder="contacto@empresa.com"
+                >
+            </div>
+
+            <div class="form-buttons">
+                <button type="submit" class="btn btn-primary">Registrarse</button>
+            </div>
+        </form>
+
+        <div class="login-link">
+            ¿Ya tienes cuenta? <a href="iniciosesion.html">Inicia sesión aquí</a>
+        </div>
+    </div>
+
+    <!-- Firebase SDK (v8 compat) -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+    <script src="./firebase-config.js"></script>
+
+    <script>
+        let selectedType = null;
+
+        // Cargar campos de especialidad desde Firestore para pasantes
+        async function loadCampos() {
+            try {
+                const db = firebase.firestore();
+                const snapshot = await db.collection('campos').orderBy('nombre').get();
+                const select = document.getElementById('pasanteCampo');
+                
+                // Limpiar opciones excepto la primera
+                const firstOption = select.querySelector('option:first-child');
+                select.innerHTML = '';
+                select.appendChild(firstOption);
+                
+                if (snapshot.empty) {
+                    firstOption.textContent = '-- Sin opciones disponibles --';
+                    firstOption.value = '';
+                    return;
+                }
+
+                firstOption.textContent = '-- Selecciona un campo --';
+                
+                snapshot.forEach(doc => {
+                    const data = doc.data();
+                    const option = document.createElement('option');
+                    option.value = data.nombre;
+                    option.textContent = data.nombre;
+                    select.appendChild(option);
+                });
+            } catch (error) {
+                console.error('Error cargando campos:', error);
+            }
+        }
+
+        // Validar que un username de pasante sea único
+        async function validarUsernamePasante(username) {
+            try {
+                const db = firebase.firestore();
+                const existing = await db.collection('pasantes')
+                    .where('username', '==', username)
+                    .get();
+                return existing.empty;
+            } catch (error) {
+                console.error('Error validando username pasante:', error);
+                if (error.code === 'permission-denied') {
+                    throw new Error('Firebase no permite consultar usuarios. Publicá las reglas de Firestore e intentá nuevamente.');
+                }
+                throw new Error('No se pudo comprobar el nombre de usuario. Revisá tu conexión e intentá nuevamente.');
+            }
+        }
+
+        // Validar que un nombre de empresa sea único
+        async function validarNombreEmpresa(nombre) {
+            try {
+                const db = firebase.firestore();
+                const existing = await db.collection('empresas')
+                    .where('nombre', '==', nombre)
+                    .get();
+                return existing.empty;
+            } catch (error) {
+                console.error('Error validando nombre empresa:', error);
+                return false;
+            }
+        }
+
+        // Cargar campos cuando la página se carga
+        window.addEventListener('DOMContentLoaded', loadCampos);
+
+        // Seleccionar tipo de usuario
+        function selectType(type) {
+            selectedType = type;
+            
+            // Actualizar visual de tarjetas
+            document.querySelectorAll('.type-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            event.target.closest('.type-card').classList.add('selected');
+
+            // Mostrar formulario correspondiente
+            document.querySelectorAll('.form-container').forEach(form => {
+                form.classList.remove('active');
+            });
+            
+            if (type === 'pasante') {
+                document.getElementById('formPasante').classList.add('active');
+            } else if (type === 'empresa') {
+                document.getElementById('formEmpresa').classList.add('active');
+            }
+        }
+
+        // Validar contraseña
+        function validatePassword(password) {
+            const hasMinLength = password.length >= 8;
+            const hasUpperCase = /[A-Z]/.test(password);
+            const hasLowerCase = /[a-z]/.test(password);
+            const hasNumber = /[0-9]/.test(password);
+            
+            return hasMinLength && hasUpperCase && hasLowerCase && hasNumber;
+        }
+
+        // Manejar registro de pasante
+        document.getElementById('pasanteForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const nombre = document.getElementById('pasanteNombre').value.trim();
+            const username = document.getElementById('pasanteUsername').value.trim();
+            const password = document.getElementById('pasantePassword').value;
+            const confirmPassword = document.getElementById('pasanteConfirmPassword').value;
+            const campo = document.getElementById('pasanteCampo').value;
+            const messageDiv = document.getElementById('messagePasante');
+
+            // Validaciones
+            if (!nombre || !username || !password) {
+                messageDiv.className = 'message error';
+                messageDiv.textContent = 'Por favor completa todos los campos.';
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                messageDiv.className = 'message error';
+                messageDiv.textContent = 'Las contraseñas no coinciden.';
+                return;
+            }
+
+            if (!validatePassword(password)) {
+                messageDiv.className = 'message error';
+                messageDiv.textContent = 'La contraseña debe tener al menos 8 caracteres, incluir mayúsculas, minúsculas y números.';
+                return;
+            }
+
+            // Validar que el username sea único
+            let usernameDisponible;
+            try {
+                usernameDisponible = await validarUsernamePasante(username);
+            } catch (error) {
+                messageDiv.className = 'message error';
+                messageDiv.textContent = error.message;
+                return;
+            }
+            if (!usernameDisponible) {
+                messageDiv.className = 'message error';
+                messageDiv.textContent = 'Este nombre de usuario ya está en uso. Por favor elige otro.';
+                return;
+            }
+
+            try {
+                // Crear usuario en Firebase Auth
+                const auth = firebase.auth();
+                const userCredential = await auth.createUserWithEmailAndPassword(
+                    `${username}@dromos-pasante.local`,
+                    password
+                );
+
+                // Guardar datos en Firestore
+                const db = firebase.firestore();
+                await db.collection('pasantes').doc(userCredential.user.uid).set({
+                    uid: userCredential.user.uid,
+                    nombre: nombre,
+                    username: username,
+                    campo: campo,
+                    email: `${username}@dromos-pasante.local`,
+                    fechaRegistro: new Date(),
+                    tipo: 'pasante'
+                });
+
+                messageDiv.className = 'message success';
+                messageDiv.textContent = '¡Registro exitoso! Redirigiendo...';
+                
+                setTimeout(() => {
+                    window.location.href = 'iniciosesion.html';
+                }, 2000);
+
+            } catch (error) {
+                messageDiv.className = 'message error';
+                if (error.code === 'auth/email-already-in-use') {
+                    messageDiv.textContent = 'Este nombre de usuario ya está registrado.';
+                } else {
+                    messageDiv.textContent = 'Error en el registro: ' + error.message;
+                }
+                console.error('Error:', error);
+            }
+        });
+
+        // Manejar registro de empresa
+        document.getElementById('empresaForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const nombre = document.getElementById('empresaNombre').value.trim();
+            const password = document.getElementById('empresaPassword').value;
+            const confirmPassword = document.getElementById('empresaConfirmPassword').value;
+            const actividad = document.getElementById('empresaActividad').value.trim();
+            const ubicacion = document.getElementById('empresaUbicacion').value.trim();
+            const personaJuridica = document.getElementById('empresaPersonaJuridica').value.trim();
+            const email = document.getElementById('empresaEmail').value.trim();
+            const messageDiv = document.getElementById('messageEmpresa');
+
+            // Validaciones
+            if (!nombre || !password || !actividad || !ubicacion || !personaJuridica || !email) {
+                messageDiv.className = 'message error';
+                messageDiv.textContent = 'Por favor completa todos los campos.';
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                messageDiv.className = 'message error';
+                messageDiv.textContent = 'Las contraseñas no coinciden.';
+                return;
+            }
+
+            if (!validatePassword(password)) {
+                messageDiv.className = 'message error';
+                messageDiv.textContent = 'La contraseña debe tener al menos 8 caracteres, incluir mayúsculas, minúsculas y números.';
+                return;
+            }
+
+            // Validar que el nombre de empresa sea único
+            const nombreDisponible = await validarNombreEmpresa(nombre);
+            if (!nombreDisponible) {
+                messageDiv.className = 'message error';
+                messageDiv.textContent = 'Este nombre de empresa ya está registrado. Por favor elige otro.';
+                return;
+            }
+
+            try {
+                // Crear usuario en Firebase Auth
+                const auth = firebase.auth();
+                const userCredential = await auth.createUserWithEmailAndPassword(
+                    email,
+                    password
+                );
+
+                // Guardar datos en Firestore
+                const db = firebase.firestore();
+                await db.collection('empresas').doc(userCredential.user.uid).set({
+                    uid: userCredential.user.uid,
+                    nombre: nombre,
+                    actividad: actividad,
+                    ubicacion: ubicacion,
+                    personaJuridica: personaJuridica,
+                    email: email,
+                    fechaRegistro: new Date(),
+                    tipo: 'empresa'
+                });
+
+                messageDiv.className = 'message success';
+                messageDiv.textContent = '¡Registro exitoso! Iniciá sesión para crear tu primera pasantía desde Mi perfil.';
+                
+                setTimeout(() => {
+                    window.location.href = 'iniciosesion.html';
+                }, 2000);
+
+            } catch (error) {
+                messageDiv.className = 'message error';
+                if (error.code === 'auth/email-already-in-use') {
+                    messageDiv.textContent = 'Este email ya está registrado.';
+                } else {
+                    messageDiv.textContent = 'Error en el registro: ' + error.message;
+                }
+                console.error('Error:', error);
+            }
+        });
+    </script>
+
+</body>
+<script src="theme.js"></script>
+</html>

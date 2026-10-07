@@ -6,47 +6,40 @@
 <!DOCTYPE html>
 <head>
     <title> Inicio Sesión</title>
+    <link rel="stylesheet" href="theme.css">
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
 </head>
 <body>
 
-    <i class="fa-solid fa-bars " style="color:#A98467; top:10px; left:10px; position:absolute; font-size:5vw"></i>
+    <i class="fa-solid fa-bars" style="color:#A98467; top:10px; left:10px; position:absolute; font-size:5vw"></i>
+    
     <div class="centro">
         <div style="flex-wrap:wrap;">
 
-                <!-- Primera columna -->
-                <div  style="font-family: 'Tw Cen MT Condensed Extra Bold', 'Tw Cen MT', sans-serif;color: #6C584C ;font-size:180px; text-align: center;" >
-                        ESTUDIANTE
-                </div>
-        
-                <!-- Second Column -->
-                <div >
-                    <div style="flex-wrap:wrap;">
-                        <div>
-                            <form> <input type="text" id="username" placeholder="Usuario"> </form>
-                        </div>
-                        <div>
-                            <form> <input type="password" id="password" placeholder="Contraseña"> </form>
-                        </div>
-                        <div class="text-center">
-                            <form> <input  style= "background-color:#ADC178 ;" type="submit" value="Iniciar sesión"> </form>
-                        </div>
-                        <div class="text-center" style="color: #A98467;">
-                         <label style="color: #A98467;"> ¿No tenes cuenta? </label><a href="nucestudiante.html"><u style="color: #A98467;"> <label style="color: #A98467;"></label> Crea una aquí </label></u></a>  
-                         — 
-                         <a href="nucestudiante.html"><u style="color: #A98467;"><label style="color: #A98467;"> Olvidé mi contarseña </label></u></a>
-                        </div>      
-                    </div>     
-                </div>
+            <!-- Primera columna -->
+            <div style="font-family: 'TwCenMTCondensedExtraBold', Arial, sans-serif; color: #6C584C; font-size:180px; text-align: center; font-weight: 700;">
+                ESTUDIANTE
+            </div>
+    
+            <!-- Segunda Columna -->
+            <div>
+                <a href="nuestudiante.html"><button class="botonregistro"> Registrarme </button></a>
+                <a href="iniciosesion.html"> <button class="botoniniciosesion"> Iiciar Sesión </button></a>
+            </div>
 
-                
         </div> 
+    </div>
 
+    <!-- 1. Librerías de Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 
-
+    <!-- 2. Archivos JS del proyecto -->
+    <script src="firebase-config.js"></script>
+    <script src="script.js"></script>
 </body>
-
-
+<script src="theme.js"></script>
 </html>
