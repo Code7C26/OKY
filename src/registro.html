@@ -482,6 +482,7 @@
                     required 
                     placeholder="contacto@empresa.com"
                 >
+                <div class="password-requirements">Usá un correo de la organización; no se aceptan Gmail, Yahoo ni Hotmail.</div>
             </div>
 
             <div class="form-buttons">
@@ -495,9 +496,9 @@
     </div>
 
     <!-- Firebase SDK (v8 compat) -->
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/13.0.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/13.0.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore-compat.js"></script>
     <script src="./firebase-config.js"></script>
 
     <script>
@@ -599,6 +600,11 @@
             const hasNumber = /[0-9]/.test(password);
             
             return hasMinLength && hasUpperCase && hasLowerCase && hasNumber;
+        }
+
+        function isOrganizationEmail(email) {
+            const domain = email.trim().toLowerCase().split('@').pop();
+            return !/(^|\.)(gmail|googlemail|yahoo|hotmail)\.[a-z]{2,}(\.[a-z]{2,})?$/.test(domain);
         }
 
         // Manejar registro de pasante
@@ -704,6 +710,12 @@
                 return;
             }
 
+            if (!isOrganizationEmail(email)) {
+                messageDiv.className = 'message error';
+                messageDiv.textContent = 'Usá un correo de la organización. No se aceptan Gmail, Yahoo ni Hotmail.';
+                return;
+            }
+
             if (password !== confirmPassword) {
                 messageDiv.className = 'message error';
                 messageDiv.textContent = 'Las contraseñas no coinciden.';
@@ -725,28 +737,39 @@
             }
 
             try {
-                // Crear usuario en Firebase Auth
                 const auth = firebase.auth();
-                const userCredential = await auth.createUserWithEmailAndPassword(
-                    email,
-                    password
-                );
+                const userCredential = await auth.createUserWithEmailAndPassword(email, password);
+                const database = firebase.firestore();
 
-                // Guardar datos en Firestore
-                const db = firebase.firestore();
-                await db.collection('empresas').doc(userCredential.user.uid).set({
-                    uid: userCredential.user.uid,
-                    nombre: nombre,
-                    actividad: actividad,
-                    ubicacion: ubicacion,
-                    personaJuridica: personaJuridica,
-                    email: email,
-                    fechaRegistro: new Date(),
-                    tipo: 'empresa'
-                });
+                try {
+                    await database.collection('empresas').doc(userCredential.user.uid).set({
+                        uid: userCredential.user.uid,
+                        nombre,
+                        actividad,
+                        ubicacion,
+                        personaJuridica,
+                        email: email.toLowerCase(),
+                        fechaRegistro: firebase.firestore.FieldValue.serverTimestamp(),
+                        tipo: 'empresa'
+                    });
+                } catch (profileError) {
+                    await userCredential.user.delete().catch(() => {});
+                    throw profileError;
+                }
 
-                messageDiv.className = 'message success';
-                messageDiv.textContent = '¡Registro exitoso! Iniciá sesión para crear tu primera pasantía desde Mi perfil.';
+                let verificationSent = true;
+                try {
+                    await userCredential.user.sendEmailVerification();
+                } catch (verificationError) {
+                    console.error('No se pudo enviar la verificación:', verificationError);
+                    verificationSent = false;
+                }
+                await auth.signOut().catch(error => console.error('No se pudo cerrar la sesión:', error));
+
+                messageDiv.className = `message ${verificationSent ? 'success' : 'error'}`;
+                messageDiv.textContent = verificationSent
+                    ? 'Cuenta creada. Verificá tu correo antes de iniciar sesión.'
+                    : 'Cuenta creada, pero no se pudo enviar el correo de verificación. Iniciá sesión para volver a intentarlo.';
                 
                 setTimeout(() => {
                     window.location.href = 'iniciosesion.html';
@@ -756,6 +779,8 @@
                 messageDiv.className = 'message error';
                 if (error.code === 'auth/email-already-in-use') {
                     messageDiv.textContent = 'Este email ya está registrado.';
+                } else if (error.code === 'permission-denied') {
+                    messageDiv.textContent = 'Firestore rechazó el perfil. Verificá que estén publicadas las reglas actualizadas.';
                 } else {
                     messageDiv.textContent = 'Error en el registro: ' + error.message;
                 }
