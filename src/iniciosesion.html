@@ -379,9 +379,9 @@
     </div>
 
     <!-- Firebase SDK (v8 compat) -->
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/13.0.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/13.0.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore-compat.js"></script>
     <script src="./firebase-config.js"></script>
 
     <script>
@@ -496,6 +496,18 @@
                 // Intentar autenticar con Firebase Auth
                 const auth = firebase.auth();
                 const userCredential = await auth.signInWithEmailAndPassword(email, password);
+
+                if (!userCredential.user.emailVerified) {
+                    try {
+                        await userCredential.user.sendEmailVerification();
+                        messageDiv.textContent = 'Verificá tu correo para activar la cuenta. Te reenviamos el enlace.';
+                    } catch (verificationError) {
+                        messageDiv.textContent = 'La cuenta todavía no está verificada. Revisá tu correo o intentá reenviar el enlace más tarde.';
+                    }
+                    messageDiv.className = 'message error';
+                    await auth.signOut();
+                    return;
+                }
 
                 // Buscar datos de la empresa en Firestore
                 const db = firebase.firestore();

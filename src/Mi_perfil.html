@@ -61,8 +61,6 @@
         }
         .logout-button { background: transparent; color: #d8eeee; padding: 8px 0; }
         .logout-button:hover { color: white; }
-        .theme-toggle { background: transparent; color: #d8eeee; padding: 8px 10px; }
-        .theme-toggle:hover { color: white; background: rgba(255, 255, 255, .1); }
         .topbar-actions { align-items: center; display: flex; gap: 12px; }
         .topbar nav { display: flex; gap: 18px; }
         .topbar nav a { color: #d8eeee; text-decoration: none; }
@@ -166,7 +164,6 @@
     <header class="topbar">
         <a class="brand" href="principal.html">DROMOS</a>
         <div class="topbar-actions">
-            <button id="themeToggle" class="theme-toggle" type="button" aria-label="Activar modo oscuro">Modo oscuro</button>
             <button id="logoutButton" class="logout-button" type="button">Cerrar sesión</button>
         </div>
     </header>
@@ -240,6 +237,13 @@
                 </form>
             </section>
 
+            <section class="panel saved-panel" aria-labelledby="settingsHeading">
+                <div class="panel-header"><h2 id="settingsHeading">Ajustes</h2></div>
+                <div class="actions">
+                    <button id="themeToggle" class="secondary" type="button" aria-label="Activar modo oscuro">Modo oscuro</button>
+                </div>
+            </section>
+
             <section id="companyPanel" class="panel hidden">
                 <div class="panel-header">
                     <h2>Mis pasantías</h2>
@@ -280,9 +284,9 @@
         </div>
     </main>
 
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/13.0.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/13.0.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore-compat.js"></script>
     <script src="./firebase-config.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
     <script>
