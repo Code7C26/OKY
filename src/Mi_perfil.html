@@ -384,7 +384,7 @@
 
         async function removeProfilePhoto() {
             try {
-                await firebase.firestore().collection(profileCollection).doc(currentUser.uid).set({ fotoPerfilUrl: firebase.firestore.FieldValue.delete() }, { merge: true });
+                await firebase.firestore().collection(profileCollection).doc(currentUser.uid).update({ fotoPerfilUrl: firebase.firestore.FieldValue.delete() }, { merge: true });
                 get('profilePhotoInput').value = '';
                 selectedPhotoFile = null;
                 setProfilePhoto('');
