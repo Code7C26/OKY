@@ -124,6 +124,10 @@
         .internship p { color: var(--muted); font-size: 14px; line-height: 1.45; margin: 5px 0; }
         .internship-actions { display: flex; gap: 8px; margin-top: 13px; }
         .internship-actions button { font-size: 12px; padding: 8px 11px; }
+        .internship-image-preview { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); margin-top: 12px; }
+        .internship-image-item { aspect-ratio: 1; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; position: relative; }
+        .internship-image-item img { display: block; height: 100%; object-fit: cover; width: 100%; }
+        .internship-image-item button { bottom: 6px; font-size: 11px; padding: 6px 8px; position: absolute; right: 6px; }
         .notification-list { display: grid; gap: 12px; }
         .notification { border: 1px solid var(--line); border-left: 4px solid var(--coral); border-radius: 8px; padding: 16px; }
         .notification h3 { font-family: 'TwCenMTCondensedExtraBold', Arial, sans-serif; margin: 0 0 6px; font-weight: 700; }
@@ -159,6 +163,7 @@
             main { padding-top: 32px; }
         }
     </style>
+    <link rel="stylesheet" href="theme.css">
 </head>
 <body>
     <header class="topbar">
@@ -191,7 +196,7 @@
                 <div class="profile-photo-section">
                     <div id="profilePhoto" class="profile-photo" role="img" aria-label="Foto de perfil"></div>
                     <div class="profile-photo-controls">
-                        <label class="file-picker" for="profilePhotoInput">&#128247; Subir foto<input id="profilePhotoInput" type="file" accept="image/jpeg,image/png,image/webp"></label>
+                        <label class="file-picker" for="profilePhotoInput">Subir foto<input id="profilePhotoInput" type="file" accept="image/jpeg,image/png,image/webp"></label>
                         <div class="photo-help">Elegí una imagen, ajustala y presioná Guardar.</div>
                         <div id="photoEditor" class="photo-editor hidden">
                             <img id="photoCropper" alt="Vista previa para recortar">
@@ -201,8 +206,8 @@
                             </div>
                         </div>
                         <div id="photoActions" class="change-actions">
-                            <button id="confirmPhotoButton" class="icon-action confirm-action" type="button" aria-label="Confirmar foto">&#10003;</button>
-                            <button id="cancelPhotoButton" class="icon-action cancel-action" type="button" aria-label="Eliminar foto">&#128465;</button>
+                            <button id="confirmPhotoButton" class="confirm-action" type="button">Confirmar foto</button>
+                            <button id="cancelPhotoButton" class="cancel-action" type="button">Eliminar foto</button>
                         </div>
                     </div>
                 </div>
@@ -210,21 +215,14 @@
                     <article id="cvUploadCard" class="upload-card hidden">
                         <h3>Currículum</h3>
                         <p>Subí tu CV en PDF o Word.</p>
-                        <label class="file-picker" for="cvInput">&#128196; Elegir CV<input id="cvInput" type="file" accept="application/pdf,.doc,.docx"></label>
+                        <label class="file-picker" for="cvInput">Elegir CV<input id="cvInput" type="file" accept="application/pdf,.doc,.docx"></label>
                         <button id="cvUploadButton" class="primary upload-button" type="button" disabled>Subir CV</button>
                         <div id="cvMessage" class="message" role="status"></div>
-                    </article>
-                    <article id="companyPhotosCard" class="upload-card hidden">
-                        <h3>Fotos del lugar</h3>
-                        <p>Mostrá el espacio de trabajo de tu empresa.</p>
-                        <label class="file-picker" for="companyPhotosInput">&#128247; Elegir foto<input id="companyPhotosInput" type="file" accept="image/jpeg,image/png,image/webp"></label>
-                        <button id="companyPhotosButton" class="primary upload-button" type="button" disabled>Subir foto</button>
-                        <div id="companyPhotosMessage" class="message" role="status"></div>
                     </article>
                     <article id="experiencePhotosCard" class="upload-card hidden">
                         <h3>Fotos de experiencia</h3>
                         <p>Compartí imágenes de tu pasantía terminada.</p>
-                        <label class="file-picker" for="experiencePhotosInput">&#128247; Elegir foto<input id="experiencePhotosInput" type="file" accept="image/jpeg,image/png,image/webp"></label>
+                        <label class="file-picker" for="experiencePhotosInput">Elegir foto<input id="experiencePhotosInput" type="file" accept="image/jpeg,image/png,image/webp"></label>
                         <button id="experiencePhotosButton" class="primary upload-button" type="button" disabled>Subir foto</button>
                         <div id="experiencePhotosMessage" class="message" role="status"></div>
                     </article>
@@ -253,15 +251,20 @@
                     <input id="internshipId" type="hidden">
                     <div class="form-grid">
                         <div class="field full"><label for="internshipTitle">Título</label><input id="internshipTitle" required></div>
-                        <div class="field"><label for="internshipDuration">Duración</label><input id="internshipDuration" placeholder="Ej: 6 meses" required></div>
+                        <div class="field"><label for="internshipDuration">Duración de la pasantía</label><select id="internshipDuration" required><option value="">Seleccioná una duración</option><option>1 semana</option><option>2 semanas</option><option>3 semanas</option><option>1 mes</option><option>2 meses</option><option>3 meses</option><option>4 meses</option><option>5 meses</option><option>6 meses</option></select></div>
                         <div class="field"><label for="internshipSchedule">Horario</label><input id="internshipSchedule" placeholder="Ej: Lun a vie, 9 a 13 h" required></div>
                         <div class="field"><label for="internshipLocation">Ubicación</label><input id="internshipLocation" required></div>
-                        <div class="field"><label for="internshipStartDate">Día de inicio</label><input id="internshipStartDate" type="date" required></div>
-                        <div class="field"><label for="internshipEndDate">Día de finalización</label><input id="internshipEndDate" type="date" required></div>
                         <div class="field"><label for="internshipPaid">Remuneración</label><select id="internshipPaid" required><option value="">Seleccioná una opción</option><option value="Paga">Paga</option><option value="No paga">No paga</option></select></div>
                         <div class="field full"><label for="internshipDescription">Descripción detallada</label><textarea id="internshipDescription" required></textarea></div>
+                        <div class="field full">
+                            <label for="internshipImages">Fotos de la pasantía</label>
+                            <input id="internshipImages" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+                            <p class="photo-help">Podés agregar hasta 5 imágenes JPG, PNG o WEBP, de hasta 5 MB cada una.</p>
+                            <div id="internshipImagePreview" class="internship-image-preview" aria-live="polite"></div>
+                            <div id="internshipImagesMessage" class="message" role="status"></div>
+                        </div>
                     </div>
-                    <div class="actions"><button class="primary" type="submit">Guardar pasantía</button><button id="cancelInternshipButton" class="secondary" type="button">Cancelar</button></div>
+                    <div class="actions"><button id="saveInternshipButton" class="primary" type="submit">Guardar pasantía</button><button id="cancelInternshipButton" class="secondary" type="button">Cancelar</button></div>
                     <div id="internshipMessage" class="message" role="status"></div>
                 </form>
                 <div id="internshipList" class="internship-list"><div class="loading">Cargando pasantías...</div></div>
@@ -350,8 +353,39 @@
         let sourcePhotoUrl;
         let cropTarget = 'profile';
         let pendingCvFile;
-        let pendingCompanyPhotoFile;
         let pendingExperiencePhotoFile;
+        let pendingInternshipImages = [];
+        let savedInternshipImages = [];
+        let internshipPreviewUrls = [];
+
+        function renderInternshipImagePreview() {
+            internshipPreviewUrls.forEach(url => URL.revokeObjectURL(url));
+            internshipPreviewUrls = [];
+            const preview = get('internshipImagePreview');
+            preview.replaceChildren();
+            const images = [
+                ...savedInternshipImages.map((url, index) => ({ url, saved: true, index })),
+                ...pendingInternshipImages.map((file, index) => {
+                    const url = URL.createObjectURL(file);
+                    internshipPreviewUrls.push(url);
+                    return { url, saved: false, index };
+                })
+            ];
+            images.forEach(image => {
+                const item = document.createElement('div');
+                item.className = 'internship-image-item';
+                const img = document.createElement('img');
+                img.src = image.url;
+                img.alt = 'Vista previa de foto de pasantía';
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'danger';
+                button.textContent = 'Quitar';
+                button.dataset[image.saved ? 'removeSavedImage' : 'removePendingImage'] = image.index;
+                item.append(img, button);
+                preview.appendChild(item);
+            });
+        }
 
         function applyTheme(isDark) {
             document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
@@ -497,6 +531,10 @@
             get('internshipForm').reset();
             get('internshipId').value = '';
             get('internshipMessage').textContent = '';
+            get('internshipImagesMessage').textContent = '';
+            pendingInternshipImages = [];
+            savedInternshipImages = [];
+            renderInternshipImagePreview();
             get('internshipForm').classList.add('hidden');
         }
 
@@ -517,6 +555,41 @@
             `).join('');
         }
 
+        function todayDateInputValue() {
+            const today = new Date();
+            return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+        }
+
+        function calculateEndDate(startDate, duration) {
+            const match = /^(\d+)\s+(semana|mes)/i.exec(String(duration || ''));
+            if (!startDate || !match) return '';
+            const amount = Number(match[1]);
+            const unit = match[2].toLowerCase();
+            const endDate = new Date(`${startDate}T12:00:00`);
+            if (Number.isNaN(endDate.getTime())) return '';
+            if (unit === 'semana') {
+                endDate.setDate(endDate.getDate() + amount * 7);
+            } else {
+                const originalDay = endDate.getDate();
+                endDate.setDate(1);
+                endDate.setMonth(endDate.getMonth() + amount);
+                const lastDay = new Date(endDate.getFullYear(), endDate.getMonth() + 1, 0).getDate();
+                endDate.setDate(Math.min(originalDay, lastDay));
+            }
+            return `${endDate.getFullYear()}-${String(endDate.getMonth() + 1).padStart(2, '0')}-${String(endDate.getDate()).padStart(2, '0')}`;
+        }
+
+        function displayDate(dateValue) {
+            if (!dateValue) return 'A acordar';
+            const date = new Date(`${dateValue}T12:00:00`);
+            return Number.isNaN(date.getTime()) ? 'A acordar' : date.toLocaleDateString('es-AR');
+        }
+
+        function updateEstimatedEndDate(applicationId, startDate, duration) {
+            const output = get('applicationBoard').querySelector(`[data-end-estimate="${applicationId}"]`);
+            if (output) output.textContent = displayDate(calculateEndDate(startDate, duration));
+        }
+
         async function loadInternships() {
             const snapshot = await firebase.firestore().collection('pasantias').get();
             internshipDocuments = snapshot.docs
@@ -531,18 +604,27 @@
             documents.forEach(item => columns[item.data.estado || 'nuevo']?.push(item));
             list.innerHTML = Object.entries(columns).map(([status, items]) => `
                 <div class="board-column"><h3>${status === 'nuevo' ? 'Nuevo' : status === 'revisada' ? 'Revisadas' : status === 'aceptada' ? 'Aceptadas' : 'Finalizadas'}</h3>
-                    ${items.length ? items.map(({ id, data }) => `
-                        <article class="application-card">
-                            <strong>${escapeHtml(data.pasanteNombre || 'Un pasante')}</strong>
-                            <p>${escapeHtml(data.pasantiaTitulo || 'Sin título')}</p>
-                            <p>${escapeHtml(data.motivo || '')}</p>
-                            <p>${escapeHtml(data.contacto || 'Sin contacto')} · <a href="${escapeHtml(data.cvUrl || '#')}" target="_blank" rel="noopener">CV</a></p>
-                            ${status === 'aceptada' ? `<p>Inicio: ${escapeHtml(data.fechaInicio || 'No indicada')} · Fin: ${escapeHtml(data.fechaFin || 'No indicada')}</p><button class="secondary" type="button" data-finish="${escapeHtml(id)}"${data.fechaFin && data.fechaFin > new Date().toISOString().slice(0, 10) ? ' disabled' : ''}>Finalizar pasantía</button>` : ''}
-                            <select data-status="${escapeHtml(id)}"><option value="nuevo"${status === 'nuevo' ? ' selected' : ''}>Nuevo</option><option value="revisada"${status === 'revisada' ? ' selected' : ''}>Revisada</option><option value="aceptada"${status === 'aceptada' ? ' selected' : ''}>Aceptada</option><option value="finalizada"${status === 'finalizada' ? ' selected' : ''}>Finalizada</option></select>
-                            ${status === 'aceptada' ? `<input type="date" data-start="${escapeHtml(id)}" value="${escapeHtml(data.fechaInicio || '')}" aria-label="Fecha de inicio"><input type="date" data-end="${escapeHtml(id)}" value="${escapeHtml(data.fechaFin || '')}" aria-label="Fecha de finalización">` : ''}
-                            <div class="stars">${'★'.repeat(data.valoracionPasante || 0)}${'☆'.repeat(5 - (data.valoracionPasante || 0))}</div>
-                            ${status === 'finalizada' ? `<div><button class="secondary" type="button" data-rate-student="${escapeHtml(id)}">Valorar pasante</button></div>` : ''}
-                        </article>`).join('') : '<p class="empty">Sin solicitudes</p>'}
+                    ${items.length ? items.map(({ id, data }) => {
+                        const duration = data.duration || data.pasantiaDuracion || '';
+                        const proposedStart = data.fechaInicioDeseada || '';
+                        const agreedStart = data.fechaInicioAcordada || (status === 'aceptada' ? data.fechaInicio : '') || proposedStart;
+                        const estimatedEnd = calculateEndDate(agreedStart, duration) || (status === 'aceptada' ? data.fechaFin : '') || '';
+                        return `
+                            <article class="application-card">
+                                <strong>${escapeHtml(data.pasanteNombre || 'Un pasante')}</strong>
+                                <p>${escapeHtml(data.pasantiaTitulo || 'Sin título')}</p>
+                                <p>${escapeHtml(data.motivo || '')}</p>
+                                <p>${escapeHtml(data.contacto || 'Sin contacto')} · <a href="${escapeHtml(data.cvUrl || '#')}" target="_blank" rel="noopener">CV</a></p>
+                                <p>Duración: <strong>${escapeHtml(duration || 'No especificada')}</strong></p>
+                                <p>Fecha propuesta por el pasante: ${escapeHtml(displayDate(proposedStart))}</p>
+                                ${status === 'aceptada' ? `<p>Inicio acordado: ${escapeHtml(displayDate(agreedStart))} · Finalización estimada: ${escapeHtml(displayDate(estimatedEnd))}</p><button class="secondary" type="button" data-finish="${escapeHtml(id)}"${estimatedEnd && estimatedEnd > todayDateInputValue() ? ' disabled' : ''}>Finalizar pasantía</button>` : ''}
+                                <label>Fecha acordada para empezar<input type="date" data-start="${escapeHtml(id)}" data-duration="${escapeHtml(duration)}" value="${escapeHtml(agreedStart)}" min="${todayDateInputValue()}" aria-label="Fecha acordada para empezar"></label>
+                                <p>Finalización estimada: <strong data-end-estimate="${escapeHtml(id)}">${escapeHtml(displayDate(estimatedEnd))}</strong></p>
+                                <select data-status="${escapeHtml(id)}"><option value="nuevo"${status === 'nuevo' ? ' selected' : ''}>Nuevo</option><option value="revisada"${status === 'revisada' ? ' selected' : ''}>Revisada</option><option value="aceptada"${status === 'aceptada' ? ' selected' : ''}>Aceptada</option><option value="finalizada"${status === 'finalizada' ? ' selected' : ''}>Finalizada</option></select>
+                                <div class="stars">${'★'.repeat(data.valoracionPasante || 0)}${'☆'.repeat(5 - (data.valoracionPasante || 0))}</div>
+                                ${status === 'finalizada' ? `<div><button class="secondary" type="button" data-rate-student="${escapeHtml(id)}">Valorar pasante</button></div>` : ''}
+                            </article>`;
+                    }).join('') : '<p class="empty">Sin solicitudes</p>'}
                 </div>`).join('');
         }
 
@@ -556,23 +638,39 @@
             const data = { estado: status };
             const application = await firebase.firestore().collection('solicitudes').doc(id).get();
             const applicationData = application.data() || {};
+            const wasAccepted = applicationData.estado === 'aceptada';
+            if (status === 'finalizada' && (!applicationData.fechaFin || new Date(`${applicationData.fechaFin}T23:59:59`) > new Date())) {
+                alert('La pasantía solo puede finalizar después de la fecha de finalización estimada.');
+                await loadNotifications();
+                return;
+            }
             if (status === 'aceptada') {
-                const endInput = get('applicationBoard').querySelector(`[data-end="${id}"]`);
-                const endDate = endInput?.value || applicationData.fechaFin || '';
-                const selectedStartDate = startDate || applicationData.fechaInicio || '';
-                const today = new Date().toISOString().slice(0, 10);
-                if (!selectedStartDate || selectedStartDate < today || !endDate || endDate <= selectedStartDate) {
-                    alert('Elegí un inicio desde hoy y una finalización posterior al inicio.');
+                const startInput = get('applicationBoard').querySelector(`[data-start="${id}"]`);
+                const selectedStartDate = startDate || startInput?.value || applicationData.fechaInicioAcordada || applicationData.fechaInicioDeseada || '';
+                let duration = applicationData.duration || applicationData.pasantiaDuracion || '';
+                if (!duration && applicationData.pasantiaId) {
+                    const internship = await firebase.firestore().collection('pasantias').doc(applicationData.pasantiaId).get();
+                    duration = internship.data()?.duration || internship.data()?.duracion || '';
+                }
+                const endDate = calculateEndDate(selectedStartDate, duration);
+                if (!selectedStartDate || selectedStartDate < todayDateInputValue() || !duration || !endDate) {
+                    alert('Acordá una fecha de inicio desde hoy y verificá que la publicación tenga una duración válida.');
                     await loadNotifications();
                     return;
                 }
+                data.duration = duration;
+                data.fechaInicioAcordada = selectedStartDate;
                 data.fechaInicio = selectedStartDate;
                 data.fechaFin = endDate;
             }
             await firebase.firestore().collection('solicitudes').doc(id).update(data);
-            if (status === 'aceptada') {
+            if (status === 'aceptada' && (!wasAccepted || applicationData.fechaInicio !== data.fechaInicio)) {
+                const acceptedStart = data.fechaInicioAcordada;
+                const scheduleMessage = wasAccepted
+                    ? `La fecha acordada para ${applicationData.pasantiaTitulo} cambió. Nuevo inicio: ${displayDate(acceptedStart)}. Finalización estimada: ${displayDate(data.fechaFin)}.`
+                    : `Fuiste aceptado/a en ${applicationData.pasantiaTitulo}. Inicio acordado: ${displayDate(acceptedStart)}. Finalización estimada: ${displayDate(data.fechaFin)}.`;
                 await firebase.firestore().collection('pasantes').doc(applicationData.pasanteId).collection('notificaciones').add({
-                    tipo: 'aceptacion', mensaje: `Fuiste aceptado/a en ${applicationData.pasantiaTitulo}.`, fechaInicio: startDate || '', leida: false, fecha: new Date()
+                    tipo: wasAccepted ? 'cambio_fecha' : 'aceptacion', mensaje: scheduleMessage, fechaInicio: acceptedStart, fechaFin: data.fechaFin, duracion: data.duration, leida: false, fecha: new Date()
                 });
             }
             await loadNotifications();
@@ -607,33 +705,69 @@
             }
             list.innerHTML = snapshot.docs.map(document => {
                 const data = document.data();
-                return `<article class="notification"><h3>${escapeHtml(data.mensaje || 'Actualización de postulación')}</h3><p>Fecha de inicio: ${escapeHtml(data.fechaInicio || 'No indicada')}</p></article>`;
+                return `<article class="notification"><h3>${escapeHtml(data.mensaje || 'Actualización de postulación')}</h3><p>Inicio acordado: ${escapeHtml(displayDate(data.fechaInicio))}</p><p>Finalización estimada: ${escapeHtml(displayDate(data.fechaFin))}</p></article>`;
             }).join('');
         }
 
         async function reviewInternship(event) {
             event.preventDefault();
             const form = event.target;
-            const rating = Number(form.rating.value);
-            const text = form.review.value.trim();
+            const ratingInput = form.querySelector('[name="rating"]');
+            const submitButton = form.querySelector('[type="submit"]');
+            let feedback = form.querySelector('.review-message');
+            if (!feedback) {
+                feedback = document.createElement('p');
+                feedback.className = 'review-message';
+                feedback.setAttribute('role', 'status');
+                form.appendChild(feedback);
+            }
+            if (!ratingInput?.value) {
+                feedback.textContent = 'Elegí una cantidad de estrellas para enviar la reseña.';
+                feedback.classList.add('error');
+                return;
+            }
+            const rating = Number(ratingInput.value);
+            const text = form.querySelector('[name="review"]').value.trim();
             if (!Number.isInteger(rating) || rating < 0 || rating > 5) return;
             const internshipRef = firebase.firestore().collection('pasantias').doc(form.dataset.internship);
             const applicationRef = firebase.firestore().collection('solicitudes').doc(form.dataset.application);
-            await firebase.firestore().runTransaction(async transaction => {
-                const internship = await transaction.get(internshipRef);
-                const data = internship.data() || {};
-                const sum = (data.ratingSum || 0) + rating;
-                const count = (data.ratingCount || 0) + 1;
-                transaction.update(internshipRef, { ratingSum: sum, ratingCount: count, ratingAverage: sum / count });
-                transaction.update(applicationRef, { valoracionPasantia: rating, reseñaPasantia: text });
-            });
-            form.innerHTML = '<p class="success">Reseña guardada.</p>';
+            submitButton.disabled = true;
+            feedback.textContent = 'Guardando reseña...';
+            feedback.classList.remove('error');
+            try {
+                await firebase.firestore().runTransaction(async transaction => {
+                    const internship = await transaction.get(internshipRef);
+                    const application = await transaction.get(applicationRef);
+                    if (!internship.exists || !application.exists) throw new Error('No encontramos la pasantía o la postulación.');
+                    const internshipData = internship.data() || {};
+                    const applicationData = application.data() || {};
+                    if (applicationData.pasanteId !== currentUser.uid || applicationData.estado !== 'finalizada' || Object.prototype.hasOwnProperty.call(applicationData, 'valoracionPasantia')) {
+                        throw new Error('Esta postulación ya no puede recibir una reseña.');
+                    }
+                    const count = Number(internshipData.ratingCount || 0);
+                    const sum = Number(internshipData.ratingSum ?? (Number(internshipData.ratingAverage || 0) * count)) + rating;
+                    const nextCount = count + 1;
+                    transaction.update(internshipRef, {
+                        ratingSum: sum,
+                        ratingCount: nextCount,
+                        ratingAverage: sum / nextCount,
+                        lastReviewSolicitudId: form.dataset.application
+                    });
+                    transaction.update(applicationRef, { valoracionPasantia: rating, resenaPasantia: text });
+                });
+                form.innerHTML = '<p class="success">Reseña guardada. Gracias por compartir tu experiencia.</p>';
+            } catch (error) {
+                console.error('No se pudo guardar la reseña:', error);
+                feedback.textContent = error.message || 'No se pudo guardar la reseña. Intentá nuevamente.';
+                feedback.classList.add('error');
+                submitButton.disabled = false;
+            }
         }
 
         function renderPasanteApplications(applications) {
             const list = get('savedList');
             if (!applications.length) return;
-            const reviews = applications.filter(({ data }) => data.estado === 'finalizada' && data.pasantiaId && !data.valoracionPasantia);
+            const reviews = applications.filter(({ data }) => data.estado === 'finalizada' && data.pasantiaId && !Object.prototype.hasOwnProperty.call(data, 'valoracionPasantia'));
             if (!reviews.length) return;
             list.insertAdjacentHTML('afterbegin', reviews.map(({ id, data }) => `<article class="notification"><h3>¿Cómo fue tu experiencia en ${escapeHtml(data.pasantiaTitulo)}?</h3><form class="review-form" data-application="${escapeHtml(id)}" data-internship="${escapeHtml(data.pasantiaId)}"><label>Estrellas</label><select name="rating" required><option value="">Elegí un puntaje</option>${[0,1,2,3,4,5].map(value => `<option value="${value}">${value} estrellas</option>`).join('')}</select><label>Contá tu experiencia (opcional)</label><textarea name="review"></textarea><button class="primary" type="submit">Enviar reseña</button></form></article>`).join(''));
         }
@@ -699,49 +833,50 @@
             const item = internshipDocuments.find(document => document.id === id);
             if (!item) return;
             const data = item.data;
+            savedInternshipImages = Array.isArray(data.images) ? data.images.filter(url => typeof url === 'string') : [];
+            if (typeof data.image === 'string' && data.image && !savedInternshipImages.includes(data.image)) savedInternshipImages.unshift(data.image);
+            pendingInternshipImages = [];
             get('internshipId').value = id;
             get('internshipTitle').value = data.title || '';
             get('internshipDuration').value = data.duration || data.duracion || '';
             get('internshipSchedule').value = data.schedule || data.horario || '';
             get('internshipLocation').value = data.location || '';
-            get('internshipStartDate').value = data.fechaInicio || '';
-            get('internshipEndDate').value = data.fechaFin || '';
             get('internshipPaid').value = data.remuneracion || '';
             get('internshipDescription').value = data.detailedDescription || data.description || '';
+            get('internshipImages').value = '';
+            get('internshipImagesMessage').textContent = '';
+            renderInternshipImagePreview();
             get('internshipForm').classList.remove('hidden');
             get('internshipTitle').focus();
         }
 
         async function saveInternship(event) {
             event.preventDefault();
-            const startDate = valueOf('internshipStartDate');
-            const endDate = valueOf('internshipEndDate');
-            const today = new Date().toISOString().slice(0, 10);
-            if (startDate < today) {
-                showMessage(get('internshipMessage'), 'El inicio no puede ser una fecha pasada.', 'error');
-                return;
-            }
-            if (endDate <= startDate) {
-                showMessage(get('internshipMessage'), 'La finalización debe ser posterior al inicio.', 'error');
-                return;
-            }
             const data = {
                 title: valueOf('internshipTitle'),
                 company: get('profile-nombre').value.trim(),
                 duration: valueOf('internshipDuration'),
                 schedule: valueOf('internshipSchedule'),
                 location: valueOf('internshipLocation'),
-                fechaInicio: startDate,
-                fechaFin: endDate,
                 remuneracion: get('internshipPaid').value,
                 detailedDescription: valueOf('internshipDescription'),
                 description: valueOf('internshipDescription'),
                 empresaId: currentUser.uid
             };
+            const saveButton = get('saveInternshipButton');
             try {
+                saveButton.disabled = true;
+                if (pendingInternshipImages.length) showMessage(get('internshipImagesMessage'), 'Subiendo fotos...', '');
+                const uploadedImages = await Promise.all(pendingInternshipImages.map(file => uploadToCloudinary(file, cloudinaryConfig.companyPhotosPreset)));
+                data.images = [...savedInternshipImages, ...uploadedImages];
+                data.image = data.images[0] || '';
                 const collection = firebase.firestore().collection('pasantias');
                 const id = get('internshipId').value;
-                if (id) await collection.doc(id).update(data);
+                if (id) await collection.doc(id).update({
+                    ...data,
+                    fechaInicio: firebase.firestore.FieldValue.delete(),
+                    fechaFin: firebase.firestore.FieldValue.delete()
+                });
                 else await collection.add({ ...data, fechaCreacion: new Date() });
                 showMessage(get('internshipMessage'), 'Pasantía guardada correctamente.', 'success');
                 resetInternshipForm();
@@ -749,6 +884,8 @@
             } catch (error) {
                 showMessage(get('internshipMessage'), 'No se pudo guardar la pasantía.', 'error');
                 console.error(error);
+            } finally {
+                saveButton.disabled = false;
             }
         }
 
@@ -783,7 +920,6 @@
                     get('accountLabel').textContent = currentRole === 'pasante' ? 'Cuenta de pasante' : 'Cuenta de empresa';
                     get('cvUploadCard').classList.toggle('hidden', currentRole !== 'pasante');
                     get('experiencePhotosCard').classList.toggle('hidden', currentRole !== 'pasante');
-                    get('companyPhotosCard').classList.toggle('hidden', currentRole !== 'empresa');
                     get('welcome').textContent = `Hola, ${profile.data.nombre || user.email || 'bienvenido/a'}.`;
                     renderProfileFields(profile.data);
                     await renderProfilePhoto(profile.data);
@@ -795,6 +931,9 @@
                     } else if (currentRole === 'pasante') {
                         get('savedPanel').classList.remove('hidden');
                         get('pasanteNotificationsPanel').classList.remove('hidden');
+                        if (window.location.hash === '#savedPanel') {
+                            requestAnimationFrame(() => get('savedPanel').scrollIntoView({ behavior: 'smooth', block: 'start' }));
+                        }
                         await loadSavedInternships();
                         await loadPasanteNotifications();
                         await loadPasanteApplications();
@@ -843,13 +982,35 @@
             get('photoEditor').classList.remove('hidden');
             photoCropper = new Cropper(cropImage, { aspectRatio: 1, viewMode: 1, autoCropArea: .85 });
         }
-        get('companyPhotosInput').addEventListener('change', event => {
-            const file = event.target.files[0];
-            if (file) openImageCropper(file, 'company');
-        });
         get('experiencePhotosInput').addEventListener('change', event => {
             const file = event.target.files[0];
             if (file) openImageCropper(file, 'experience');
+        });
+        get('internshipImages').addEventListener('change', event => {
+            const files = Array.from(event.target.files);
+            const validTypes = ['image/jpeg', 'image/png', 'image/webp'];
+            if (savedInternshipImages.length + pendingInternshipImages.length + files.length > 5) {
+                showMessage(get('internshipImagesMessage'), 'Podés agregar hasta 5 fotos por pasantía.', 'error');
+                event.target.value = '';
+                return;
+            }
+            const invalidFile = files.find(file => !validTypes.includes(file.type) || file.size > 5 * 1024 * 1024);
+            if (invalidFile) {
+                showMessage(get('internshipImagesMessage'), 'Usá imágenes JPG, PNG o WEBP de hasta 5 MB cada una.', 'error');
+                event.target.value = '';
+                return;
+            }
+            pendingInternshipImages.push(...files);
+            event.target.value = '';
+            showMessage(get('internshipImagesMessage'), '', '');
+            renderInternshipImagePreview();
+        });
+        get('internshipImagePreview').addEventListener('click', event => {
+            const button = event.target.closest('[data-remove-saved-image], [data-remove-pending-image]');
+            if (!button) return;
+            if (button.dataset.removeSavedImage !== undefined) savedInternshipImages.splice(Number(button.dataset.removeSavedImage), 1);
+            else pendingInternshipImages.splice(Number(button.dataset.removePendingImage), 1);
+            renderInternshipImagePreview();
         });
         get('cvInput').addEventListener('change', event => {
             pendingCvFile = event.target.files[0];
@@ -862,9 +1023,6 @@
                 if (cropTarget === 'profile') {
                     selectedPhotoFile = croppedFile;
                     setProfilePhoto(URL.createObjectURL(blob), false);
-                } else if (cropTarget === 'company') {
-                    pendingCompanyPhotoFile = croppedFile;
-                    get('companyPhotosButton').disabled = false;
                 } else {
                     pendingExperiencePhotoFile = croppedFile;
                     get('experiencePhotosButton').disabled = false;
@@ -873,14 +1031,12 @@
                 if (cropTarget === 'profile') {
                     get('photoActions').classList.add('visible');
                     showMessage(get('photoMessage'), 'Recorte listo. Confirmá para subir la foto.', '');
-                } else {
-                    showMessage(get(`${cropTarget === 'company' ? 'companyPhotos' : 'experiencePhotos'}Message`), 'Recorte listo. Confirmá para subir la foto.', '');
-                }
+                } else showMessage(get('experiencePhotosMessage'), 'Recorte listo. Confirmá para subir la foto.', '');
             }, 'image/jpeg', .9);
         });
         get('cancelCropButton').addEventListener('click', () => {
             closePhotoEditor();
-            get(cropTarget === 'profile' ? 'profilePhotoInput' : cropTarget === 'company' ? 'companyPhotosInput' : 'experiencePhotosInput').value = '';
+            get(cropTarget === 'profile' ? 'profilePhotoInput' : 'experiencePhotosInput').value = '';
             selectedPhotoFile = null;
         });
         get('confirmPhotoButton').addEventListener('click', saveProfilePhoto);
@@ -892,17 +1048,15 @@
             pendingCvFile = null;
             get('cvInput').value = '';
         });
-        get('companyPhotosButton').addEventListener('click', async () => {
-            await saveAdditionalUpload(pendingCompanyPhotoFile, cloudinaryConfig.companyPhotosPreset, 'fotosEmpresa', 'companyPhotosMessage', 'companyPhotosButton', 'Foto del lugar subida correctamente.');
-            pendingCompanyPhotoFile = null;
-            get('companyPhotosInput').value = '';
-        });
         get('experiencePhotosButton').addEventListener('click', async () => {
             await saveAdditionalUpload(pendingExperiencePhotoFile, cloudinaryConfig.experiencePhotosPreset, 'fotosExperiencia', 'experiencePhotosMessage', 'experiencePhotosButton', 'Foto de experiencia subida correctamente.');
             pendingExperiencePhotoFile = null;
             get('experiencePhotosInput').value = '';
         });
-        get('newInternshipButton').addEventListener('click', () => get('internshipForm').classList.remove('hidden'));
+        get('newInternshipButton').addEventListener('click', () => {
+            resetInternshipForm();
+            get('internshipForm').classList.remove('hidden');
+        });
         get('cancelInternshipButton').addEventListener('click', resetInternshipForm);
         get('internshipForm').addEventListener('submit', saveInternship);
         get('internshipList').addEventListener('click', event => {
@@ -913,6 +1067,15 @@
             if (event.target.dataset.removeSaved) removeSavedInternship(event.target.dataset.removeSaved);
         });
         get('applicationBoard').addEventListener('change', event => {
+            if (event.target.dataset.start !== undefined) {
+                const applicationId = event.target.dataset.start;
+                updateEstimatedEndDate(applicationId, event.target.value, event.target.dataset.duration);
+                const applicationCard = event.target.closest('.application-card');
+                if (applicationCard?.querySelector('[data-status]')?.value === 'aceptada') {
+                    updateApplicationStatus(applicationId, 'aceptada', event.target.value);
+                }
+                return;
+            }
             if (event.target.dataset.status) {
                 const start = get('applicationBoard').querySelector(`[data-start="${event.target.dataset.status}"]`);
                 updateApplicationStatus(event.target.dataset.status, event.target.value, start ? start.value : '');
@@ -925,9 +1088,6 @@
         get('savedList').addEventListener('submit', event => {
             if (event.target.classList.contains('review-form')) reviewInternship(event);
         });
-        const today = new Date().toISOString().slice(0, 10);
-        get('internshipStartDate').min = today;
-        get('internshipEndDate').min = today;
         initialize();
     </script>
 </body>

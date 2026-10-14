@@ -5,16 +5,66 @@
 
 <!DOCTYPE html>
 <head>
-    <title> Inicio Sesión</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acceso para estudiantes - Dromos</title>
     <link rel="stylesheet" href="theme.css">
     <link rel="stylesheet" href="styles.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        body:has(.botonregistro) {
+            background: #EAF2F5;
+            color: #6C584C;
+            font-family: "Trebuchet MS", Arial, sans-serif;
+            margin: 0;
+        }
 
+        body:has(.botonregistro) .centro {
+            align-items: center;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 32px 20px;
+            text-align: center;
+        }
+
+        body:has(.botonregistro) .centro > div {
+            max-width: 760px;
+            width: 100%;
+        }
+
+        body:has(.botonregistro) .centro > div > div:first-child {
+            font-size: clamp(56px, 12vw, 112px) !important;
+            line-height: 1;
+            margin-bottom: 32px;
+        }
+
+        body:has(.botonregistro) .centro a {
+            display: inline-block;
+            margin: 8px;
+        }
+
+        body:has(.botonregistro) .centro button {
+            background: #A98467;
+            border: 1px solid #6C584C;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+            font: inherit;
+            font-weight: 700;
+            min-height: 48px;
+            min-width: 190px;
+            padding: 12px 20px;
+            transition: transform .18s ease, box-shadow .18s ease;
+        }
+
+        body:has(.botonregistro) .centro button:hover {
+            box-shadow: 0 10px 22px rgba(108, 88, 76, .2);
+            transform: translateY(-2px);
+        }
+    </style>
 </head>
 <body>
 
-    <i class="fa-solid fa-bars" style="color:#A98467; top:10px; left:10px; position:absolute; font-size:5vw"></i>
-    
     <div class="centro">
         <div style="flex-wrap:wrap;">
 
@@ -26,7 +76,7 @@
             <!-- Segunda Columna -->
             <div>
                 <a href="nuestudiante.html"><button class="botonregistro"> Registrarme </button></a>
-                <a href="iniciosesion.html"> <button class="botoniniciosesion"> Iiciar Sesión </button></a>
+                <a href="iniciosesion.html"> <button class="botoniniciosesion"> Iniciar sesión </button></a>
             </div>
 
         </div> 
