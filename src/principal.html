@@ -2,8 +2,8 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dromos pág principal</title>
-    <link rel="stylesheet" href="theme.css">
 
     <!-- FUENTE TW CEN MT -->
     <style>
@@ -24,75 +24,64 @@
 
         /* SIDEBAR */
         .sidebar {
-            width: 260px;
+            align-items: center;
+            width: 76px;
             background-color: #429EA6; /* Pacific Blue */
             height: 100vh;
-            padding: 25px;
+            padding: 18px 10px;
             box-sizing: border-box;
             display: flex;
             flex-direction: column;
-            gap: 25px;
+            gap: 14px;
             color: white;
             position: fixed;
             left: 0;
             top: 0;
-            transition: 0.3s;
-        }
-
-        .sidebar.collapsed {
-            width: 80px;
-        }
-
-        .toggle-btn {
-            background-color: #2A53B9;
-            padding: 10px;
-            border-radius: 10px;
-            text-align: center;
-            cursor: pointer;
-            margin-bottom: 10px;
-        }
-
-        .toggle-btn:hover {
-            background-color: #0C189B;
-        }
-
-        .sidebar h2 {
-            font-family: 'TwCenMTCondensedExtraBold';
-            font-size: 36px;
-            margin: 0;
-            color: #F87575; /* Grapefruit */
-            transition: 0.3s;
-        }
-
-        .sidebar.collapsed h2 {
-            opacity: 0;
+            z-index: 30;
         }
 
         .menu-item {
             background-color: #2A53B9;
-            padding: 12px;
-            border-radius: 10px;
-            text-align: center;
+            width: 48px;
+            height: 48px;
+            padding: 0;
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
             color: white;
             text-decoration: none;
-            font-size: 18px;
-            transition: 0.3s;
+            transition: background-color .18s ease, transform .18s ease;
         }
 
         .menu-item:hover {
             background-color: #0C189B;
+            transform: translateY(-2px);
+        }
+
+        .menu-item svg {
+            height: 22px;
+            width: 22px;
+        }
+
+        .menu-item[hidden] {
+            display: none;
+        }
+
+        .sr-only {
+            clip: rect(0, 0, 0, 0);
+            clip-path: inset(50%);
+            height: 1px;
+            overflow: hidden;
+            position: absolute;
+            white-space: nowrap;
+            width: 1px;
         }
 
         /* CONTENIDO PRINCIPAL */
         .main {
             flex: 1;
             padding: 30px;
-            margin-left: 260px;
-            transition: 0.3s;
-        }
-
-        .main.collapsed {
-            margin-left: 80px;
+            margin-left: 76px;
         }
 
         /* HEADER CON BUSCADOR */
@@ -168,18 +157,25 @@
         .product-card.expanded {
             position: fixed;
             z-index: 100;
-            top: 4vh;
-            left: 5vw;
-            width: 90vw;
-            height: 92vh;
-            max-height: 92vh;
+            top: 3vh;
+            left: 50%;
+            transform: translateX(-50%);
+            width: min(94vw, 1440px);
+            height: 94vh;
+            max-height: 94vh;
             overflow-y: auto;
+            overscroll-behavior: contain;
+            scrollbar-width: none;
             box-shadow: 0px 18px 45px rgba(0,0,0,0.35);
             display: grid;
-            grid-template-columns: minmax(420px, 1.08fr) minmax(360px, .92fr);
-            gap: 0;
+            grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
+            gap: 18px;
             padding: 24px 30px;
-            border-radius: 20px;
+            border-radius: 22px;
+        }
+
+        .product-card.expanded::-webkit-scrollbar {
+            display: none;
         }
 
         body.detail-open {
@@ -195,20 +191,40 @@
         }
 
         .product-card.expanded .product-img {
-            position: relative;
-            z-index: 1;
-            height: 100%;
-            min-height: 0;
-            margin-bottom: 0;
-            border-radius: 22px;
-            background-color: transparent;
-            object-fit: contain;
+            display: none;
         }
 
         .product-media {
             position: relative;
             overflow: hidden;
             background: #dce7e6;
+        }
+
+        .product-gallery {
+            display: none;
+        }
+
+        .product-card.expanded .product-gallery {
+            display: grid;
+            gap: 14px;
+            grid-template-columns: minmax(0, 1fr);
+            margin: 0;
+        }
+
+        .gallery-photo {
+            background: #EAF2F5;
+            border-radius: 8px;
+            overflow: hidden;
+            width: 100%;
+        }
+
+        .gallery-photo img {
+            aspect-ratio: 16 / 10;
+            display: block;
+            height: auto;
+            max-height: 340px;
+            object-fit: contain;
+            width: 100%;
         }
 
         .product-card:not(.expanded) .product-media {
@@ -231,7 +247,7 @@
         }
 
         .product-card.expanded .product-media::before {
-            display: block;
+            display: none;
         }
 
         .product-content {
@@ -246,13 +262,92 @@
             position: static;
             height: auto;
             min-height: 0;
-            padding: 22px;
+            align-self: start;
+            padding: 0;
             background: transparent;
         }
 
         .product-card.expanded .product-content {
-            align-self: center;
-            padding: 38px 42px 38px 34px;
+            align-self: start;
+            padding: 30px 28px;
+        }
+
+        .product-card.expanded .product-title {
+            color: #0C189B;
+            font-size: 32px;
+            margin: 0 0 22px;
+        }
+
+        .company-heading {
+            border-left: 4px solid #429EA6;
+            margin-bottom: 22px;
+            padding: 2px 0 2px 14px;
+        }
+
+        .company-name {
+            color: #17324d;
+            font-size: 19px;
+            font-weight: 700;
+        }
+
+        .company-location {
+            color: #617386;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        .internship-section {
+            border-top: 1px solid #dce7e6;
+            padding-top: 20px;
+        }
+
+        .internship-section-title {
+            color: #0C189B;
+            font-size: 18px;
+            font-weight: 700;
+            margin: 0 0 14px;
+        }
+
+        .internship-facts {
+            display: grid;
+            gap: 10px 18px;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .internship-fact {
+            border-bottom: 1px solid #EAF2F5;
+            display: grid;
+            gap: 4px;
+            padding: 8px 0;
+        }
+
+        .internship-fact span,
+        .internship-description-label {
+            color: #617386;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .internship-fact strong {
+            color: #263c52;
+            font-size: 15px;
+            line-height: 1.4;
+        }
+
+        .internship-description {
+            margin-top: 20px;
+        }
+
+        .internship-description p {
+            color: #526779;
+            font-size: 15px;
+            line-height: 1.65;
+            margin: 7px 0 0;
+        }
+
+        .product-card.expanded .apply-form {
+            border-color: #dce7e6;
         }
 
         .detail-close {
@@ -280,25 +375,25 @@
 
         @media (max-width: 700px) {
             .product-card.expanded {
-                top: 2vh;
-                left: 3vw;
-                width: 94vw;
-                height: 96vh;
-                max-height: 96vh;
+                top: 2.5vh;
+                left: 2.5vw;
+                transform: none;
+                width: 95vw;
+                height: 95vh;
+                max-height: 95vh;
                 display: block;
                 overflow-y: auto;
                 padding: 14px;
+                border-radius: 18px;
             }
 
             .product-card.expanded .product-img {
-                height: 180px;
-                min-height: 180px;
-                border-radius: 15px 15px 0 0;
+                display: none;
             }
 
             .product-card.expanded .product-media {
-                height: 180px;
-                padding: 0;
+                height: auto;
+                padding: 0 0 10px;
             }
 
             .product-card.expanded .product-media::before {
@@ -306,11 +401,19 @@
             }
 
             .product-card.expanded .product-content {
-                padding: 22px 12px;
+                padding: 20px 8px;
+            }
+
+            .product-card.expanded .product-title {
+                font-size: 27px;
+            }
+
+            .internship-facts {
+                grid-template-columns: 1fr;
             }
         }
 
-        .product-card:hover {
+        .product-card:not(.expanded):hover {
             transform: translateY(-5px);
             box-shadow: 0px 6px 14px rgba(0,0,0,0.15);
         }
@@ -456,38 +559,34 @@
             resize: vertical;
         }
 
+        .apply-form small {
+            color: #617386;
+            display: block;
+            font-size: 12px;
+            line-height: 1.4;
+            margin: -3px 0 12px;
+        }
+
         .apply-message {
             font-size: 13px;
             margin-top: 10px;
         }
 
-        .sidebar.collapsed .menu-item,
-        .sidebar.collapsed h2 {
-            display: none;
-        }
-
-        .sidebar.collapsed .profile-box {
-            display: none;
-        }
-
     </style>
+    <link rel="stylesheet" href="theme.css">
 </head>
 
 <body>
 
     <!-- SIDEBAR -->
-    <div class="sidebar" id="sidebar">
-        <div class="toggle-btn" onclick="toggleSidebar()">☰</div>
-
-        <h2>DROMOS</h2>
-
-        <a class="menu-item" href="Mi_perfil.html">Mi Perfil</a>
-
-        <a class="menu-item" href="#">Inicio</a>
-        <a class="menu-item" href="#">Pasantías</a>
-        <a class="menu-item" href="#">Empresas</a>
-        <a class="menu-item" href="#">Configuración</a>
-    </div>
+    <nav class="sidebar" aria-label="Navegación principal">
+        <a class="menu-item" href="Mi_perfil.html" aria-label="Mi perfil" title="Mi perfil">
+            <i data-lucide="user-round" aria-hidden="true"></i><span class="sr-only">Mi perfil</span>
+        </a>
+        <a class="menu-item" id="savedMenuItem" href="Mi_perfil.html#savedPanel" aria-label="Pasantías guardadas" title="Pasantías guardadas" hidden>
+            <i data-lucide="bookmark-check" aria-hidden="true"></i><span class="sr-only">Pasantías guardadas</span>
+        </a>
+    </nav>
 
 
     <!-- CONTENIDO PRINCIPAL -->
@@ -527,11 +626,6 @@
         let currentProfile = null;
         const savedInternshipIds = new Set();
         let allInternships = [];
-
-        function toggleSidebar() {
-            document.getElementById("sidebar").classList.toggle("collapsed");
-            document.getElementById("main").classList.toggle("collapsed");
-        }
 
         // Cargar pasantías: intenta Firestore, si falla usa ./api/pasantias.json
         async function loadPasantias() {
@@ -604,6 +698,11 @@
             }
         }
 
+        function todayDateInputValue() {
+            const today = new Date();
+            return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+        }
+
         async function submitApplication(pasanta, form, message) {
             if (!currentUser || !currentProfile || currentProfile.tipo !== 'pasante') {
                 message.textContent = 'Solo las cuentas de pasante pueden postularse.';
@@ -617,8 +716,13 @@
             const cvUrl = String(formData.get('cvUrl') || '').trim();
             const reason = String(formData.get('reason') || '').trim();
             const contact = String(formData.get('contact') || '').trim();
+            const preferredStartDate = String(formData.get('fechaInicioDeseada') || '').trim();
             if (!cvUrl || !reason || !contact) {
                 message.textContent = 'Completá todos los campos para postularte.';
+                return;
+            }
+            if (preferredStartDate && preferredStartDate < todayDateInputValue()) {
+                message.textContent = 'La fecha propuesta debe ser hoy o una fecha futura.';
                 return;
             }
             try {
@@ -629,12 +733,12 @@
                     empresa: pasanta.company || '',
                     pasanteId: currentUser.uid,
                     pasanteNombre: currentProfile.nombre || '',
+                    duration: pasanta.duration || pasanta.duracion || '',
+                    fechaInicioDeseada: preferredStartDate,
                     cvUrl,
                     motivo: reason,
                     contacto: contact,
-                    fechaInicio: pasanta.fechaInicio || '',
-                    fechaFin: pasanta.fechaFin || '',
-                    estado: 'pendiente',
+                    estado: 'nuevo',
                     fecha: new Date()
                 });
                 form.reset();
@@ -655,6 +759,18 @@
             button.classList.toggle('saved', isSaved);
             button.setAttribute('aria-label', isSaved ? 'Quitar de guardadas' : 'Guardar pasantía');
             button.setAttribute('title', isSaved ? 'Quitar de guardadas' : 'Guardar pasantía');
+        }
+
+        function normalizeImageUrl(value) {
+            const url = String(value || '').trim();
+            if (!url || /["'<>\\]/.test(url)) return '';
+            return /^(https?:\/\/|\/|\.\/|\.\.\/|[\w-]+\/)/i.test(url) ? url : '';
+        }
+
+        function escapeHtml(value) {
+            return String(value ?? '').replace(/[&<>"']/g, character => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            })[character]);
         }
 
         function renderPasantias(list) {
@@ -680,31 +796,57 @@
 
                 const rawUrl = p.url || '#';
                 const safeUrl = (typeof rawUrl === 'string') ? rawUrl.replace(/^\"+|\"+$/g, '').replace(/^'+|'+$/g, '') : rawUrl;
-                const imageSource = String(p.image || 'IMG/img1.jpg').replace(/["\\)]/g, '');
+                const imageUrls = [...new Set([
+                    ...(Array.isArray(p.images) ? p.images : []),
+                    p.image
+                ].map(normalizeImageUrl).filter(Boolean))];
+                if (!imageUrls.length) imageUrls.push('IMG/img1.jpg');
+                const imageSource = imageUrls[0] || 'IMG/img1.jpg';
+                const imageGallery = imageUrls.map((url, imageIndex) => `
+                    <div class="gallery-photo">
+                        <img src="${escapeHtml(url)}" alt="${escapeHtml(p.title || 'Pasantía')}, foto ${imageIndex + 1}" loading="lazy">
+                    </div>
+                `).join('');
+                const internshipPay = p.paid === true || p.remunerada === true || p.remuneracion === 'Paga'
+                    ? 'Paga'
+                    : (p.paid === false || p.remunerada === false || p.remuneracion === 'No paga' ? 'No paga' : 'No especificada');
+                const detailedDescription = p.detailedDescription || p.descripcionDetallada || p.description || 'No disponible';
 
                 card.innerHTML = `
                     <button class="detail-close" type="button" aria-label="Cerrar detalles">&times;</button>
                     <div class="product-media">
-                        <img class="product-img" src="${p.image || 'IMG/img1.jpg'}" alt="${p.title}">
+                        <img class="product-img" src="${escapeHtml(imageSource)}" alt="${escapeHtml(p.title || 'Foto de pasantía')}">
+                        <div class="product-gallery" aria-label="Fotos de la pasantía">${imageGallery}</div>
                         <button class="save-btn${savedInternshipIds.has(String(p.id)) ? ' saved' : ''}" type="button" aria-label="${savedInternshipIds.has(String(p.id)) ? 'Quitar de guardadas' : 'Guardar pasantía'}" title="${savedInternshipIds.has(String(p.id)) ? 'Quitar de guardadas' : 'Guardar pasantía'}"><i data-lucide="bookmark"></i></button>
                     </div>
                     <div class="product-content">
-                        <div class="product-title">${p.title || 'Sin título'}</div>
-                        <div class="product-desc">${p.company || ''} · ${locationText}<br>${p.description || ''}</div>
+                        <div class="product-title">${escapeHtml(p.title || 'Sin título')}</div>
+                        <div class="company-heading">
+                            <div class="company-name">${escapeHtml(p.company || 'Empresa no especificada')}</div>
+                            <div class="company-location">${escapeHtml(locationText || 'Ubicación no especificada')}</div>
+                        </div>
                         <div class="product-details">
                             <div class="rating-summary">★ ${Number(p.ratingAverage || 0).toFixed(1)}/5 (${p.ratingCount || 0} reseñas)</div>
-                            <p><strong>Duración:</strong> ${p.duration || p.duracion || 'No especificada'}</p>
-                            <p><strong>Inicio:</strong> ${p.fechaInicio || 'A confirmar'}</p>
-                            <p><strong>Finalización:</strong> ${p.fechaFin || 'A confirmar'}</p>
-                            <p><strong>Horario:</strong> ${p.schedule || p.horario || 'No especificado'}</p>
-                            <p><strong>Ubicación:</strong> ${locationText || 'No especificada'}</p>
-                            <p><strong>Remuneración:</strong> ${p.paid === true || p.remunerada === true || p.remuneracion === 'Paga' ? 'Paga' : (p.paid === false || p.remunerada === false || p.remuneracion === 'No paga' ? 'No paga' : 'No especificada')}</p>
-                            <p><strong>Descripción detallada:</strong> ${p.detailedDescription || p.descripcionDetallada || p.description || 'No disponible'}</p>
+                            <section class="internship-section">
+                                <h3 class="internship-section-title">Detalles de la pasantía</h3>
+                                <div class="internship-facts">
+                                    <div class="internship-fact"><span>Duración</span><strong>${escapeHtml(p.duration || p.duracion || 'No especificada')}</strong></div>
+                                    <div class="internship-fact"><span>Horario</span><strong>${escapeHtml(p.schedule || p.horario || 'No especificado')}</strong></div>
+                                    <div class="internship-fact"><span>Remuneración</span><strong>${internshipPay}</strong></div>
+                                </div>
+                                <div class="internship-description">
+                                    <span class="internship-description-label">Descripción</span>
+                                    <p>${escapeHtml(detailedDescription)}</p>
+                                </div>
+                            </section>
                         </div>
                         <button class="apply-button" type="button">Postularme</button>
                         <form class="apply-form">
                             <label>Link a tu CV</label>
                             <input name="cvUrl" type="url" placeholder="https://..." required>
+                            <label>¿Tenés alguna fecha específica para empezar? (opcional)</label>
+                            <input name="fechaInicioDeseada" type="date">
+                            <small>La fecha definitiva se acuerda con la empresa.</small>
                             <label>¿Por qué te interesa esta pasantía?</label>
                             <textarea name="reason" required></textarea>
                             <label>Información de contacto</label>
@@ -717,9 +859,11 @@
                 card.querySelector('.product-media').style.setProperty('--internship-image', `url("${imageSource}")`);
                 const saveButton = card.querySelector('.save-btn');
                 const closeButton = card.querySelector('.detail-close');
+                const gallery = card.querySelector('.product-gallery');
                 const applyButton = card.querySelector('.apply-button');
                 const applyForm = card.querySelector('.apply-form');
                 const applyMessage = card.querySelector('.apply-message');
+                applyForm.querySelector('[name="fechaInicioDeseada"]').min = todayDateInputValue();
                 const closeDetails = () => {
                     card.classList.remove('expanded');
                     document.body.classList.remove('detail-open');
@@ -779,10 +923,12 @@
                         console.warn('No se pudo cargar el perfil activo:', error);
                     }
                 }
+                document.getElementById('savedMenuItem').hidden = currentProfile?.tipo !== 'pasante';
                 await loadPasantias();
             });
             document.getElementById('searchBar').addEventListener('input', renderFilteredInternships);
         });
+        if (window.lucide) lucide.createIcons();
     </script>
 
 </body>
