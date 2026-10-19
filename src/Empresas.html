@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Dromos - Empresas</title>
+    <link rel="stylesheet" href="theme.css">
+
+    <!-- FUENTE TW CEN MT -->
+    <style>
+        @font-face {
+            font-family: 'TwCenMTCondensedExtraBold';
+            src: url('fonts/TwCenMtCondensedExtraBold.ttf') format('truetype');
+            font-weight: bold;
+        }
+
+        body {
+            margin: 0;
+            background-color: #EAF2F5; /* Alice Blue */
+            font-family: Arial, sans-serif;
+            display: flex;
+            overflow-x: hidden;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 260px;
+            background-color: #429EA6; /* Pacific Blue */
+            height: 100vh;
+            padding: 25px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+            color: white;
+            position: fixed;
+            left: 0;
+            top: 0;
+            transition: 0.3s;
+            z-index: 10;
+        }
+
+        .sidebar.collapsed {
+            width: 80px;
+        }
+
+        .toggle-btn {
+            background-color: #2A53B9;
+            padding: 10px;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            margin-bottom: 10px;
+        }
+
+        .toggle-btn:hover {
+            background-color: #0C189B;
+        }
+
+        .sidebar h2 {
+            font-family: 'TwCenMTCondensedExtraBold';
+            font-size: 36px;
+            margin: 0;
+            color: #F87575; /* Grapefruit */
+            transition: 0.3s;
+        }
+
+        .sidebar.collapsed h2 {
+            opacity: 0;
+        }
+
+        .menu-item {
+            background-color: #2A53B9;
+            padding: 12px;
+            border-radius: 10px;
+            text-align: center;
+            color: white;
+            text-decoration: none;
+            font-size: 18px;
+            transition: 0.3s;
+        }
+
+        .menu-item:hover {
+            background-color: #0C189B;
+        }
+
+        /* CONTENIDO PRINCIPAL */
+        .main {
+            flex: 1;
+            padding: 30px;
+            margin-left: 260px;
+            transition: 0.3s;
+        }
+
+        .main.collapsed {
+            margin-left: 80px;
+        }
+
+        /* HEADER CON BUSCADOR */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .search-bar {
+            width: 60%;
+            padding: 12px;
+            border-radius: 12px;
+            border: 2px solid #429EA6;
+            font-size: 18px;
+        }
+
+        .header-title {
+            font-family: 'TwCenMTCondensedExtraBold';
+            font-size: 48px;
+            color: #F87575;
+        }
+
+        .recommendations-title {
+            color: #0C189B;
+            font-family: 'TwCenMTCondensedExtraBold', Arial, sans-serif;
+            font-size: 34px;
+            margin: 28px 0 18px;
+        }
+
+        /* GRID DE EMPRESAS */
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 25px;
+        }
+
+        .product-card {
+            background-color: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0px 4px 10px rgba(0,0,0,0.1);
+            transition: 0.3s;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0px 6px 14px rgba(0,0,0,0.15);
+        }
+
+        /* MODAL DE EMPRESA EXPANDIDA */
+        .product-card.expanded {
+            position: fixed;
+            z-index: 100;
+            top: 4vh;
+            left: 5vw;
+            width: 90vw;
+            height: 92vh;
+            max-height: 92vh;
+            overflow-y: auto;
+            box-shadow: 0px 18px 45px rgba(0,0,0,0.35);
+            display: grid;
+            grid-template-columns: minmax(350px, 0.9fr) minmax(400px, 1.1fr);
+            gap: 0;
+            padding: 24px 30px;
+            border-radius: 20px;
+            cursor: default;
+        }
+
+        body.detail-open {
+            overflow: hidden;
+        }
+
+        body.detail-open::before {
+            content: '';
+            position: fixed;
+            z-index: 90;
+            inset: 0;
+            background: rgba(12, 24, 54, 0.72);
+        }
+
+        .product-media {
+            position: relative;
+            overflow: hidden;
+            background: #dce7e6;
+            border-radius: 12px;
+        }
+
+        .product-card:not(.expanded) .product-media {
+            aspect-ratio: 1 / 1;
+        }
+
+        .product-img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            border-radius: 12px;
+            background-color: #EAF2F5;
+            object-fit: cover;
+        }
+
+        .product-card.expanded .product-img {
+            height: auto;
+            max-height: 300px;
+            object-fit: contain;
+        }
+
+        .product-content {
+            padding: 10px 0 0 0;
+        }
+
+        .product-card.expanded .product-content {
+            padding: 20px 30px;
+        }
+
+        .product-title {
+            font-family: 'Tw Cen MT Condensed', 'TwCenMTCondensedExtraBold', sans-serif;
+            font-size: 26px;
+            color: #0C189B;
+            margin-bottom: 8px;
+        }
+
+        .product-desc {
+            font-size: 15px;
+            color: #2A53B9;
+            line-height: 1.4;
+        }
+
+        .company-details {
+            display: none;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 2px solid #EAF2F5;
+            color: #4A5568;
+            font-size: 15px;
+            line-height: 1.5;
+        }
+
+        .product-card.expanded .company-details {
+            display: block;
+        }
+
+        .detail-close {
+            display: none;
+            position: absolute;
+            z-index: 2;
+            top: 14px;
+            left: 14px;
+            width: 38px;
+            height: 38px;
+            border: 0;
+            border-radius: 50%;
+            background: rgba(12, 24, 54, 0.78);
+            color: white;
+            font-size: 28px;
+            cursor: pointer;
+        }
+
+        .product-card.expanded .detail-close {
+            display: block;
+        }
+
+        /* SECCIÓN DE PASANTÍAS EN LA EMPRESA */
+        .company-internships {
+            margin-top: 20px;
+        }
+
+        .company-internships h4 {
+            color: #0C189B;
+            margin: 10px 0 15px;
+            font-size: 20px;
+            border-bottom: 2px solid #429EA6;
+            padding-bottom: 5px;
+        }
+
+        /* MINI TARJETA DE PASANTÍA (ESTILO ORIGINAL) */
+        .internship-mini-card {
+            background: #EAF2F5;
+            border-radius: 10px;
+            padding: 12px 15px;
+            margin-bottom: 12px;
+            border-left: 4px solid #2A53B9;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.2s;
+        }
+
+        .internship-mini-card:hover {
+            background: #dbe8ed;
+            transform: translateY(-2px);
+        }
+
+        .internship-mini-card h5 {
+            margin: 0 0 5px 0;
+            color: #0C189B;
+            font-size: 16px;
+        }
+
+        .internship-mini-card p {
+            margin: 3px 0;
+            font-size: 13px;
+            color: #4A5568;
+        }
+
+        /* MODAL DE DETALLE DE PASANTÍA */
+        .internship-modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 300;
+            background: rgba(12, 24, 54, 0.75);
+            place-items: center;
+            padding: 20px;
+        }
+
+        .internship-modal-overlay.active {
+            display: grid;
+        }
+
+        .internship-modal-card {
+            background: white;
+            border-radius: 20px;
+            width: 90vw;
+            max-width: 900px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 24px 30px;
+            box-shadow: 0px 18px 45px rgba(0,0,0,0.35);
+            position: relative;
+            display: grid;
+            grid-template-columns: minmax(300px, 0.9fr) minmax(350px, 1.1fr);
+            gap: 20px;
+        }
+
+        .internship-modal-card .detail-close {
+            display: block;
+        }
+
+        .internship-modal-card .product-media {
+            height: 100%;
+            min-height: 250px;
+            aspect-ratio: auto;
+        }
+
+        .internship-modal-card .product-img {
+            object-fit: contain;
+            height: 100%;
+        }
+
+        .save-btn {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            width: 42px;
+            height: 42px;
+            display: grid;
+            place-items: center;
+            background: #EAF2F5;
+            color: #2A53B9;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            z-index: 3;
+        }
+
+        .save-btn.saved {
+            background: #2A53B9;
+            color: white;
+        }
+
+        .save-btn.saved svg {
+            fill: currentColor;
+        }
+
+        .rating-summary {
+            color: #d68b00;
+            font-size: 15px;
+            margin-bottom: 12px;
+        }
+
+        .apply-button {
+            background: #429EA6;
+            color: white;
+            margin-top: 18px;
+            padding: 11px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            border: none;
+            font-size: 15px;
+        }
+
+        .apply-form {
+            display: none;
+            margin-top: 18px;
+            padding-top: 18px;
+            border-top: 1px solid #EAF2F5;
+        }
+
+        .apply-form.visible {
+            display: block;
+        }
+
+        .apply-form label {
+            display: block;
+            color: #0C189B;
+            font-size: 14px;
+            font-weight: bold;
+            margin: 10px 0 5px;
+        }
+
+        .apply-form input, .apply-form textarea {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 10px;
+            border: 1px solid #429EA6;
+            border-radius: 7px;
+            font: inherit;
+        }
+
+        .apply-form textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        .apply-message {
+            font-size: 13px;
+            margin-top: 10px;
+        }
+
+        .sidebar.collapsed .menu-item,
+        .sidebar.collapsed h2 {
+            display: none;
+        }
+
+        @media (max-width: 750px) {
+            .product-card.expanded,
+            .internship-modal-card {
+                display: block;
+                width: 92vw;
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- SIDEBAR -->
+    <div class="sidebar" id="sidebar">
+        <div class="toggle-btn" onclick="toggleSidebar()">☰</div>
+
+        <h2>DROMOS</h2>
+
+        <a class="menu-item" href="Mi_perfil.html">Mi Perfil</a>
+        <a class="menu-item" href="principal.html">Inicio</a>
+        <a class="menu-item" href="Pasantías.html">Pasantías</a>
+        <a class="menu-item" href="Empresas.html">Empresas</a>
+        <a class="menu-item" href="#">Configuración</a>
+    </div>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <div class="main" id="main">
+
+        <!-- HEADER CON BUSCADOR -->
+        <div class="header">
+            <div class="header-title">Empresas</div>
+            <input class="search-bar" id="searchBar" type="search" placeholder="Buscar empresas o rubros...">
+        </div>
+
+        <h2 class="recommendations-title">Empresas Registradas</h2>
+
+        <!-- GRID DE EMPRESAS -->
+        <div class="product-grid">
+            <div class="loading">Cargando empresas...</div>
+        </div>
+    </div>
+
+    <!-- MODAL POPUP PARA LA PASANTÍA DETALLADA -->
+    <div class="internship-modal-overlay" id="internshipModal"></div>
+
+    <!-- Firebase SDK (v8 compat) -->
+    <script src="https://www.gstatic.com/firebasejs/13.0.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/13.0.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore-compat.js"></script>
+    <script src="./firebase-config.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        let currentUser = null;
+        let currentProfile = null;
+        const savedInternshipIds = new Set();
+        let allCompanies = [];
+        let allInternships = [];
+
+        function toggleSidebar() {
+            document.getElementById("sidebar").classList.toggle("collapsed");
+            document.getElementById("main").classList.toggle("collapsed");
+        }
+
+        async function loadSavedInternshipIds() {
+            savedInternshipIds.clear();
+            if (!currentUser) return;
+            try {
+                const snapshot = await firebase.firestore().collection('pasantes').doc(currentUser.uid).collection('guardadas').get();
+                snapshot.forEach(document => savedInternshipIds.add(document.id));
+            } catch (error) {
+                console.warn(error);
+            }
+        }
+
+        async function toggleSavedInternship(pasanta, button) {
+            if (!currentUser) {
+                alert('Iniciá sesión como pasante para guardar pasantías.');
+                return;
+            }
+            const internshipId = String(pasanta.id);
+            const reference = firebase.firestore().collection('pasantes').doc(currentUser.uid).collection('guardadas').doc(internshipId);
+            try {
+                if (savedInternshipIds.has(internshipId)) {
+                    await reference.delete();
+                    savedInternshipIds.delete(internshipId);
+                } else {
+                    await reference.set({ ...pasanta, id: internshipId, guardadaEn: new Date() });
+                    savedInternshipIds.add(internshipId);
+                }
+                button.classList.toggle('saved', savedInternshipIds.has(internshipId));
+            } catch (error) {
+                alert('No se pudo actualizar.');
+            }
+        }
+
+        async function submitApplication(pasanta, form, message) {
+            if (!currentUser || !currentProfile || currentProfile.tipo !== 'pasante') {
+                message.textContent = 'Solo las cuentas de pasante pueden postularse.';
+                return;
+            }
+            const formData = new FormData(form);
+            const cvUrl = String(formData.get('cvUrl') || '').trim();
+            const reason = String(formData.get('reason') || '').trim();
+            const contact = String(formData.get('contact') || '').trim();
+            if (!cvUrl || !reason || !contact) {
+                message.textContent = 'Completá todos los campos para postularte.';
+                return;
+            }
+            try {
+                await firebase.firestore().collection('solicitudes').add({
+                    pasantiaId: String(pasanta.id),
+                    pasantiaTitulo: pasanta.title || 'Pasantía',
+                    empresaId: pasanta.empresaId || pasanta.ownerId || '',
+                    empresa: pasanta.company || '',
+                    pasanteId: currentUser.uid,
+                    pasanteNombre: currentProfile.nombre || '',
+                    cvUrl,
+                    motivo: reason,
+                    contacto: contact,
+                    fechaInicio: pasanta.fechaInicio || '',
+                    fechaFin: pasanta.fechaFin || '',
+                    estado: 'pendiente',
+                    fecha: new Date()
+                });
+                form.reset();
+                message.textContent = 'Postulación enviada correctamente.';
+            } catch (error) {
+                message.textContent = 'No se pudo enviar la postulación.';
+            }
+        }
+
+        // Abre el modal flotante con toda la información de la pasantía seleccionada
+        function abrirModalPasantia(p) {
+            const modalOverlay = document.getElementById('internshipModal');
+            
+            let locationText = '';
+            if (p && p.location && typeof p.location === 'object' && ('latitude' in p.location || 'lat' in p.location)) {
+                const lat = p.location.latitude ?? p.location.lat;
+                const lon = p.location.longitude ?? p.location.lng ?? p.location.long;
+                locationText = `${Number(lat).toFixed(4)}, ${Number(lon).toFixed(4)}`;
+            } else {
+                locationText = p.location || '';
+            }
+
+            const imageSource = String(p.image || 'IMG/img1.jpg').replace(/["\\)]/g, '');
+
+            modalOverlay.innerHTML = `
+                <div class="internship-modal-card">
+                    <button class="detail-close" id="closeInternshipModal" type="button" aria-label="Cerrar detalles">&times;</button>
+                    <div class="product-media">
+                        <img class="product-img" src="${imageSource}" alt="${p.title || 'Pasantía'}" onerror="this.src='IMG/img1.jpg';">
+                        <button class="save-btn${savedInternshipIds.has(String(p.id)) ? ' saved' : ''}" id="modalSaveBtn" type="button">
+                            <i data-lucide="bookmark"></i>
+                        </button>
+                    </div>
+                    <div class="product-content">
+                        <div class="product-title">${p.title || 'Sin título'}</div>
+                        <div class="product-desc">${p.company || ''} · ${locationText}<br>${p.description || ''}</div>
+                        <div class="product-details" style="display:block;">
+                            <div class="rating-summary">★ ${Number(p.ratingAverage || 0).toFixed(1)}/5 (${p.ratingCount || 0} reseñas)</div>
+                            <p><strong>Duración:</strong> ${p.duration || p.duracion || 'No especificada'}</p>
+                            <p><strong>Inicio:</strong> ${p.fechaInicio || 'A confirmar'}</p>
+                            <p><strong>Finalización:</strong> ${p.fechaFin || 'A confirmar'}</p>
+                            <p><strong>Horario:</strong> ${p.schedule || p.horario || 'No especificado'}</p>
+                            <p><strong>Ubicación:</strong> ${locationText || 'No especificada'}</p>
+                            <p><strong>Remuneración:</strong> ${p.paid === true || p.remunerada === true || p.remuneracion === 'Paga' ? 'Paga' : 'No especificada'}</p>
+                            <p><strong>Descripción detallada:</strong> ${p.detailedDescription || p.descripcionDetallada || p.description || 'No disponible'}</p>
+                        </div>
+                        <button class="apply-button" id="modalApplyBtn" type="button">Postularme</button>
+                        <form class="apply-form" id="modalApplyForm">
+                            <label>Link a tu CV</label>
+                            <input name="cvUrl" type="url" placeholder="https://..." required>
+                            <label>¿Por qué te interesa esta pasantía?</label>
+                            <textarea name="reason" required></textarea>
+                            <label>Información de contacto</label>
+                            <input name="contact" type="text" placeholder="Teléfono o email" required>
+                            <button class="apply-button" type="submit" style="display:inline-block; margin-top: 10px;">Enviar postulación</button>
+                            <div class="apply-message" id="modalApplyMessage"></div>
+                        </form>
+                    </div>
+                </div>
+            `;
+
+            modalOverlay.classList.add('active');
+
+            const closeBtn = document.getElementById('closeInternshipModal');
+            const saveBtn = document.getElementById('modalSaveBtn');
+            const applyBtn = document.getElementById('modalApplyBtn');
+            const applyForm = document.getElementById('modalApplyForm');
+            const applyMessage = document.getElementById('modalApplyMessage');
+
+            closeBtn.addEventListener('click', () => modalOverlay.classList.remove('active'));
+            saveBtn.addEventListener('click', () => toggleSavedInternship(p, saveBtn));
+            applyBtn.addEventListener('click', () => {
+                if (!currentUser || !currentProfile || currentProfile.tipo !== 'pasante') {
+                    applyMessage.textContent = 'Solo las cuentas de pasante pueden postularse.';
+                    return;
+                }
+                applyForm.classList.toggle('visible');
+            });
+            applyForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                submitApplication(p, applyForm, applyMessage);
+            });
+
+            if (window.lucide) lucide.createIcons();
+        }
+
+        // Cargar empresas y sus pasantías desde Firestore
+        async function loadData() {
+            const grid = document.querySelector('.product-grid');
+            grid.innerHTML = '<div class="loading">Cargando empresas...</div>';
+
+            try {
+                if (currentUser) {
+                    const profileDoc = await firebase.firestore().collection('pasantes').doc(currentUser.uid).get();
+                    if (profileDoc.exists) currentProfile = { tipo: 'pasante', ...profileDoc.data() };
+                }
+                await loadSavedInternshipIds();
+
+                const pasantiasSnapshot = await firebase.firestore().collection('pasantias').get();
+                allInternships = pasantiasSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+
+                const empresasSnapshot = await firebase.firestore().collection('empresas').get();
+                
+                if (empresasSnapshot.empty) {
+                    grid.innerHTML = '<div>No hay empresas registradas por el momento.</div>';
+                    return;
+                }
+
+                allCompanies = empresasSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                renderEmpresas(allCompanies);
+
+            } catch (error) {
+                console.error("Error cargando empresas:", error);
+                grid.innerHTML = '<div>Error al cargar las empresas. Intentá nuevamente.</div>';
+            }
+        }
+
+        function renderEmpresas(list) {
+            const grid = document.querySelector('.product-grid');
+            grid.innerHTML = '';
+
+            if (!Array.isArray(list) || list.length === 0) {
+                grid.innerHTML = '<div>No se encontraron empresas.</div>';
+                return;
+            }
+
+            list.forEach(emp => {
+                const card = document.createElement('div');
+                card.className = 'product-card';
+
+                const companyInternships = allInternships.filter(p => 
+                    p.empresaId === emp.id || 
+                    p.ownerId === emp.id || 
+                    (p.company && emp.nombre && p.company.toLowerCase() === emp.nombre.toLowerCase())
+                );
+
+                const logoSrc = emp.logo || emp.image || emp.fotoPerfil || 'IMG/img1.jpg';
+
+                card.innerHTML = `
+                    <button class="detail-close" type="button" aria-label="Cerrar">&times;</button>
+                    <div class="product-media">
+                        <img class="product-img" src="${logoSrc}" alt="${emp.nombre || 'Empresa'}" onerror="this.src='IMG/img1.jpg';">
+                    </div>
+                    <div class="product-content">
+                        <div class="product-title">${emp.nombre || emp.company || 'Empresa'}</div>
+                        <div class="product-desc">${emp.rubro || emp.sector || 'Sector no especificado'}<br>📍 ${emp.ubicacion || emp.direccion || 'Ubicación no disponible'}</div>
+                        
+                        <div class="company-details">
+                            <p><strong>Email de contacto:</strong> ${emp.email || 'No disponible'}</p>
+                            <p><strong>Teléfono:</strong> ${emp.telefono || 'No disponible'}</p>
+                            <p><strong>Sitio Web:</strong> ${emp.web ? `<a href="${emp.web}" target="_blank">${emp.web}</a>` : 'No especificado'}</p>
+                            <p><strong>Descripción:</strong> ${emp.descripcion || 'Sin descripción detallada.'}</p>
+
+                            <div class="company-internships">
+                                <h4>Pasantías disponibles (${companyInternships.length})</h4>
+                                <div class="internships-container"></div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                const internshipsContainer = card.querySelector('.internships-container');
+                if (companyInternships.length > 0) {
+                    companyInternships.forEach(p => {
+                        const miniCard = document.createElement('div');
+                        miniCard.className = 'internship-mini-card';
+                        miniCard.innerHTML = `
+                            <h5>${p.title || p.titulo || 'Pasantía'}</h5>
+                            <p><strong>Ubicación:</strong> ${p.location || 'A convenir'}</p>
+                            <p><strong>Horario:</strong> ${p.schedule || p.horario || 'No especificado'}</p>
+                            <p>${p.description || ''}</p>
+                        `;
+                        // Al hacer clic en la mini tarjeta se abre el popup con todo el detalle de la pasantía
+                        miniCard.addEventListener('click', (e) => {
+                            e.stopPropagation();
+                            abrirModalPasantia(p);
+                        });
+                        internshipsContainer.appendChild(miniCard);
+                    });
+                } else {
+                    internshipsContainer.innerHTML = '<p style="color: #718096; font-size: 14px;">Esta empresa no tiene pasantías activas actualmente.</p>';
+                }
+
+                const closeDetails = () => {
+                    card.classList.remove('expanded');
+                    document.body.classList.remove('detail-open');
+                };
+
+                card.addEventListener('click', event => {
+                    if (event.target.closest('.detail-close, .internship-mini-card')) return;
+                    card.classList.add('expanded');
+                    document.body.classList.add('detail-open');
+                });
+
+                card.querySelector('.detail-close').addEventListener('click', closeDetails);
+
+                grid.appendChild(card);
+            });
+        }
+
+        // Buscador de empresas
+        function filterCompanies() {
+            const query = document.getElementById('searchBar').value.trim().toLowerCase();
+            const filtered = allCompanies.filter(emp => 
+                [emp.nombre, emp.company, emp.rubro, emp.sector, emp.ubicacion, emp.descripcion]
+                .some(val => String(val || '').toLowerCase().includes(query))
+            );
+            renderEmpresas(filtered);
+        }
+
+        // Tecla ESC para cerrar los modales
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape') {
+                const internshipModal = document.getElementById('internshipModal');
+                if (internshipModal && internshipModal.classList.contains('active')) {
+                    internshipModal.classList.remove('active');
+                    return;
+                }
+                const expandedCard = document.querySelector('.product-card.expanded');
+                if (expandedCard) {
+                    expandedCard.classList.remove('expanded');
+                    document.body.classList.remove('detail-open');
+                }
+            }
+        });
+
+        // Cargar datos al iniciar
+        document.addEventListener('DOMContentLoaded', () => {
+            firebase.auth().onAuthStateChanged(async user => {
+                currentUser = user;
+                await loadData();
+            });
+            document.getElementById('searchBar').addEventListener('input', filterCompanies);
+        });
+    </script>
+</body>
+<script src="theme.js"></script>
+</html>

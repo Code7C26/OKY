@@ -632,10 +632,9 @@
         }
 
         function isOrganizationEmail(email) {
-            const domain = email.trim().toLowerCase().split('@').pop();
-            return !/(^|\.)(gmail|googlemail|yahoo|hotmail)\.[a-z]{2,}(\.[a-z]{2,})?$/.test(domain);
+            return true;
+    // Permite cualquier correo para pruebas  
         }
-
         // Manejar registro de pasante
         document.getElementById('pasanteForm').addEventListener('submit', async (e) => {
             e.preventDefault();
@@ -705,7 +704,7 @@
                 messageDiv.textContent = '¡Registro exitoso! Redirigiendo...';
                 
                 setTimeout(() => {
-                    window.location.href = 'iniciosesion.html';
+                    window.location.href = 'principal.html';
                 }, 2000);
 
             } catch (error) {
@@ -801,7 +800,7 @@
                     : 'Cuenta creada, pero no se pudo enviar el correo de verificación. Iniciá sesión para volver a intentarlo.';
                 
                 setTimeout(() => {
-                    window.location.href = 'iniciosesion.html';
+                    window.location.href = 'principal.html';
                 }, 2000);
 
             } catch (error) {

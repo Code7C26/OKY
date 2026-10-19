@@ -1089,6 +1089,7 @@
                 grid.innerHTML = '<div>No hay pasantías disponibles.</div>';
                 return;
             }
+            
             list.forEach((p, index) => {
                 p = { ...p, id: String(p.id ?? `pasantia-${index + 1}`) };
                 const card = document.createElement('div');
