@@ -55,6 +55,160 @@ service cloud.firestore {
         request.resource.data.ratingAverage == nextSum / nextCount;
     }
 
+    function isValidProposalPriorStatus() {
+      return
+        (resource.data.get('estado', 'nuevo') in ['nuevo', 'pendiente', 'revisada'] &&
+          request.resource.data.estadoPrePropuesta == 'nuevo') ||
+        (resource.data.estado == 'aceptada' &&
+          request.resource.data.estadoPrePropuesta == 'aceptada') ||
+        (resource.data.estado == 'propuesta' &&
+          (
+            (resource.data.get('estadoPrePropuesta', '') in ['nuevo', 'aceptada'] &&
+              request.resource.data.estadoPrePropuesta == resource.data.estadoPrePropuesta) ||
+            (!(resource.data.get('estadoPrePropuesta', '') in ['nuevo', 'aceptada']) &&
+              request.resource.data.estadoPrePropuesta ==
+                (resource.data.get('fechaConfirmacion', null) == null ? 'nuevo' : 'aceptada'))
+          ));
+    }
+
+    function canCompanyUpdateApplication() {
+      return request.auth != null &&
+        resource.data.empresaId == request.auth.uid &&
+        exists(/databases/$(database)/documents/empresas/$(request.auth.uid)) &&
+        (
+          (resource.data.get('estado', 'nuevo') in ['nuevo', 'pendiente', 'revisada', 'aceptada', 'propuesta'] &&
+            request.resource.data.estado == 'propuesta' &&
+            request.resource.data.estadoPrePropuesta in ['nuevo', 'aceptada'] &&
+            isValidProposalPriorStatus() &&
+            request.resource.data.fechaInicioAcordada is string &&
+            request.resource.data.fechaInicioAcordada.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+            request.resource.data.fechaInicio == request.resource.data.fechaInicioAcordada &&
+            request.resource.data.fechaFin is string &&
+            request.resource.data.fechaFin.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+            request.resource.data.fechaFin >= request.resource.data.fechaInicioAcordada &&
+            request.resource.data.fechaPropuestaAt == request.time &&
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'estado', 'estadoPrePropuesta', 'fechaInicioAcordada', 'fechaInicio', 'fechaFin', 'fechaPropuestaAt'
+            ])) ||
+          (resource.data.estado in ['nuevo', 'pendiente', 'revisada'] &&
+            request.resource.data.estado == 'rechazada' &&
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly(['estado'])) ||
+          (resource.data.estado == 'aceptada' &&
+            request.resource.data.estado == 'finalizada' &&
+            request.resource.data.fechaFinalizacionReal == request.time &&
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly(['estado', 'fechaFinalizacionReal'])) ||
+          (resource.data.estado == 'finalizada' &&
+            !('valoracionPasante' in resource.data) &&
+            request.resource.data.valoracionPasante is int &&
+            request.resource.data.valoracionPasante >= 0 &&
+            request.resource.data.valoracionPasante <= 5 &&
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly(['valoracionPasante']))
+        );
+    }
+
+    function canPasanteConfirmProposal() {
+      return request.auth != null &&
+        resource.data.pasanteId == request.auth.uid &&
+        resource.data.estado == 'propuesta' &&
+        resource.data.estadoPrePropuesta in ['nuevo', 'aceptada'] &&
+        request.resource.data.estado == 'aceptada' &&
+        !('estadoPrePropuesta' in request.resource.data) &&
+        request.resource.data.fechaConfirmacion == request.time &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'estado', 'estadoPrePropuesta', 'fechaConfirmacion'
+        ]);
+    }
+
+    function canUpdateCompanyProfilePhoto(userId) {
+      return request.auth != null &&
+        request.auth.uid == userId &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['fotoPerfilUrl']) &&
+        (!('fotoPerfilUrl' in request.resource.data) ||
+          (request.resource.data.fotoPerfilUrl is string &&
+          request.resource.data.fotoPerfilUrl.matches('https://res\\.cloudinary\\.com/xwlnm8xk/image/upload/.+')));
+    }
+
+    function canCreateCompanyNotification(userId) {
+      let applicationId = request.resource.data.solicitudId;
+      let applicationPath = /databases/$(database)/documents/solicitudes/$(applicationId);
+      let previousApplication = get(applicationPath).data;
+      let application = getAfter(applicationPath).data;
+      return request.auth != null &&
+        request.resource.data.keys().hasOnly([
+          'tipo', 'solicitudId', 'empresaId', 'pasanteId', 'pasantiaTitulo', 'mensaje', 'fecha', 'leida'
+        ]) &&
+        request.resource.data.keys().hasAll([
+          'tipo', 'solicitudId', 'empresaId', 'pasanteId', 'pasantiaTitulo', 'mensaje', 'fecha', 'leida'
+        ]) &&
+        request.resource.data.empresaId == userId &&
+        request.resource.data.pasanteId == request.auth.uid &&
+        request.resource.data.tipo in ['nueva_postulacion', 'pasantia_confirmada'] &&
+        request.resource.data.mensaje is string &&
+        request.resource.data.fecha == request.time &&
+        request.resource.data.leida == false &&
+        existsAfter(applicationPath) &&
+        application.empresaId == userId &&
+        application.pasanteId == request.auth.uid &&
+        application.pasantiaTitulo is string &&
+        ((request.resource.data.tipo == 'nueva_postulacion' &&
+            !exists(applicationPath) &&
+            application.estado == 'nuevo') ||
+          (request.resource.data.tipo == 'pasantia_confirmada' &&
+            exists(applicationPath) &&
+            previousApplication.estado == 'propuesta' &&
+            application.estado == 'aceptada' &&
+            application.fechaConfirmacion == request.time));
+    }
+
+    function canCreateApplicationLinkedPasanteNotification(userId, notificationType) {
+      let applicationId = request.resource.data.get('solicitudId', '');
+      let applicationPath = /databases/$(database)/documents/solicitudes/$(applicationId);
+      let previousApplication = get(applicationPath).data;
+      let application = getAfter(applicationPath).data;
+      return request.auth != null &&
+        exists(/databases/$(database)/documents/pasantes/$(userId)) &&
+        request.resource.data.tipo == notificationType &&
+        request.resource.data.pasanteId == userId &&
+        request.resource.data.mensaje is string &&
+        request.resource.data.fecha == request.time &&
+        request.resource.data.leida == false &&
+        exists(applicationPath) &&
+        existsAfter(applicationPath) &&
+        previousApplication.pasanteId == userId &&
+        request.resource.data.empresaId == previousApplication.empresaId &&
+        application.pasanteId == userId &&
+        application.empresaId == previousApplication.empresaId &&
+        ((notificationType == 'propuesta_pasantia' &&
+            request.auth.uid == previousApplication.empresaId &&
+            previousApplication.estado in ['nuevo', 'pendiente', 'revisada', 'aceptada', 'propuesta'] &&
+            application.estado == 'propuesta' &&
+            application.fechaPropuestaAt == request.time) ||
+          (notificationType == 'solicitud_rechazada' &&
+            request.auth.uid == previousApplication.empresaId &&
+            previousApplication.estado in ['nuevo', 'pendiente', 'revisada'] &&
+            application.estado == 'rechazada') ||
+          (notificationType == 'pasantia_confirmada' &&
+            request.auth.uid == userId &&
+            previousApplication.estado == 'propuesta' &&
+            application.estado == 'aceptada' &&
+            application.fechaConfirmacion == request.time));
+    }
+
+    function canCreateNewPlacesNotification(userId) {
+      let internshipId = request.resource.data.get('pasantiaId', '');
+      let internshipPath = /databases/$(database)/documents/pasantias/$(internshipId);
+      let internship = get(internshipPath).data;
+      return request.auth != null &&
+        exists(/databases/$(database)/documents/pasantes/$(userId)) &&
+        request.resource.data.tipo == 'nuevos_lugares' &&
+        request.resource.data.empresaId == request.auth.uid &&
+        request.resource.data.mensaje is string &&
+        request.resource.data.fecha == request.time &&
+        request.resource.data.leida == false &&
+        exists(internshipPath) &&
+        (internship.empresaId == request.auth.uid || internship.ownerId == request.auth.uid);
+    }
+
     match /campos/{campoId} {
       allow read: if true;
       allow write: if request.auth != null;
@@ -73,11 +227,21 @@ service cloud.firestore {
     match /empresas/{userId} {
       allow read: if true;
       allow create: if request.auth != null && request.auth.uid == userId && hasOrganizationEmail() && isValidCompanyProfile();
-      allow update: if isVerifiedUser() && request.auth.uid == userId && hasOrganizationEmail() &&
+      allow update: if (isVerifiedUser() && request.auth.uid == userId && hasOrganizationEmail() &&
         request.resource.data.email is string &&
         request.resource.data.email.lower() == request.auth.token.email.lower() &&
         request.resource.data.uid == request.auth.uid &&
-        request.resource.data.tipo == 'empresa';
+        request.resource.data.tipo == 'empresa') ||
+        canUpdateCompanyProfilePhoto(userId);
+    }
+
+    match /empresas/{userId}/notificaciones/{notificationId} {
+      allow read, delete: if request.auth != null && request.auth.uid == userId;
+      allow create: if canCreateCompanyNotification(userId);
+      allow update: if request.auth != null &&
+        request.auth.uid == userId &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['leida']) &&
+        request.resource.data.leida is bool;
     }
 
     match /pasantias/{internshipId} {
@@ -99,8 +263,8 @@ service cloud.firestore {
         request.resource.data.pasanteId == request.auth.uid;
       allow read: if request.auth != null &&
         (resource.data.pasanteId == request.auth.uid || resource.data.empresaId == request.auth.uid);
-      allow update: if request.auth != null &&
-        (resource.data.empresaId == request.auth.uid && request.auth.token.email_verified == true) ||
+      allow update: if canCompanyUpdateApplication() ||
+        canPasanteConfirmProposal() ||
         (resource.data.pasanteId == request.auth.uid &&
         resource.data.estado == 'finalizada' &&
         !('valoracionPasantia' in resource.data) &&
@@ -111,8 +275,20 @@ service cloud.firestore {
     }
 
     match /pasantes/{userId}/notificaciones/{notificationId} {
-      allow read, update, delete: if request.auth != null && request.auth.uid == userId;
-      allow create: if request.auth != null;
+      allow read, delete: if request.auth != null && request.auth.uid == userId;
+      allow update: if request.auth != null &&
+        request.auth.uid == userId &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['leida']) &&
+        request.resource.data.leida is bool;
+      allow create: if
+        (request.resource.data.tipo == 'propuesta_pasantia' &&
+          canCreateApplicationLinkedPasanteNotification(userId, 'propuesta_pasantia')) ||
+        (request.resource.data.tipo == 'solicitud_rechazada' &&
+          canCreateApplicationLinkedPasanteNotification(userId, 'solicitud_rechazada')) ||
+        (request.resource.data.tipo == 'pasantia_confirmada' &&
+          canCreateApplicationLinkedPasanteNotification(userId, 'pasantia_confirmada')) ||
+        (request.resource.data.tipo == 'nuevos_lugares' &&
+          canCreateNewPlacesNotification(userId));
     }
   }
 }
