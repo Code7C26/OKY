@@ -308,13 +308,38 @@
 
     </style>
     <link rel="stylesheet" href="theme.css">
+    <link rel="stylesheet" href="sidebar.css">
 </head>
 
-<body>
+<body class="page-with-sidebar">
+    <nav class="global-sidebar" aria-label="Navegación principal">
+        <a href="principal.html" aria-label="Inicio" title="Inicio">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7"></path><path d="M5 9v11h14V9"></path><path d="M9 20v-7h6v7"></path></svg><span class="sr-only">Inicio</span>
+        </a>
+        <a href="Mi_perfil.html" aria-label="Mi perfil" title="Mi perfil">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M5 21a7 7 0 0 1 14 0"></path></svg><span class="sr-only">Mi perfil</span>
+        </a>
+        <a href="guardados.html" aria-label="Pasantías guardadas" title="Pasantías guardadas">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4.75A1.75 1.75 0 0 1 7.75 3h8.5A1.75 1.75 0 0 1 18 4.75V21l-6-4-6 4z"></path></svg><span class="sr-only">Pasantías guardadas</span>
+        </a>
+        <button class="notification-menu-item" id="notificationMenuItem" type="button" aria-label="Notificaciones" title="Notificaciones" aria-expanded="false" aria-controls="notificationPopover">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path><path d="M10 21h4"></path></svg><span class="sr-only">Notificaciones</span>
+            <span class="notification-count" id="notificationCount" hidden></span>
+        </button>
+        <section class="notification-popover" id="notificationPopover" aria-label="Notificaciones" hidden>
+            <div class="notification-popover-header">
+                <h2>Notificaciones</h2>
+                <button class="notification-popover-close" id="closeNotificationPopover" type="button" aria-label="Cerrar notificaciones">&times;</button>
+            </div>
+            <div class="notification-items" id="notificationItems" aria-live="polite">
+                <p class="notification-loading">Iniciá sesión para ver tus notificaciones.</p>
+            </div>
+        </section>
+    </nav>
 
     <!-- HEADER -->
     <div class="header">
-        <h1>DROMOS</h1>
+        <h1 class="dromos-wordmark">DROMOS</h1>
         <p>Registra tu cuenta</p>
     </div>
 
@@ -503,6 +528,7 @@
     <script src="https://www.gstatic.com/firebasejs/13.0.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore-compat.js"></script>
     <script src="./firebase-config.js"></script>
+    <script src="sidebar-notifications.js"></script>
 
     <script>
         let selectedType = null;

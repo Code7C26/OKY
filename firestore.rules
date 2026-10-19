@@ -55,6 +55,32 @@ service cloud.firestore {
         request.resource.data.ratingAverage == nextSum / nextCount;
     }
 
+    function isValidPublicInternshipReview(reviewId) {
+      let applicationPath = /databases/$(database)/documents/solicitudes/$(reviewId);
+      let application = getAfter(applicationPath).data;
+      return request.auth != null &&
+        request.resource.data.keys().hasAll([
+          'pasantiaId', 'pasanteId', 'valoracionPasantia', 'resenaPasantia', 'fecha'
+        ]) &&
+        request.resource.data.keys().hasOnly([
+          'pasantiaId', 'pasanteId', 'valoracionPasantia', 'resenaPasantia', 'fecha'
+        ]) &&
+        existsAfter(applicationPath) &&
+        request.resource.data.pasanteId == request.auth.uid &&
+        application.pasanteId == request.auth.uid &&
+        application.estado == 'finalizada' &&
+        application.pasantiaId == request.resource.data.pasantiaId &&
+        application.valoracionPasantia == request.resource.data.valoracionPasantia &&
+        application.resenaPasantia == request.resource.data.resenaPasantia &&
+        request.resource.data.pasantiaId is string &&
+        request.resource.data.valoracionPasantia is int &&
+        request.resource.data.valoracionPasantia >= 0 &&
+        request.resource.data.valoracionPasantia <= 5 &&
+        request.resource.data.resenaPasantia is string &&
+        request.resource.data.resenaPasantia.size() <= 2000 &&
+        request.resource.data.fecha == request.time;
+    }
+
     function isValidProposalPriorStatus() {
       return
         (resource.data.get('estado', 'nuevo') in ['nuevo', 'pendiente', 'revisada'] &&
@@ -272,6 +298,11 @@ service cloud.firestore {
         request.resource.data.valoracionPasantia is int &&
         request.resource.data.valoracionPasantia >= 0 && request.resource.data.valoracionPasantia <= 5 &&
         request.resource.data.resenaPasantia is string && request.resource.data.resenaPasantia.size() <= 2000);
+    }
+
+    match /resenasPasantias/{reviewId} {
+      allow read: if true;
+      allow create: if isValidPublicInternshipReview(reviewId);
     }
 
     match /pasantes/{userId}/notificaciones/{notificationId} {
