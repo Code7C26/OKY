@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pasantías guardadas - Dromos</title>
+    <script>if (localStorage.getItem('dromos-theme') === 'dark') document.documentElement.classList.add('theme-dark');</script>
+    <style>
+        @font-face {
+            font-family: 'TwCenMTCondensedExtraBold';
+            src: url('fonts/TwCenMtCondensedExtraBold.ttf') format('truetype');
+            font-weight: bold;
+        }
+
+        :root {
+            --ink: #17324d;
+            --muted: #617386;
+            --paper: #f5f8f7;
+            --card: #ffffff;
+            --teal: #258f91;
+            --blue: #2a53b9;
+            --line: #dce7e6;
+        }
+
+        html.theme-dark {
+            --ink: #edf5f5;
+            --muted: #a9bec3;
+            --paper: #12191f;
+            --card: #1d282f;
+            --teal: #67c8c1;
+            --blue: #67c8c1;
+            --line: #35464e;
+        }
+
+        * { box-sizing: border-box; }
+        body { background: var(--paper); color: var(--ink); font-family: Arial, sans-serif; margin: 0; }
+        .topbar { align-items: center; background: #17324d; color: white; display: flex; justify-content: space-between; padding: 18px 6vw; }
+        .brand { color: white; font-family: 'TwCenMTCondensedExtraBold', Arial, sans-serif; font-size: 26px; font-weight: 700; text-decoration: none; }
+        .topbar nav { display: flex; gap: 20px; }
+        .topbar nav a { color: #d8eeee; text-decoration: none; }
+        .topbar nav a:hover { color: white; }
+        main { margin: 0 auto; max-width: 1200px; padding: 44px 24px 70px; }
+        h1 { color: var(--blue); font-family: 'TwCenMTCondensedExtraBold', Arial, sans-serif; font-size: clamp(36px, 5vw, 54px); margin: 0 0 24px; }
+        .saved-grid { display: grid; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); }
+        .saved-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 10px 26px rgba(12, 24, 54, .09); overflow: hidden; }
+        .saved-card img { background: #dce7e6; display: block; height: 190px; object-fit: cover; width: 100%; }
+        .saved-card-content { padding: 18px; }
+        .saved-card h2 { color: var(--blue); font-family: 'TwCenMTCondensedExtraBold', Arial, sans-serif; font-size: 25px; margin: 0 0 8px; }
+        .saved-card p { color: var(--muted); font-size: 14px; line-height: 1.5; margin: 7px 0; }
+        .saved-card strong { color: var(--ink); }
+        button, a { font: inherit; }
+        button { background: #f87575; border: 0; border-radius: 8px; color: white; cursor: pointer; font-weight: 700; margin-top: 12px; padding: 10px 14px; }
+        button:hover { background: #e35f68; }
+        button:disabled { cursor: wait; opacity: .65; }
+        .status, .empty-state { background: var(--card); border: 1px solid var(--line); border-radius: 10px; color: var(--muted); padding: 20px; }
+        .status a, .empty-state a { color: var(--blue); font-weight: 700; }
+        [hidden] { display: none !important; }
+
+        @media (max-width: 520px) {
+            .topbar { align-items: flex-start; flex-direction: column; gap: 12px; padding: 16px 22px; }
+            .topbar nav { gap: 14px; }
+            main { padding: 30px 16px 50px; }
+        }
+    </style>
+    <link rel="stylesheet" href="theme.css">
+    <link rel="stylesheet" href="sidebar.css">
+</head>
+<body class="page-with-sidebar">
+    <nav class="global-sidebar" aria-label="Navegación principal">
+        <a href="principal.html" aria-label="Inicio" title="Inicio">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7"></path><path d="M5 9v11h14V9"></path><path d="M9 20v-7h6v7"></path></svg><span class="sr-only">Inicio</span>
+        </a>
+        <a href="Mi_perfil.html" aria-label="Mi perfil" title="Mi perfil">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M5 21a7 7 0 0 1 14 0"></path></svg><span class="sr-only">Mi perfil</span>
+        </a>
+        <a href="guardados.html" aria-label="Pasantías guardadas" title="Pasantías guardadas" aria-current="page">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4.75A1.75 1.75 0 0 1 7.75 3h8.5A1.75 1.75 0 0 1 18 4.75V21l-6-4-6 4z"></path></svg><span class="sr-only">Pasantías guardadas</span>
+        </a>
+        <button class="notification-menu-item" id="notificationMenuItem" type="button" aria-label="Notificaciones" title="Notificaciones" aria-expanded="false" aria-controls="notificationPopover">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path><path d="M10 21h4"></path></svg><span class="sr-only">Notificaciones</span>
+            <span class="notification-count" id="notificationCount" hidden></span>
+        </button>
+        <section class="notification-popover" id="notificationPopover" aria-label="Notificaciones" hidden>
+            <div class="notification-popover-header">
+                <h2>Notificaciones</h2>
+                <button class="notification-popover-close" id="closeNotificationPopover" type="button" aria-label="Cerrar notificaciones">&times;</button>
+            </div>
+            <div class="notification-items" id="notificationItems" aria-live="polite">
+                <p class="notification-loading">Iniciá sesión para ver tus notificaciones.</p>
+            </div>
+        </section>
+    </nav>
+    <header class="topbar">
+        <a class="brand dromos-wordmark" href="principal.html">DROMOS</a>
+        <nav aria-label="Navegación">
+            <a href="principal.html">Inicio</a>
+            <a href="Mi_perfil.html">Mi perfil</a>
+        </nav>
+    </header>
+
+    <main>
+        <h1>Pasantías guardadas</h1>
+        <p class="status" id="savedStatus" role="status" aria-live="polite">Cargando tus pasantías guardadas...</p>
+        <section id="savedGrid" class="saved-grid" aria-label="Pasantías guardadas" hidden></section>
+    </main>
+
+    <script src="https://www.gstatic.com/firebasejs/13.0.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/13.0.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore-compat.js"></script>
+    <script src="./firebase-config.js"></script>
+    <script src="sidebar-notifications.js"></script>
+    <script>
+        const savedStatus = document.getElementById('savedStatus');
+        const savedGrid = document.getElementById('savedGrid');
+        let currentUser = null;
+        let savedInternships = [];
+
+        function escapeHtml(value) {
+            return String(value ?? '').replace(/[&<>"']/g, character => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            })[character]);
+        }
+
+        function normalizeImageUrl(value) {
+            const url = String(value || '').trim();
+            if (!url || /["'<>\\]/.test(url)) return '';
+            return /^(https?:\/\/|\/|\.\/|\.\.\/|[\w-]+\/)/i.test(url) ? url : '';
+        }
+
+        function formatLocation(location) {
+            if (location && typeof location === 'object' && ('latitude' in location || 'lat' in location)) {
+                const latitude = location.latitude ?? location.lat;
+                const longitude = location.longitude ?? location.lng ?? location.long;
+                return `${Number(latitude).toFixed(4)}, ${Number(longitude).toFixed(4)}`;
+            }
+            return location || 'Ubicación no especificada';
+        }
+
+        function renderSavedInternships() {
+            if (!savedInternships.length) {
+                savedGrid.hidden = true;
+                savedStatus.className = 'empty-state';
+                savedStatus.innerHTML = 'Todavía no guardaste ninguna pasantía. <a href="principal.html">Explorá las pasantías disponibles.</a>';
+                return;
+            }
+
+            savedStatus.hidden = true;
+            savedGrid.hidden = false;
+            savedGrid.innerHTML = savedInternships.map(({ id, data }) => {
+                const image = normalizeImageUrl((Array.isArray(data.images) && data.images[0]) || data.image) || 'IMG/img1.jpg';
+                const pay = data.paid === true || data.remunerada === true || data.remuneracion === 'Paga'
+                    ? 'Paga'
+                    : (data.paid === false || data.remunerada === false || data.remuneracion === 'No paga'
+                        ? 'No paga'
+                        : (data.remuneracion || 'No especificada'));
+                return `
+                    <article class="saved-card">
+                        <img src="${escapeHtml(image)}" alt="${escapeHtml(data.title || 'Foto de pasantía')}" loading="lazy">
+                        <div class="saved-card-content">
+                            <h2>${escapeHtml(data.title || 'Sin título')}</h2>
+                            <p><strong>${escapeHtml(data.company || 'Empresa no especificada')}</strong> · ${escapeHtml(formatLocation(data.location))}</p>
+                            <p>Duración: ${escapeHtml(data.duration || data.duracion || 'No especificada')}</p>
+                            <p>Horario: ${escapeHtml(data.schedule || data.horario || 'No especificado')}</p>
+                            <p>Remuneración: ${escapeHtml(pay)}</p>
+                            <p>${escapeHtml(data.detailedDescription || data.descripcionDetallada || data.description || 'Sin descripción')}</p>
+                            <button type="button" data-remove-saved="${escapeHtml(id)}">Quitar de guardados</button>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        async function loadSavedInternships() {
+            const snapshot = await firebase.firestore().collection('pasantes').doc(currentUser.uid)
+                .collection('guardadas').get();
+            savedInternships = snapshot.docs
+                .map(document => ({ id: document.id, data: document.data() }))
+                .sort((left, right) => {
+                    const leftDate = left.data.guardadaEn?.toDate?.().getTime?.() || 0;
+                    const rightDate = right.data.guardadaEn?.toDate?.().getTime?.() || 0;
+                    return rightDate - leftDate;
+                });
+            renderSavedInternships();
+        }
+
+        savedGrid.addEventListener('click', async event => {
+            const button = event.target.closest('[data-remove-saved]');
+            if (!button) return;
+            const id = button.dataset.removeSaved;
+            button.disabled = true;
+            try {
+                await firebase.firestore().collection('pasantes').doc(currentUser.uid)
+                    .collection('guardadas').doc(id).delete();
+                savedInternships = savedInternships.filter(internship => internship.id !== id);
+                renderSavedInternships();
+            } catch (error) {
+                console.error('No se pudo quitar la pasantía de guardados:', error);
+                savedStatus.hidden = false;
+                savedStatus.className = 'status';
+                savedStatus.textContent = 'No se pudo quitar la pasantía. Intentá nuevamente.';
+                button.disabled = false;
+            }
+        });
+
+        firebase.auth().onAuthStateChanged(async user => {
+            currentUser = user;
+            if (!user) {
+                savedGrid.hidden = true;
+                savedStatus.className = 'status';
+                savedStatus.innerHTML = 'Iniciá sesión para ver tus pasantías guardadas. <a href="iniciosesion.html">Iniciar sesión</a>';
+                return;
+            }
+            try {
+                const profile = await firebase.firestore().collection('pasantes').doc(user.uid).get();
+                if (!profile.exists) {
+                    savedGrid.hidden = true;
+                    savedStatus.className = 'status';
+                    savedStatus.textContent = 'Esta sección está disponible para cuentas de pasante.';
+                    return;
+                }
+                savedStatus.hidden = false;
+                savedStatus.className = 'status';
+                savedStatus.textContent = 'Cargando tus pasantías guardadas...';
+                await loadSavedInternships();
+            } catch (error) {
+                console.error('No se pudieron cargar las pasantías guardadas:', error);
+                savedGrid.hidden = true;
+                savedStatus.hidden = false;
+                savedStatus.className = 'status';
+                savedStatus.textContent = 'No se pudieron cargar tus pasantías guardadas. Intentá nuevamente más tarde.';
+            }
+        });
+    </script>
+</body>
+</html>

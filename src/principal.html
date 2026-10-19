@@ -85,18 +85,19 @@
             top: -5px;
         }
 
+        .notification-count[hidden] { display: none; }
         .notification-menu-item { border: 0; cursor: pointer; font: inherit; position: relative; }
 
         .notification-popover {
-            background: white;
+            background: #ffffff;
             border: 1px solid #dce7e6;
-            border-radius: 12px;
-            box-shadow: 0 14px 36px rgba(12, 24, 54, .24);
+            border-radius: 16px;
+            box-shadow: 0 16px 42px rgba(12, 24, 54, .2);
             color: #17324d;
             left: 88px;
             max-height: min(80vh, 680px);
             overflow: auto;
-            padding: 16px;
+            padding: 18px;
             position: fixed;
             top: 18px;
             width: min(380px, calc(100vw - 104px));
@@ -104,15 +105,32 @@
         }
 
         .notification-popover[hidden] { display: none; }
-        .notification-popover-header { align-items: center; display: flex; justify-content: space-between; margin-bottom: 12px; }
-        .notification-popover-header h2 { color: #17324d; font-size: 20px; margin: 0; }
-        .notification-popover-close { background: transparent; color: #17324d; font-size: 20px; padding: 4px 8px; }
-        .notification-items { display: grid; gap: 8px; }
-        .notification-entry { background: #f5f8f7; border: 1px solid #dce7e6; border-radius: 8px; color: #17324d; cursor: pointer; padding: 11px; text-align: left; width: 100%; }
-        .notification-entry.unread { border-left: 4px solid #f87575; }
-        .notification-entry p { font-size: 13px; line-height: 1.4; margin: 0; }
-        .notification-entry time { color: #617386; display: block; font-size: 11px; margin-top: 6px; }
-        .notification-empty, .notification-loading { color: #617386; font-size: 13px; padding: 12px 4px; }
+        .notification-popover-header { align-items: center; border-bottom: 1px solid #dce7e6; display: flex; justify-content: space-between; margin: -2px 0 12px; padding-bottom: 12px; }
+        .notification-popover-header h2 { color: #0c189b; font-family: 'TwCenMTCondensedExtraBold', Arial, sans-serif; font-size: 24px; margin: 0; }
+        .notification-popover-close { background: #eaf2f5; border-radius: 8px; color: #17324d; font-size: 20px; line-height: 1; padding: 7px 10px; }
+        .notification-popover-close:hover { background: #dce7e6; }
+        .notification-items { display: grid; gap: 9px; }
+        .notification-entry { background: #f5f8f7; border: 1px solid #dce7e6; border-radius: 10px; color: #17324d; cursor: pointer; padding: 12px; text-align: left; transition: background-color .18s, border-color .18s, transform .18s; width: 100%; }
+        .notification-entry:hover { background: #eaf2f5; border-color: #429ea6; transform: translateY(-1px); }
+        .notification-entry.unread { background: #f0f7f7; border-left: 4px solid #f87575; }
+        .notification-entry p { font-size: 13px; line-height: 1.45; margin: 0; }
+        .notification-entry time { color: #617386; display: block; font-size: 11px; margin-top: 7px; }
+        .notification-empty, .notification-loading { color: #617386; font-size: 13px; padding: 14px 4px; }
+
+        .apply-form input[type="date"] { accent-color: #429ea6; color-scheme: light; }
+        html.theme-dark .notification-popover { background: #1d282f; border-color: #35464e; color: #edf5f5; }
+        html.theme-dark .notification-popover-header { border-color: #35464e; }
+        html.theme-dark .notification-popover-header h2 { color: #67c8c1; }
+        html.theme-dark .notification-popover-close { background: #24343b; color: #edf5f5; }
+        html.theme-dark .notification-popover-close:hover { background: #2d454d; }
+        html.theme-dark .notification-entry,
+        html.theme-dark .notification-entry.unread { background: #243139; border-color: #35464e; color: #edf5f5; }
+        html.theme-dark .notification-entry.unread { border-left-color: #f87575; }
+        html.theme-dark .notification-entry:hover { background: #2d3d44; border-color: #67c8c1; }
+        html.theme-dark .notification-entry time,
+        html.theme-dark .notification-empty,
+        html.theme-dark .notification-loading { color: #a9bec3; }
+        html.theme-dark .apply-form input[type="date"] { accent-color: #67c8c1; color-scheme: dark; }
 
         .sr-only {
             clip: rect(0, 0, 0, 0);
@@ -128,7 +146,7 @@
         .main {
             flex: 1;
             padding: 30px;
-            margin-left: 76px;
+            margin-left: 0;
         }
 
         /* HEADER CON BUSCADOR */
@@ -151,6 +169,7 @@
             font-family: 'TwCenMTCondensedExtraBold';
             font-size: 48px;
             color: #F87575;
+            text-transform: uppercase;
         }
 
         /* CARRUSEL */
@@ -202,14 +221,15 @@
         }
 
         .product-card.expanded {
+            box-sizing: border-box;
             position: fixed;
             z-index: 100;
-            top: 3vh;
+            top: 4vh;
             left: 50%;
             transform: translateX(-50%);
-            width: min(94vw, 1440px);
-            height: 94vh;
-            max-height: 94vh;
+            width: min(92vw, 1440px);
+            height: 92vh;
+            max-height: 92vh;
             overflow-y: auto;
             overscroll-behavior: contain;
             scrollbar-width: none;
@@ -325,11 +345,31 @@
             margin: 0 0 22px;
         }
 
+        .product-card.expanded .company-avatar { display: flex; }
+        .product-card.expanded .company-heading { align-items: center; display: flex; gap: 12px; padding: 4px 0 4px 14px; }
+
         .company-heading {
             border-left: 4px solid #429EA6;
             margin-bottom: 22px;
             padding: 2px 0 2px 14px;
         }
+
+        .company-avatar {
+            align-items: center;
+            background: #EAF2F5;
+            border: 1px solid #dce7e6;
+            border-radius: 50%;
+            color: #2A53B9;
+            display: none;
+            flex: 0 0 54px;
+            height: 54px;
+            justify-content: center;
+            overflow: hidden;
+            width: 54px;
+        }
+        .company-avatar img { height: 100%; object-fit: cover; width: 100%; }
+        .company-avatar svg { height: 25px; width: 25px; }
+        .company-heading-copy { min-width: 0; }
 
         .company-name {
             color: #17324d;
@@ -393,6 +433,104 @@
             margin: 7px 0 0;
         }
 
+        .internship-reviews {
+            margin-top: 22px;
+        }
+
+        .internship-reviews-title {
+            color: #0C189B;
+            font-size: 18px;
+            font-weight: 700;
+            margin: 0 0 12px;
+        }
+
+        .internship-reviews-list {
+            display: grid;
+            gap: 12px;
+        }
+
+        .internship-review {
+            border-top: 1px solid #dce7e6;
+            padding-top: 12px;
+        }
+
+        .internship-review-heading {
+            align-items: center;
+            display: flex;
+            gap: 10px;
+            justify-content: space-between;
+        }
+
+        .internship-review-author {
+            align-items: center;
+            display: flex;
+            gap: 9px;
+            min-width: 0;
+        }
+
+        .internship-review-avatar {
+            background: #EAF2F5;
+            border-radius: 50%;
+            color: #2A53B9;
+            flex: 0 0 38px;
+            font-size: 15px;
+            font-weight: 700;
+            height: 38px;
+            object-fit: cover;
+            overflow: hidden;
+            width: 38px;
+        }
+
+        img.internship-review-avatar {
+            display: block;
+        }
+
+        .internship-review-initial {
+            align-items: center;
+            display: flex;
+            justify-content: center;
+        }
+
+        .internship-review-name {
+            color: #263c52;
+            font-size: 14px;
+            font-weight: 700;
+            overflow-wrap: anywhere;
+        }
+
+        .internship-review-rating {
+            color: #d68b00;
+            flex: 0 0 auto;
+            font-size: 14px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .internship-review-text {
+            color: #526779;
+            font-size: 14px;
+            line-height: 1.55;
+            margin: 8px 0 0;
+            white-space: pre-wrap;
+        }
+
+        .internship-reviews-status {
+            color: #617386;
+            font-size: 14px;
+            margin: 0;
+        }
+
+        .internship-reviews-retry {
+            background: transparent;
+            border: 0;
+            color: #2A53B9;
+            cursor: pointer;
+            font: inherit;
+            font-weight: 700;
+            padding: 0;
+            text-decoration: underline;
+        }
+
         .product-card.expanded .apply-form {
             border-color: #dce7e6;
         }
@@ -422,12 +560,12 @@
 
         @media (max-width: 700px) {
             .product-card.expanded {
-                top: 2.5vh;
-                left: 2.5vw;
+                top: 4vh;
+                left: 4vw;
                 transform: none;
-                width: 95vw;
-                height: 95vh;
-                max-height: 95vh;
+                width: 92vw;
+                height: 92vh;
+                max-height: 92vh;
                 display: block;
                 overflow-y: auto;
                 padding: 14px;
@@ -621,20 +759,24 @@
 
     </style>
     <link rel="stylesheet" href="theme.css">
+    <link rel="stylesheet" href="sidebar.css">
 </head>
 
-<body>
+<body class="page-with-sidebar">
 
     <!-- SIDEBAR -->
-    <nav class="sidebar" aria-label="Navegación principal">
+    <nav class="sidebar global-sidebar" aria-label="Navegación principal">
+        <a class="menu-item" href="principal.html" aria-label="Inicio" title="Inicio" aria-current="page">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7"></path><path d="M5 9v11h14V9"></path><path d="M9 20v-7h6v7"></path></svg><span class="sr-only">Inicio</span>
+        </a>
         <a class="menu-item" href="Mi_perfil.html" aria-label="Mi perfil" title="Mi perfil">
-            <i data-lucide="user-round" aria-hidden="true"></i><span class="sr-only">Mi perfil</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M5 21a7 7 0 0 1 14 0"></path></svg><span class="sr-only">Mi perfil</span>
         </a>
-        <a class="menu-item" id="savedMenuItem" href="Mi_perfil.html#savedPanel" aria-label="Pasantías guardadas" title="Pasantías guardadas" hidden>
-            <i data-lucide="bookmark-check" aria-hidden="true"></i><span class="sr-only">Pasantías guardadas</span>
+        <a class="menu-item" id="savedMenuItem" href="guardados.html" aria-label="Pasantías guardadas" title="Pasantías guardadas">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4.75A1.75 1.75 0 0 1 7.75 3h8.5A1.75 1.75 0 0 1 18 4.75V21l-6-4-6 4z"></path></svg><span class="sr-only">Pasantías guardadas</span>
         </a>
-        <button class="menu-item notification-menu-item" id="notificationMenuItem" type="button" aria-label="Notificaciones" title="Notificaciones" aria-expanded="false" aria-controls="notificationPopover" hidden>
-            <i data-lucide="bell" aria-hidden="true"></i><span class="sr-only">Notificaciones</span>
+        <button class="menu-item notification-menu-item" id="notificationMenuItem" type="button" aria-label="Notificaciones" title="Notificaciones" aria-expanded="false" aria-controls="notificationPopover">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path><path d="M10 21h4"></path></svg><span class="sr-only">Notificaciones</span>
             <span class="notification-count" id="notificationCount" hidden></span>
         </button>
         <section class="notification-popover" id="notificationPopover" aria-label="Notificaciones" hidden>
@@ -671,6 +813,7 @@
         <div class="product-grid">
             <div class="loading">Cargando pasantías...</div>
         </div>
+
     </div>
 
     <!-- Firebase SDK (v8 compat) -->
@@ -679,6 +822,7 @@
     <script src="https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore-compat.js"></script>
     <!-- Inicialización: usar la configuración en src/firebase-config.js -->
     <script src="./firebase-config.js"></script>
+    <script src="sidebar-notifications.js"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
 
     <script>
@@ -686,83 +830,25 @@
         let currentProfile = null;
         const savedInternshipIds = new Set();
         let allInternships = [];
-        let notificationItems = [];
-        let unsubscribeNotifications = null;
-
-        function formatNotificationDate(value) {
-            const date = value && typeof value.toDate === 'function'
-                ? value.toDate()
-                : (value instanceof Date ? value : null);
-            return date && !Number.isNaN(date.getTime())
-                ? date.toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' })
-                : '';
-        }
-
-        function renderNotifications() {
-            const list = document.getElementById('notificationItems');
-            const unreadCount = notificationItems.filter(({ data }) => data.leida !== true).length;
-            const badge = document.getElementById('notificationCount');
-            badge.hidden = unreadCount === 0;
-            badge.textContent = unreadCount > 99 ? '99+' : String(unreadCount);
-            if (!notificationItems.length) {
-                list.innerHTML = '<p class="notification-empty">No tenés notificaciones todavía.</p>';
-                return;
-            }
-            list.innerHTML = notificationItems.map(({ id, data }) => `
-                <button class="notification-entry${data.leida === true ? '' : ' unread'}" type="button" data-notification-id="${escapeHtml(id)}">
-                    <p>${escapeHtml(data.mensaje || 'Tenés una actualización nueva.')}</p>
-                    ${data.fecha ? `<time>${escapeHtml(formatNotificationDate(data.fecha))}</time>` : ''}
-                </button>
-            `).join('');
-        }
-
-        function watchNotifications(user, profile) {
-            if (unsubscribeNotifications) unsubscribeNotifications();
-            notificationItems = [];
-            const button = document.getElementById('notificationMenuItem');
-            const list = document.getElementById('notificationItems');
-            const collectionName = profile?.tipo === 'empresa'
-                ? 'empresas'
-                : (profile?.tipo === 'pasante' ? 'pasantes' : '');
-            button.hidden = !collectionName;
-            if (!user || !collectionName) {
-                list.innerHTML = '<p class="notification-empty">Iniciá sesión para ver tus notificaciones.</p>';
-                document.getElementById('notificationCount').hidden = true;
-                return;
-            }
-            list.innerHTML = '<p class="notification-loading">Cargando notificaciones...</p>';
-            unsubscribeNotifications = firebase.firestore().collection(collectionName).doc(user.uid)
-                .collection('notificaciones').onSnapshot(snapshot => {
-                    notificationItems = snapshot.docs
-                        .map(document => ({ id: document.id, data: document.data() }))
-                        .sort((left, right) => {
-                            const leftDate = left.data.fecha?.toDate?.().getTime() || 0;
-                            const rightDate = right.data.fecha?.toDate?.().getTime() || 0;
-                            return rightDate - leftDate;
-                        });
-                    renderNotifications();
-                }, error => {
-                    console.error('No se pudieron cargar las notificaciones:', error);
-                    list.innerHTML = '<p class="notification-empty">No se pudieron cargar las notificaciones.</p>';
-                });
-        }
-
-        function setNotificationPopoverOpen(open) {
-            const panel = document.getElementById('notificationPopover');
-            panel.hidden = !open;
-            document.getElementById('notificationMenuItem').setAttribute('aria-expanded', String(open));
-        }
-
-        async function markNotificationRead(id) {
-            const item = notificationItems.find(notification => notification.id === id);
-            if (!item || item.data.leida === true || !currentUser || !currentProfile) return;
-            const collectionName = currentProfile.tipo === 'empresa' ? 'empresas' : 'pasantes';
-            try {
-                await firebase.firestore().collection(collectionName).doc(currentUser.uid)
-                    .collection('notificaciones').doc(id).update({ leida: true });
-            } catch (error) {
-                console.error('No se pudo marcar la notificación como leída:', error);
-            }
+        async function loadCompanyProfilePhotos(internships) {
+            const companyIds = [...new Set(internships
+                .map(internship => internship.empresaId || internship.ownerId)
+                .filter(companyId => typeof companyId === 'string' && companyId))];
+            const profiles = await Promise.all(companyIds.map(async companyId => {
+                try {
+                    const profile = await firebase.firestore().collection('empresas').doc(companyId).get();
+                    const data = profile.exists ? profile.data() : {};
+                    return [companyId, normalizeImageUrl(data.fotoPerfilUrl || data.foto)];
+                } catch (error) {
+                    console.warn(`No se pudo cargar la foto de perfil de la empresa ${companyId}:`, error);
+                    return [companyId, ''];
+                }
+            }));
+            const photosByCompany = new Map(profiles);
+            internships.forEach(internship => {
+                const companyId = internship.empresaId || internship.ownerId;
+                internship.companyPhotoUrl = photosByCompany.get(companyId) || '';
+            });
         }
 
         // Cargar pasantías: intenta Firestore, si falla usa ./api/pasantias.json
@@ -773,14 +859,15 @@
             // Intentar desde Firestore si está disponible
             if (firebase && typeof firebase.firestore === 'function') {
                 try {
-                        await loadSavedInternshipIds();
-                        const snapshot = await firebase.firestore().collection('pasantias').get();
-                        console.log('Firestore: found', snapshot.size, 'documents', snapshot.docs.map(d => d.id));
-                        if (snapshot.size === 0) {
-                            console.warn('Firestore collection `pasantias` está vacía');
-                        }
-                        allInternships = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-                        renderPasantias(allInternships);
+                    await loadSavedInternshipIds();
+                    const snapshot = await firebase.firestore().collection('pasantias').get();
+                    console.log('Firestore: found', snapshot.size, 'documents', snapshot.docs.map(d => d.id));
+                    if (snapshot.size === 0) {
+                        console.warn('Firestore collection `pasantias` está vacía');
+                    }
+                    allInternships = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                    await loadCompanyProfilePhotos(allInternships);
+                    renderPasantias(allInternships);
                     return;
                 } catch (err) {
                     console.warn('Error leyendo Firestore, se usará fallback JSON:', err);
@@ -794,6 +881,7 @@
                 const data = await res.json();
                 await loadSavedInternshipIds();
                 allInternships = data.map((item, index) => ({ ...item, id: String(item.id ?? `pasantia-${index + 1}`) }));
+                if (firebase && typeof firebase.firestore === 'function') await loadCompanyProfilePhotos(allInternships);
                 renderPasantias(allInternships);
             } catch (err) {
                 console.error('Error cargando pasantías:', err);
@@ -812,7 +900,7 @@
             }
         }
 
-        async function toggleSavedInternship(pasanta, button) {
+        async function toggleSavedInternship(pasanta) {
             if (!currentUser) {
                 alert('Iniciá sesión como pasante para guardar pasantías.');
                 return;
@@ -828,8 +916,12 @@
                     await reference.set({ ...pasanta, id: internshipId, guardadaEn: new Date() });
                     savedInternshipIds.add(internshipId);
                 }
-                button.classList.toggle('saved', savedInternshipIds.has(internshipId));
-                updateSaveButton(button, savedInternshipIds.has(internshipId));
+                const isSaved = savedInternshipIds.has(internshipId);
+                document.querySelectorAll('.product-card').forEach(card => {
+                    if (card.dataset.internshipId !== internshipId) return;
+                    const saveButton = card.querySelector('.save-btn');
+                    if (saveButton) updateSaveButton(saveButton, isSaved);
+                });
             } catch (error) {
                 console.error('Error guardando pasantía:', error);
                 alert('No se pudo actualizar la carpeta de pasantías.');
@@ -908,6 +1000,64 @@
             }
         }
 
+        async function loadInternshipReviews(internshipId, reviewsContainer) {
+            if (reviewsContainer.dataset.loading === 'true' || reviewsContainer.dataset.loaded === 'true') return;
+            reviewsContainer.dataset.loading = 'true';
+            reviewsContainer.innerHTML = '<p class="internship-reviews-status">Cargando reseñas...</p>';
+            try {
+                const snapshot = await firebase.firestore().collection('resenasPasantias')
+                    .where('pasantiaId', '==', String(internshipId))
+                    .get();
+                const reviews = snapshot.docs
+                    .map(document => ({ id: document.id, data: document.data() }))
+                    .filter(({ data }) => Number.isInteger(data.valoracionPasantia)
+                        && data.valoracionPasantia >= 0
+                        && data.valoracionPasantia <= 5);
+                const profiles = await Promise.all(reviews.map(async review => {
+                    const pasanteId = review.data.pasanteId;
+                    if (!pasanteId) return { ...review, profile: {} };
+                    try {
+                        const profileSnapshot = await firebase.firestore().collection('pasantes').doc(String(pasanteId)).get();
+                        return { ...review, profile: profileSnapshot.exists ? profileSnapshot.data() || {} : {} };
+                    } catch (error) {
+                        console.warn(`No se pudo cargar el perfil del pasante ${pasanteId}:`, error);
+                        return { ...review, profile: {} };
+                    }
+                }));
+                if (!profiles.length) {
+                    reviewsContainer.innerHTML = '<p class="internship-reviews-status">Todavía no hay reseñas para esta pasantía.</p>';
+                } else {
+                    reviewsContainer.innerHTML = profiles.map(({ data, profile }) => {
+                        const name = String(profile.nombre || profile.usuario || profile.username || data.pasanteNombre || 'Pasante');
+                        const photo = normalizeImageUrl(profile.fotoPerfilUrl || profile.foto);
+                        const rating = Number(data.valoracionPasantia);
+                        const reviewText = String(data.resenaPasantia || '').trim();
+                        const avatar = photo
+                            ? `<img class="internship-review-avatar" src="${escapeHtml(photo)}" alt="Foto de perfil de ${escapeHtml(name)}">`
+                            : `<span class="internship-review-avatar internship-review-initial" aria-hidden="true">${escapeHtml(name.charAt(0).toUpperCase())}</span>`;
+                        return `
+                            <article class="internship-review">
+                                <div class="internship-review-heading">
+                                    <div class="internship-review-author">
+                                        ${avatar}
+                                        <span class="internship-review-name">${escapeHtml(name)}</span>
+                                    </div>
+                                    <span class="internship-review-rating" aria-label="${rating} de 5 estrellas">${'★'.repeat(rating)}${'☆'.repeat(5 - rating)} ${rating}/5</span>
+                                </div>
+                                ${reviewText ? `<p class="internship-review-text">${escapeHtml(reviewText)}</p>` : ''}
+                            </article>
+                        `;
+                    }).join('');
+                }
+                reviewsContainer.dataset.loaded = 'true';
+            } catch (error) {
+                console.error('No se pudieron cargar las reseñas de la pasantía:', error);
+                reviewsContainer.innerHTML = '<p class="internship-reviews-status">No se pudieron cargar las reseñas. <button class="internship-reviews-retry" type="button">Reintentar</button></p>';
+            } finally {
+                reviewsContainer.dataset.loading = 'false';
+            }
+        }
+
         function renderFilteredInternships() {
             const query = document.getElementById('searchBar').value.trim().toLowerCase();
             const filtered = allInternships.filter(p => [p.title, p.company, p.location, p.description].some(value => String(value || '').toLowerCase().includes(query)));
@@ -943,6 +1093,7 @@
                 p = { ...p, id: String(p.id ?? `pasantia-${index + 1}`) };
                 const card = document.createElement('div');
                 card.className = 'product-card';
+                card.dataset.internshipId = String(p.id);
                 // Manejar GeoPoint en campo location (Firestore) y sanitizar URL si viene con comillas
                 let locationText = '';
                 if (p && p.location && typeof p.location === 'object' && ('latitude' in p.location || 'lat' in p.location)) {
@@ -970,6 +1121,8 @@
                     ? 'Paga'
                     : (p.paid === false || p.remunerada === false || p.remuneracion === 'No paga' ? 'No paga' : 'No especificada');
                 const detailedDescription = p.detailedDescription || p.descripcionDetallada || p.description || 'No disponible';
+                const companyName = p.company || 'Empresa no especificada';
+                const companyPhotoUrl = normalizeImageUrl(p.companyPhotoUrl);
 
                 card.innerHTML = `
                     <button class="detail-close" type="button" aria-label="Cerrar detalles">&times;</button>
@@ -981,8 +1134,15 @@
                     <div class="product-content">
                         <div class="product-title">${escapeHtml(p.title || 'Sin título')}</div>
                         <div class="company-heading">
-                            <div class="company-name">${escapeHtml(p.company || 'Empresa no especificada')}</div>
-                            <div class="company-location">${escapeHtml(locationText || 'Ubicación no especificada')}</div>
+                            <div class="company-avatar" aria-label="Foto de perfil de ${escapeHtml(companyName)}">
+                                ${companyPhotoUrl
+                                    ? `<img src="${escapeHtml(companyPhotoUrl)}" alt="Foto de perfil de ${escapeHtml(companyName)}">`
+                                    : '<i data-lucide="building-2" aria-hidden="true"></i>'}
+                            </div>
+                            <div class="company-heading-copy">
+                                <div class="company-name">${escapeHtml(companyName)}</div>
+                                <div class="company-location">${escapeHtml(locationText || 'Ubicación no especificada')}</div>
+                            </div>
                         </div>
                         <div class="product-details">
                             <div class="rating-summary">★ ${Number(p.ratingAverage || 0).toFixed(1)}/5 (${p.ratingCount || 0} reseñas)</div>
@@ -997,6 +1157,10 @@
                                     <span class="internship-description-label">Descripción</span>
                                     <p>${escapeHtml(detailedDescription)}</p>
                                 </div>
+                                <section class="internship-reviews" aria-label="Reseñas de pasantes">
+                                    <h3 class="internship-reviews-title">Reseñas de pasantes</h3>
+                                    <div class="internship-reviews-list"></div>
+                                </section>
                             </section>
                         </div>
                         <button class="apply-button" type="button">Postularme</button>
@@ -1022,18 +1186,24 @@
                 const applyButton = card.querySelector('.apply-button');
                 const applyForm = card.querySelector('.apply-form');
                 const applyMessage = card.querySelector('.apply-message');
+                const reviewsContainer = card.querySelector('.internship-reviews-list');
                 applyForm.querySelector('[name="fechaInicioDeseada"]').min = todayDateInputValue();
                 const closeDetails = () => {
                     card.classList.remove('expanded');
                     document.body.classList.remove('detail-open');
                 };
                 card.addEventListener('click', event => {
-                    if (event.target.closest('.save-btn, .detail-close')) return;
+                    if (event.target.closest('.save-btn, .detail-close, .internship-reviews-retry')) return;
                     card.classList.add('expanded');
                     document.body.classList.add('detail-open');
+                    loadInternshipReviews(p.id, reviewsContainer);
+                });
+                reviewsContainer.addEventListener('click', event => {
+                    if (!event.target.closest('.internship-reviews-retry')) return;
+                    loadInternshipReviews(p.id, reviewsContainer);
                 });
                 closeButton.addEventListener('click', closeDetails);
-                saveButton.addEventListener('click', () => toggleSavedInternship(p, saveButton));
+                saveButton.addEventListener('click', () => toggleSavedInternship(p));
                 applyButton.addEventListener('click', () => {
                     if (!currentUser || !currentProfile || currentProfile.tipo !== 'pasante') {
                         applyMessage.textContent = 'Solo las cuentas de pasante pueden postularse.';
@@ -1070,11 +1240,6 @@
             firebase.auth().onAuthStateChanged(async user => {
                 currentUser = user;
                 currentProfile = null;
-                if (unsubscribeNotifications) {
-                    unsubscribeNotifications();
-                    unsubscribeNotifications = null;
-                }
-                setNotificationPopoverOpen(false);
                 if (user) {
                     try {
                         const profileDocument = await firebase.firestore().collection('pasantes').doc(user.uid).get();
@@ -1087,24 +1252,9 @@
                         console.warn('No se pudo cargar el perfil activo:', error);
                     }
                 }
-                watchNotifications(user, currentProfile);
-                document.getElementById('savedMenuItem').hidden = currentProfile?.tipo !== 'pasante';
                 await loadPasantias();
             });
             document.getElementById('searchBar').addEventListener('input', renderFilteredInternships);
-        });
-        document.getElementById('notificationMenuItem').addEventListener('click', () => {
-            setNotificationPopoverOpen(document.getElementById('notificationPopover').hidden);
-        });
-        document.getElementById('closeNotificationPopover').addEventListener('click', () => setNotificationPopoverOpen(false));
-        document.getElementById('notificationItems').addEventListener('click', event => {
-            const button = event.target.closest('[data-notification-id]');
-            if (button) markNotificationRead(button.dataset.notificationId);
-        });
-        document.addEventListener('click', event => {
-            const panel = document.getElementById('notificationPopover');
-            const bell = document.getElementById('notificationMenuItem');
-            if (!panel.hidden && !panel.contains(event.target) && !bell.contains(event.target)) setNotificationPopoverOpen(false);
         });
         if (window.lucide) lucide.createIcons();
     </script>

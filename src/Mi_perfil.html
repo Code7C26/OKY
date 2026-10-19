@@ -41,16 +41,17 @@
             margin: 0;
             background: var(--paper);
             color: var(--ink);
-            font-family: Arial, sans-serif;
+            font-family: 'DM Sans', Arial, sans-serif;
             transition: background-color .2s ease, color .2s ease;
         }
         .topbar {
             align-items: center;
-            background: var(--nav-bg);
+            background: linear-gradient(115deg, var(--nav-bg), #244b63);
             color: white;
             display: flex;
             justify-content: space-between;
-            padding: 18px 6vw;
+            min-height: 76px;
+            padding: 16px clamp(20px, 6vw, 84px);
         }
         .brand {
             color: white;
@@ -59,49 +60,61 @@
             font-weight: 700;
             text-decoration: none;
         }
-        .logout-button { background: transparent; color: #d8eeee; padding: 8px 0; }
+        .logout-button { background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .22); border-radius: 9px; color: #fff; padding: 9px 14px; }
         .logout-button:hover { color: white; }
         .topbar-actions { align-items: center; display: flex; gap: 12px; }
         .topbar nav { display: flex; gap: 18px; }
         .topbar nav a { color: #d8eeee; text-decoration: none; }
         .topbar nav a:hover { color: white; }
-        main { margin: 0 auto; max-width: 1100px; padding: 48px 24px 70px; }
-        .intro { margin-bottom: 28px; }
-        .eyebrow { color: var(--teal); font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
-        h1, h2 { font-family: 'TwCenMTCondensedExtraBold', Arial, sans-serif; margin: 7px 0; font-weight: 700; }
-        h1 { font-size: clamp(34px, 5vw, 58px); }
-        h2 { font-size: 25px; }
-        .intro p { color: var(--muted); margin: 8px 0 0; }
+        main { margin: 0 auto; max-width: 1120px; padding: 38px clamp(20px, 4vw, 48px) 72px; width: 100%; }
+        .intro { margin-bottom: 28px; padding: 0; }
+        .eyebrow { color: var(--teal); font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+        h1, h2 { font-family: 'Space Grotesk', 'DM Sans', Arial, sans-serif; margin: 7px 0; font-weight: 700; letter-spacing: -.035em; }
+        h1 { color: var(--ink); font-size: clamp(36px, 5vw, 46px); }
+        h2 { font-size: 23px; }
+        .intro p { color: var(--muted); font-size: 15px; line-height: 1.6; margin: 7px 0 0; max-width: 660px; }
         .layout { display: grid; gap: 24px; grid-template-columns: 1fr; }
-        .profile-panel { min-height: 72vh; }
-        .panel { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 26px; box-shadow: 0 12px 30px rgba(23, 50, 77, .06); }
-        .panel-header { align-items: start; display: flex; justify-content: space-between; gap: 14px; margin-bottom: 20px; }
+        .profile-panel { min-height: 0; }
+        .panel { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 26px; box-shadow: 0 4px 16px rgba(23, 50, 77, .045); }
+        #loginNotice { align-items: center; display: grid; gap: 20px; grid-template-columns: 56px minmax(0, 1fr); margin: 0; padding: clamp(22px, 4vw, 32px); }
+        .login-notice-icon { align-items: center; background: rgba(66, 158, 166, .1); border-radius: 15px; color: var(--teal); display: flex; height: 56px; justify-content: center; width: 56px; }
+        .login-notice-icon svg { height: 30px; width: 30px; }
+        .login-notice-copy { min-width: 0; }
+        .login-kicker { color: var(--teal); display: block; font-size: 11px; font-weight: 700; letter-spacing: .08em; margin-bottom: 5px; text-transform: uppercase; }
+        #loginNotice h2 { color: var(--ink); font-size: clamp(23px, 4vw, 29px); margin: 0 0 7px; }
+        #loginNotice p { color: var(--muted); line-height: 1.6; margin: 0; }
+        .login-actions { align-items: center; display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
+        #loginNotice .primary, .register-link { align-items: center; border-radius: 9px; display: inline-flex; justify-content: center; min-height: 44px; padding: 10px 16px; text-decoration: none; }
+        .register-link { color: var(--blue); font-size: 14px; font-weight: 700; }
+        .register-link:hover { background: rgba(66, 158, 166, .08); }
+        .panel-header { align-items: center; display: flex; justify-content: space-between; gap: 14px; margin-bottom: 22px; }
         .panel-header h2 { margin: 0; }
-        .role-badge { background: #e0f2f0; border-radius: 999px; color: #176f72; font-size: 12px; font-weight: 700; padding: 7px 10px; white-space: nowrap; }
-        .profile-photo-section { align-items: center; border-bottom: 1px solid var(--line); display: grid; gap: 24px; grid-template-columns: 150px 1fr; margin: -26px -26px 28px; padding: 38px 26px 30px; }
-        .profile-photo { background: #dce7e6 center / cover no-repeat; border-radius: 50%; height: 150px; width: 150px; }
+        .role-badge { background: rgba(66, 158, 166, .12); border-radius: 999px; color: var(--teal); font-size: 12px; font-weight: 700; padding: 7px 11px; white-space: nowrap; }
+        .profile-photo-section { align-items: center; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; display: grid; gap: 22px; grid-template-columns: 128px minmax(0, 1fr); margin: 0 0 26px; padding: 22px; }
+        .profile-photo { background: #dce7e6 center / cover no-repeat; border: 4px solid var(--card); border-radius: 50%; box-shadow: 0 3px 12px rgba(23, 50, 77, .12); height: 120px; width: 120px; }
         .profile-photo-controls { display: flex; flex-direction: column; gap: 8px; }
-        .file-picker { align-items: center; background: #eef6f5; border: 1px solid #b9cece; border-radius: 8px; color: var(--ink); cursor: pointer; display: inline-flex; font-size: 13px; font-weight: 700; gap: 8px; justify-content: center; margin-top: 7px; max-width: 280px; padding: 11px 14px; transition: border-color .2s, background .2s; width: 100%; }
-        .file-picker:hover { background: #e0f0ef; border-color: var(--teal); }
+        .file-picker { align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 9px; color: var(--ink); cursor: pointer; display: inline-flex; font-size: 13px; font-weight: 700; gap: 8px; justify-content: center; margin-top: 4px; max-width: 280px; padding: 11px 14px; transition: border-color .2s, background .2s, box-shadow .2s; width: 100%; }
+        .file-picker:hover { background: rgba(66, 158, 166, .06); border-color: var(--teal); box-shadow: 0 3px 10px rgba(23, 50, 77, .06); }
         .file-picker input { height: 1px; opacity: 0; overflow: hidden; position: absolute; width: 1px; }
         .photo-help { color: var(--muted); font-size: 12px; margin: 6px 0 0; }
         .photo-editor { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; margin-top: 14px; max-width: 420px; overflow: hidden; padding: 12px; }
         .photo-editor img { display: block; max-height: 300px; max-width: 100%; width: 100%; }
         .photo-editor-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
-        .upload-grid { display: grid; gap: 14px; grid-template-columns: repeat(3, 1fr); margin: 24px 0; }
-        .upload-card { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
-        .upload-card h3 { font-family: 'TwCenMTCondensedExtraBold', Arial, sans-serif; font-size: 20px; margin: 0 0 5px; }
-        .upload-card p { color: var(--muted); font-size: 12px; line-height: 1.4; margin: 0; }
+        .upload-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin: 0 0 24px; }
+        .upload-card { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 18px; }
+        .upload-card h3 { color: var(--ink); font-family: 'Space Grotesk', 'DM Sans', Arial, sans-serif; font-size: 17px; letter-spacing: -.02em; margin: 0 0 6px; }
+        .upload-card p { color: var(--muted); font-size: 13px; line-height: 1.5; margin: 0; }
         .upload-card .file-picker { max-width: none; }
         .upload-button { margin-top: 10px; width: 100%; }
-        .form-grid { display: grid; gap: 16px; grid-template-columns: 1fr 1fr; }
-        .field { display: flex; flex-direction: column; gap: 7px; }
+        .form-grid { display: grid; gap: 18px 20px; grid-template-columns: 1fr 1fr; }
+        .field { display: flex; flex-direction: column; gap: 8px; }
         .field.full { grid-column: 1 / -1; }
         label { color: var(--ink); font-size: 13px; font-weight: 700; }
-        input, select, textarea { border: 1px solid #b9cece; border-radius: 7px; color: var(--ink); font: inherit; padding: 11px 12px; width: 100%; }
+        input, select, textarea { background: var(--card); border: 1px solid #b9cece; border-radius: 9px; color: var(--ink); font: inherit; padding: 11px 12px; width: 100%; }
+        input[type="date"] { accent-color: var(--teal); color-scheme: light; }
         textarea { min-height: 94px; resize: vertical; }
         input:focus, select:focus, textarea:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(37, 143, 145, .13); outline: 0; }
-        .actions { display: flex; gap: 10px; margin-top: 22px; }
+        .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
         .change-actions { display: none; gap: 8px; margin-top: 22px; }
         .change-actions.visible { display: flex; }
         .field-change-actions { display: none; gap: 6px; margin-top: 8px; }
@@ -110,9 +123,9 @@
         .confirm-action { background: #dff2e9; color: #227c64; }
         .cancel-action { background: #fff0f0; color: #b43f4b; }
         button { border: 0; border-radius: 7px; cursor: pointer; font: inherit; font-weight: 700; padding: 11px 16px; }
-        .primary { background: var(--coral); color: white; }
-        .primary:hover { background: #e35f68; }
-        .secondary { background: #e7f0f0; color: var(--ink); }
+        .primary { background: var(--teal); color: white; }
+        .primary:hover { background: #1c7779; }
+        .secondary { background: rgba(66, 158, 166, .1); color: var(--ink); }
         .danger { background: #fff0f0; color: #bb414b; }
         .message { font-size: 13px; margin-top: 14px; min-height: 18px; }
         .success { color: #227c64; }
@@ -167,32 +180,66 @@
         [data-theme="dark"] .application-detail-section { background: #243139; }
         [data-theme="dark"] .application-dialog { background: #1d282f; }
         [data-theme="dark"] .role-badge { background: #244847; color: #9ce0d8; }
+        [data-theme="dark"] .profile-photo-section { background: #172228; }
+        [data-theme="dark"] .intro { background: transparent; border-color: #35464e; }
+        [data-theme="dark"] #loginNotice { background: var(--card); }
         [data-theme="dark"] input,
         [data-theme="dark"] select,
         [data-theme="dark"] textarea { background: #172228; color: var(--ink); }
+        [data-theme="dark"] input[type="date"] { accent-color: var(--teal); color-scheme: dark; }
         [data-theme="dark"] .file-picker { background: #24343b; border-color: #4b636d; color: var(--ink); }
         [data-theme="dark"] .file-picker:hover { background: #2d454d; }
         @media (max-width: 760px) {
-            .topbar { align-items: flex-start; flex-direction: column; gap: 12px; }
+            .topbar { align-items: center; flex-direction: row; gap: 12px; }
             .layout, .form-grid { grid-template-columns: 1fr; }
             .application-board, .application-list { grid-template-columns: 1fr; }
             .application-dialog { padding: 18px; }
             .application-detail-grid { grid-template-columns: 1fr; }
             .upload-grid { grid-template-columns: 1fr; }
-            .profile-photo-section { align-items: start; grid-template-columns: 82px 1fr; margin: -26px -26px 28px; padding: 28px 20px; }
-            .profile-photo { height: 82px; width: 82px; }
+            .profile-photo-section { align-items: center; gap: 14px; grid-template-columns: 76px minmax(0, 1fr); margin: 0 0 22px; padding: 16px; }
+            .profile-photo { height: 76px; width: 76px; }
             .profile-photo-controls { min-width: 0; }
             .field.full { grid-column: auto; }
-            main { padding-top: 32px; }
+            main { padding-bottom: 42px; padding-top: 28px; }
+            .panel { padding: 20px; }
+            #loginNotice { gap: 16px; grid-template-columns: 1fr; }
+            .login-notice-icon { height: 48px; width: 48px; }
+            .login-notice-icon svg { height: 24px; width: 24px; }
+            .panel-header { align-items: flex-start; flex-direction: column; }
         }
     </style>
     <link rel="stylesheet" href="theme.css">
+    <link rel="stylesheet" href="sidebar.css">
 </head>
-<body>
+<body class="page-with-sidebar">
+    <nav class="global-sidebar" aria-label="Navegación principal">
+        <a href="principal.html" aria-label="Inicio" title="Inicio">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7"></path><path d="M5 9v11h14V9"></path><path d="M9 20v-7h6v7"></path></svg><span class="sr-only">Inicio</span>
+        </a>
+        <a href="Mi_perfil.html" aria-label="Mi perfil" title="Mi perfil" aria-current="page">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M5 21a7 7 0 0 1 14 0"></path></svg><span class="sr-only">Mi perfil</span>
+        </a>
+        <a href="guardados.html" aria-label="Pasantías guardadas" title="Pasantías guardadas">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4.75A1.75 1.75 0 0 1 7.75 3h8.5A1.75 1.75 0 0 1 18 4.75V21l-6-4-6 4z"></path></svg><span class="sr-only">Pasantías guardadas</span>
+        </a>
+        <button class="notification-menu-item" id="notificationMenuItem" type="button" aria-label="Notificaciones" title="Notificaciones" aria-expanded="false" aria-controls="notificationPopover">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path><path d="M10 21h4"></path></svg><span class="sr-only">Notificaciones</span>
+            <span class="notification-count" id="notificationCount" hidden></span>
+        </button>
+        <section class="notification-popover" id="notificationPopover" aria-label="Notificaciones" hidden>
+            <div class="notification-popover-header">
+                <h2>Notificaciones</h2>
+                <button class="notification-popover-close" id="closeNotificationPopover" type="button" aria-label="Cerrar notificaciones">&times;</button>
+            </div>
+            <div class="notification-items" id="notificationItems" aria-live="polite">
+                <p class="notification-loading">Iniciá sesión para ver tus notificaciones.</p>
+            </div>
+        </section>
+    </nav>
     <header class="topbar">
-        <a class="brand" href="principal.html">DROMOS</a>
+        <a class="brand dromos-wordmark" href="principal.html">DROMOS</a>
         <div class="topbar-actions">
-            <button id="logoutButton" class="logout-button" type="button">Cerrar sesión</button>
+            <button id="logoutButton" class="logout-button" type="button" hidden>Cerrar sesión</button>
         </div>
     </header>
 
@@ -200,13 +247,25 @@
         <section class="intro">
             <div id="accountLabel" class="eyebrow">Cuenta de pasante</div>
             <h1>Mi perfil</h1>
-            <p id="welcome">Cargando tus datos...</p>
+            <p id="welcome">Actualizá tus datos y mantené tu perfil listo para nuevas oportunidades.</p>
         </section>
 
         <div id="loginNotice" class="panel hidden">
-            <h2>Iniciá sesión para continuar</h2>
-            <p class="empty">Necesitás una cuenta activa para editar tu perfil y gestionar pasantías.</p>
-            <a class="primary" href="iniciosesion.html" style="display:inline-block;margin-top:12px;text-decoration:none">Ir a iniciar sesión</a>
+            <div class="login-notice-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="8" r="3.5"></circle>
+                    <path d="M5 20a7 7 0 0 1 14 0M19 8h3m-1.5-1.5v3"></path>
+                </svg>
+            </div>
+            <div class="login-notice-copy">
+                <span class="login-kicker">Tu espacio personal</span>
+                <h2>Todo listo para dar el siguiente paso</h2>
+                <p>Iniciá sesión para actualizar tus datos, organizar tus documentos y tener tu perfil preparado para nuevas oportunidades.</p>
+                <div class="login-actions">
+                    <a class="primary" href="iniciosesion.html">Iniciar sesión</a>
+                    <a class="register-link" href="registro.html">Crear una cuenta</a>
+                </div>
+            </div>
         </div>
 
         <div id="profileContent" class="layout hidden">
@@ -220,7 +279,6 @@
                     <div id="profilePhoto" class="profile-photo" role="img" aria-label="Foto de perfil"></div>
                     <div class="profile-photo-controls">
                         <label class="file-picker" for="profilePhotoInput">Subir foto<input id="profilePhotoInput" type="file" accept="image/jpeg,image/png,image/webp"></label>
-                        <div class="photo-help">Elegí una imagen, ajustala y presioná Guardar.</div>
                         <div id="photoEditor" class="photo-editor hidden">
                             <img id="photoCropper" alt="Vista previa para recortar">
                             <div class="photo-editor-actions">
@@ -312,15 +370,11 @@
                 <div id="applicationDialogContent"></div>
             </dialog>
 
-            <section id="savedPanel" class="panel saved-panel hidden">
-                <div class="panel-header"><h2>Mi carpeta de pasantías</h2></div>
-                <div id="savedList" class="internship-list"><div class="loading">Cargando pasantías guardadas...</div></div>
+            <section id="reviewsPanel" class="panel saved-panel hidden">
+                <div class="panel-header"><h2>Reseñas pendientes</h2></div>
+                <div id="pendingReviews" class="internship-list"></div>
             </section>
 
-            <section id="pasanteNotificationsPanel" class="panel saved-panel hidden">
-                <div class="panel-header"><h2>Mis notificaciones</h2></div>
-                <div id="pasanteNotificationsList" class="notification-list"></div>
-            </section>
         </div>
     </main>
 
@@ -329,6 +383,7 @@
     <script src="https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore-compat.js"></script>
     <script src="./firebase-config.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
+    <script src="sidebar-notifications.js"></script>
     <script>
         let currentUser;
         let currentRole;
@@ -949,89 +1004,6 @@
             }
         }
 
-        async function loadPasanteNotifications() {
-            const [snapshot, proposals] = await Promise.all([
-                firebase.firestore().collection('pasantes').doc(currentUser.uid).collection('notificaciones').get(),
-                firebase.firestore().collection('solicitudes')
-                    .where('pasanteId', '==', currentUser.uid).get()
-            ]);
-            const list = get('pasanteNotificationsList');
-            const proposalCards = proposals.docs.filter(document => document.data().estado === 'propuesta').map(document => {
-                const data = document.data();
-                return `<article class="notification">
-                    <h3>Propuesta para ${escapeHtml(data.pasantiaTitulo || 'tu pasantía')}</h3>
-                    <p>${escapeHtml(data.empresa || 'La empresa')} propone iniciar el ${escapeHtml(displayDate(data.fechaInicioAcordada || data.fechaInicio))} y finalizar el ${escapeHtml(displayDate(data.fechaFin))}.</p>
-                    <button class="primary" type="button" data-confirm-proposal="${escapeHtml(document.id)}">Confirmar pasantía</button>
-                    <p class="application-feedback message" role="status"></p>
-                </article>`;
-            });
-            const notifications = snapshot.docs.filter(document => document.data().tipo !== 'propuesta_pasantia');
-            if (!proposalCards.length && !notifications.length) {
-                list.innerHTML = '<div class="empty">No tenés notificaciones nuevas.</div>';
-                return;
-            }
-            list.innerHTML = [...proposalCards, ...notifications.map(document => {
-                const data = document.data();
-                return `<article class="notification"><h3>${escapeHtml(data.mensaje || 'Actualización de postulación')}</h3>
-                    ${data.fechaInicio ? `<p>Inicio acordado: ${escapeHtml(displayDate(data.fechaInicio))}</p>` : ''}
-                    ${data.fechaFin ? `<p>Finalización estimada: ${escapeHtml(displayDate(data.fechaFin))}</p>` : ''}</article>`;
-            })].join('');
-        }
-
-        async function confirmApplicationProposal(id) {
-            const applicationRef = firebase.firestore().collection('solicitudes').doc(id);
-            const confirmationRef = firebase.firestore().collection('pasantes').doc(currentUser.uid)
-                .collection('notificaciones').doc();
-            try {
-                await firebase.firestore().runTransaction(async transaction => {
-                    const application = await transaction.get(applicationRef);
-                    const data = application.data() || {};
-                    if (!application.exists || data.pasanteId !== currentUser.uid || data.estado !== 'propuesta' ||
-                        !['nuevo', 'aceptada'].includes(data.estadoPrePropuesta) ||
-                        !data.fechaFin || data.fechaFin < todayDateInputValue()) {
-                        throw new Error('Esta propuesta ya no está disponible para confirmar.');
-                    }
-                    transaction.update(applicationRef, {
-                        estado: 'aceptada',
-                        estadoPrePropuesta: firebase.firestore.FieldValue.delete(),
-                        fechaConfirmacion: firebase.firestore.FieldValue.serverTimestamp()
-                    });
-                    transaction.set(confirmationRef, {
-                        tipo: 'pasantia_confirmada',
-                        solicitudId: applicationRef.id,
-                        empresaId: data.empresaId,
-                        pasanteId: currentUser.uid,
-                        mensaje: `Pasantía confirmada: ${data.pasantiaTitulo || 'propuesta por la empresa'}. La empresa recibió tu confirmación.`,
-                        fechaInicio: data.fechaInicioAcordada || data.fechaInicio,
-                        fechaFin: data.fechaFin,
-                        leida: false,
-                        fecha: firebase.firestore.FieldValue.serverTimestamp()
-                    });
-                    const companyNotificationRef = firebase.firestore().collection('empresas').doc(data.empresaId)
-                        .collection('notificaciones').doc();
-                    transaction.set(companyNotificationRef, {
-                        tipo: 'pasantia_confirmada',
-                        solicitudId: applicationRef.id,
-                        empresaId: data.empresaId,
-                        pasanteId: currentUser.uid,
-                        pasantiaTitulo: data.pasantiaTitulo || 'Pasantía',
-                        mensaje: `El pasante ${data.pasanteNombre || 'postulante'} confirmó el inicio de la pasantía "${data.pasantiaTitulo || 'Pasantía'}".`,
-                        fecha: firebase.firestore.FieldValue.serverTimestamp(),
-                        leida: false
-                    });
-                });
-                await Promise.all([loadPasanteNotifications(), loadPasanteApplications()]);
-            } catch (error) {
-                console.error('No se pudo confirmar la propuesta:', error);
-                const card = document.querySelector(`[data-confirm-proposal="${id}"]`)?.closest('.notification');
-                const feedback = card?.querySelector('.application-feedback');
-                if (feedback) {
-                    feedback.textContent = error.message || 'No se pudo confirmar la propuesta.';
-                    feedback.classList.add('error');
-                }
-            }
-        }
-
         async function reviewInternship(event) {
             event.preventDefault();
             const form = event.target;
@@ -1070,6 +1042,7 @@
                     const count = Number(internshipData.ratingCount || 0);
                     const sum = Number(internshipData.ratingSum ?? (Number(internshipData.ratingAverage || 0) * count)) + rating;
                     const nextCount = count + 1;
+                    const publicReviewRef = firebase.firestore().collection('resenasPasantias').doc(form.dataset.application);
                     transaction.update(internshipRef, {
                         ratingSum: sum,
                         ratingCount: nextCount,
@@ -1077,6 +1050,13 @@
                         lastReviewSolicitudId: form.dataset.application
                     });
                     transaction.update(applicationRef, { valoracionPasantia: rating, resenaPasantia: text });
+                    transaction.set(publicReviewRef, {
+                        pasantiaId: form.dataset.internship,
+                        pasanteId: currentUser.uid,
+                        valoracionPasantia: rating,
+                        resenaPasantia: text,
+                        fecha: firebase.firestore.FieldValue.serverTimestamp()
+                    });
                 });
                 form.innerHTML = '<p class="success">Reseña guardada. Gracias por compartir tu experiencia.</p>';
             } catch (error) {
@@ -1088,7 +1068,7 @@
         }
 
         function renderPasanteApplications(applications) {
-            const list = get('savedList');
+            const list = get('pendingReviews');
             if (!applications.length) return;
             const reviews = applications.filter(({ data }) => data.estado === 'finalizada' && data.pasantiaId && !Object.prototype.hasOwnProperty.call(data, 'valoracionPasantia'));
             if (!reviews.length) return;
@@ -1106,41 +1086,12 @@
             const ratings = snapshot.docs.map(document => document.data().valoracionPasante).filter(value => Number.isInteger(value));
             if (ratings.length) {
                 const average = ratings.reduce((sum, value) => sum + value, 0) / ratings.length;
-                get('studentRating').textContent = `Valoración como pasante: ${average.toFixed(1)}/5 ${'★'.repeat(Math.round(average))}${'☆'.repeat(5 - Math.round(average))}`;
+                const roundedAverage = Math.round(average);
+                get('studentRating').textContent = `${'★'.repeat(roundedAverage)}${'☆'.repeat(5 - roundedAverage)}`;
+                get('studentRating').setAttribute('aria-label', `Valoración promedio: ${average.toFixed(1)} de 5 estrellas`);
                 get('studentRating').classList.remove('hidden');
             }
             renderPasanteApplications(snapshot.docs.map(document => ({ id: document.id, data: document.data() })));
-        }
-
-        function renderSavedInternships(savedDocuments) {
-            const list = get('savedList');
-            if (!savedDocuments.length) {
-                list.innerHTML = '<div class="empty">Todavía no guardaste ninguna pasantía.</div>';
-                return;
-            }
-            list.innerHTML = savedDocuments.map(({ id, data }) => `
-                <article class="internship">
-                    <h3>${escapeHtml(data.title || 'Sin título')}</h3>
-                    <p>${escapeHtml(data.company || 'Empresa no especificada')} · ${escapeHtml(data.location || 'Sin ubicación')}</p>
-                    <p><strong>${escapeHtml(data.duration || data.duracion || 'Sin duración')}</strong> · ${escapeHtml(data.schedule || data.horario || 'Sin horario')} · ${escapeHtml(data.remuneracion || 'Remuneración no especificada')}</p>
-                    <p>${escapeHtml(data.detailedDescription || data.description || 'Sin descripción')}</p>
-                    <div class="internship-actions"><button class="danger" type="button" data-remove-saved="${escapeHtml(id)}">Quitar de la carpeta</button></div>
-                </article>
-            `).join('');
-        }
-
-        async function loadSavedInternships() {
-            const snapshot = await firebase.firestore().collection('pasantes').doc(currentUser.uid).collection('guardadas').get();
-            renderSavedInternships(snapshot.docs.map(document => ({ id: document.id, data: document.data() })));
-        }
-
-        async function removeSavedInternship(id) {
-            try {
-                await firebase.firestore().collection('pasantes').doc(currentUser.uid).collection('guardadas').doc(id).delete();
-                await loadSavedInternships();
-            } catch (error) {
-                console.error('Error quitando pasantía guardada:', error);
-            }
         }
 
         async function logout() {
@@ -1273,10 +1224,14 @@
             auth.onAuthStateChanged(async user => {
                 if (!user) {
                     get('loginNotice').classList.remove('hidden');
-                    get('welcome').textContent = 'Tu información aparecerá cuando inicies sesión.';
+                    get('profileContent').classList.add('hidden');
+                    get('logoutButton').hidden = true;
+                    get('welcome').textContent = 'Actualizá tus datos y mantené tu perfil listo para nuevas oportunidades.';
                     return;
                 }
                 currentUser = user;
+                get('loginNotice').classList.add('hidden');
+                get('logoutButton').hidden = false;
                 try {
                     const profile = await findProfile(user);
                     currentRole = profile.role;
@@ -1299,13 +1254,7 @@
                         await loadNotifications();
                         scheduleAutomaticFinalization();
                     } else if (currentRole === 'pasante') {
-                        get('savedPanel').classList.remove('hidden');
-                        get('pasanteNotificationsPanel').classList.remove('hidden');
-                        if (window.location.hash === '#savedPanel') {
-                            requestAnimationFrame(() => get('savedPanel').scrollIntoView({ behavior: 'smooth', block: 'start' }));
-                        }
-                        await loadSavedInternships();
-                        await loadPasanteNotifications();
+                        get('reviewsPanel').classList.remove('hidden');
                         await loadPasanteApplications();
                     }
                 } catch (error) {
@@ -1436,9 +1385,6 @@
             if (button.dataset.delete) deleteInternship(button.dataset.delete);
             if (button.dataset.notifyOpenSpots) notifyNewInternshipPlaces(button.dataset.notifyOpenSpots);
         });
-        get('savedList').addEventListener('click', event => {
-            if (event.target.dataset.removeSaved) removeSavedInternship(event.target.dataset.removeSaved);
-        });
         [get('applicationBoard'), get('rejectedApplications'), get('finishedApplications')].forEach(list => {
             list.addEventListener('click', event => {
                 const button = event.target.closest('button');
@@ -1462,11 +1408,7 @@
                 sendApplicationProposal(event.target);
             }
         });
-        get('pasanteNotificationsList').addEventListener('click', event => {
-            const button = event.target.closest('[data-confirm-proposal]');
-            if (button) confirmApplicationProposal(button.dataset.confirmProposal);
-        });
-        get('savedList').addEventListener('submit', event => {
+        get('pendingReviews').addEventListener('submit', event => {
             if (event.target.classList.contains('review-form')) reviewInternship(event);
         });
         initialize();
