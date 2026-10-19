@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Dromos - Pasantías</title>
+    <link rel="stylesheet" href="theme.css">
+
+    <!-- FUENTE TW CEN MT -->
+    <style>
+        @font-face {
+            font-family: 'TwCenMTCondensedExtraBold';
+            src: url('fonts/TwCenMtCondensedExtraBold.ttf') format('truetype');
+            font-weight: bold;
+        }
+
+        body {
+            margin: 0;
+            background-color: #EAF2F5; /* Alice Blue */
+            font-family: Arial, sans-serif;
+            display: flex;
+            overflow-x: hidden;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 260px;
+            background-color: #429EA6; /* Pacific Blue */
+            height: 100vh;
+            padding: 25px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+            color: white;
+            position: fixed;
+            left: 0;
+            top: 0;
+            transition: 0.3s;
+        }
+
+        .sidebar.collapsed {
+            width: 80px;
+        }
+
+        .toggle-btn {
+            background-color: #2A53B9;
+            padding: 10px;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            margin-bottom: 10px;
+        }
+
+        .toggle-btn:hover {
+            background-color: #0C189B;
+        }
+
+        .sidebar h2 {
+            font-family: 'TwCenMTCondensedExtraBold';
+            font-size: 36px;
+            margin: 0;
+            color: #F87575; /* Grapefruit */
+            transition: 0.3s;
+        }
+
+        .sidebar.collapsed h2 {
+            opacity: 0;
+        }
+
+        .menu-item {
+            background-color: #2A53B9;
+            padding: 12px;
+            border-radius: 10px;
+            text-align: center;
+            color: white;
+            text-decoration: none;
+            font-size: 18px;
+            transition: 0.3s;
+        }
+
+        .menu-item:hover {
+            background-color: #0C189B;
+        }
+
+        /* CONTENIDO PRINCIPAL */
+        .main {
+            flex: 1;
+            padding: 30px;
+            margin-left: 260px;
+            transition: 0.3s;
+        }
+
+        .main.collapsed {
+            margin-left: 80px;
+        }
+
+        /* HEADER CON BUSCADOR */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .search-bar {
+            width: 60%;
+            padding: 12px;
+            border-radius: 12px;
+            border: 2px solid #429EA6;
+            font-size: 18px;
+        }
+
+        .header-title {
+            font-family: 'TwCenMTCondensedExtraBold';
+            font-size: 48px;
+            color: #F87575;
+        }
+
+        .recommendations-title {
+            color: #0C189B;
+            font-family: 'TwCenMTCondensedExtraBold', Arial, sans-serif;
+            font-size: 34px;
+            margin: 28px 0 18px;
+        }
+
+        /* GRID DE PRODUCTOS */
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 25px;
+        }
+
+        .product-card {
+            background-color: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0px 4px 10px rgba(0,0,0,0.1);
+            transition: 0.3s;
+        }
+
+        .product-card.expanded {
+            position: fixed;
+            z-index: 100;
+            top: 4vh;
+            left: 5vw;
+            width: 90vw;
+            height: 92vh;
+            max-height: 92vh;
+            overflow-y: auto;
+            box-shadow: 0px 18px 45px rgba(0,0,0,0.35);
+            display: grid;
+            grid-template-columns: minmax(420px, 1.08fr) minmax(360px, .92fr);
+            gap: 0;
+            padding: 24px 30px;
+            border-radius: 20px;
+        }
+
+        body.detail-open {
+            overflow: hidden;
+        }
+
+        body.detail-open::before {
+            content: '';
+            position: fixed;
+            z-index: 90;
+            inset: 0;
+            background: rgba(12, 24, 54, 0.72);
+        }
+
+        .product-card.expanded .product-img {
+            position: relative;
+            z-index: 1;
+            height: 100%;
+            min-height: 0;
+            margin-bottom: 0;
+            border-radius: 22px;
+            background-color: transparent;
+            object-fit: contain;
+        }
+
+        .product-media {
+            position: relative;
+            overflow: hidden;
+            background: #dce7e6;
+        }
+
+        .product-card:not(.expanded) .product-media {
+            aspect-ratio: 1 / 1;
+        }
+
+        .product-media::before {
+            content: '';
+            display: none;
+            position: absolute;
+            z-index: 0;
+            inset: 0 auto 0 0;
+            width: 50%;
+            background-image: var(--internship-image);
+            background-position: center;
+            background-size: cover;
+            filter: blur(22px);
+            opacity: 0.3;
+            transform: scale(1.12);
+        }
+
+        .product-card.expanded .product-media::before {
+            display: block;
+        }
+
+        .product-content {
+            padding: 0;
+        }
+
+        .product-card.expanded .product-content {
+            align-self: center;
+            padding: 38px 42px 38px 34px;
+        }
+
+        .product-card.expanded .product-media {
+            position: static;
+            height: auto;
+            min-height: 0;
+            padding: 22px;
+            background: transparent;
+        }
+
+        .detail-close {
+            display: none;
+            position: absolute;
+            z-index: 2;
+            top: 14px;
+            left: 14px;
+            width: 38px;
+            height: 38px;
+            border: 0;
+            border-radius: 50%;
+            background: rgba(12, 24, 54, 0.78);
+            color: white;
+            font-size: 28px;
+            cursor: pointer;
+        }
+
+        .product-card.expanded .detail-close {
+            display: block;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0px 6px 14px rgba(0,0,0,0.15);
+        }
+
+        .save-btn {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            width: 42px;
+            height: 42px;
+            display: grid;
+            place-items: center;
+            background: #EAF2F5;
+            color: #2A53B9;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        .save-btn.saved {
+            background: #2A53B9;
+            color: white;
+        }
+
+        .save-btn.saved svg {
+            fill: currentColor;
+        }
+
+        .product-img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            border-radius: 12px;
+            background-color: #EAF2F5;
+            object-fit: cover;
+        }
+
+        .product-title {
+            font-family: 'Tw Cen MT Condensed', 'TwCenMTCondensedExtraBold', sans-serif;
+            font-size: 24px;
+            color: #0C189B;
+            margin-bottom: 10px;
+        }
+
+        .product-desc {
+            font-size: 16px;
+            color: #2A53B9;
+        }
+
+        .product-details {
+            display: none;
+            margin-top: 18px;
+            padding-top: 16px;
+            border-top: 2px solid #EAF2F5;
+            color: #4A5568;
+            font-size: 15px;
+            line-height: 1.5;
+        }
+
+        .product-card.expanded .product-details {
+            display: block;
+        }
+
+        .rating-summary {
+            color: #d68b00;
+            font-size: 15px;
+            margin-bottom: 12px;
+        }
+
+        .apply-button {
+            display: none;
+            background: #429EA6;
+            color: white;
+            margin-top: 18px;
+            padding: 11px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            border: none;
+        }
+
+        .apply-form {
+            display: none;
+            margin-top: 18px;
+            padding-top: 18px;
+            border-top: 1px solid #EAF2F5;
+        }
+
+        .product-card.expanded .apply-form.visible {
+            display: block;
+        }
+
+        .product-card.expanded > .product-content .apply-button {
+            display: inline-block;
+        }
+
+        .apply-form input, .apply-form textarea {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 10px;
+            border: 1px solid #429EA6;
+            border-radius: 7px;
+            font: inherit;
+        }
+
+        .sidebar.collapsed .menu-item,
+        .sidebar.collapsed h2 {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- SIDEBAR -->
+    <div class="sidebar" id="sidebar">
+        <div class="toggle-btn" onclick="toggleSidebar()">☰</div>
+        <h2>DROMOS</h2>
+        <a class="menu-item" href="Mi_perfil.html">Mi Perfil</a>
+        <a class="menu-item" href="principal.html">Inicio</a>
+        <a class="menu-item" href="Pasantías.html">Pasantías</a>
+        <a class="menu-item" href="Empresas.html">Empresas</a>
+        <a class="menu-item" href="#">Configuración</a>
+    </div>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <div class="main" id="main">
+        <div class="header">
+            <div class="header-title">Pasantías</div>
+            <input class="search-bar" id="searchBar" type="search" placeholder="Buscar pasantías o ubicaciones...">
+        </div>
+
+        <h2 class="recommendations-title">Todas las Pasantías</h2>
+
+        <div class="product-grid">
+            <div class="loading">Cargando pasantías...</div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/13.0.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/13.0.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore-compat.js"></script>
+    <script src="./firebase-config.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        let currentUser = null;
+        let currentProfile = null;
+        const savedInternshipIds = new Set();
+        let allInternships = [];
+
+        function toggleSidebar() {
+            document.getElementById("sidebar").classList.toggle("collapsed");
+            document.getElementById("main").classList.toggle("collapsed");
+        }
+
+        async function loadPasantias() {
+            const grid = document.querySelector('.product-grid');
+            grid.innerHTML = '<div class="loading">Cargando pasantías...</div>';
+
+            if (firebase && typeof firebase.firestore === 'function') {
+                try {
+                    await loadSavedInternshipIds();
+                    const snapshot = await firebase.firestore().collection('pasantias').get();
+                    allInternships = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                    renderPasantias(allInternships);
+                    return;
+                } catch (err) {
+                    console.warn('Error leyendo Firestore:', err);
+                }
+            }
+
+            try {
+                const res = await fetch('./api/pasantias.json');
+                const data = await res.json();
+                await loadSavedInternshipIds();
+                allInternships = data.map((item, index) => ({ ...item, id: String(item.id ?? `pasantia-${index + 1}`) }));
+                renderPasantias(allInternships);
+            } catch (err) {
+                grid.innerHTML = '<div>Error al cargar pasantías.</div>';
+            }
+        }
+
+        async function loadSavedInternshipIds() {
+            savedInternshipIds.clear();
+            if (!currentUser) return;
+            try {
+                const snapshot = await firebase.firestore().collection('pasantes').doc(currentUser.uid).collection('guardadas').get();
+                snapshot.forEach(document => savedInternshipIds.add(document.id));
+            } catch (error) {
+                console.warn(error);
+            }
+        }
+
+        async function toggleSavedInternship(pasanta, button) {
+            if (!currentUser) {
+                alert('Iniciá sesión como pasante para guardar pasantías.');
+                return;
+            }
+            const internshipId = String(pasanta.id);
+            const reference = firebase.firestore().collection('pasantes').doc(currentUser.uid).collection('guardadas').doc(internshipId);
+            try {
+                if (savedInternshipIds.has(internshipId)) {
+                    await reference.delete();
+                    savedInternshipIds.delete(internshipId);
+                } else {
+                    await reference.set({ ...pasanta, id: internshipId, guardadaEn: new Date() });
+                    savedInternshipIds.add(internshipId);
+                }
+                button.classList.toggle('saved', savedInternshipIds.has(internshipId));
+            } catch (error) {
+                alert('No se pudo actualizar.');
+            }
+        }
+
+        function renderFilteredInternships() {
+            const query = document.getElementById('searchBar').value.trim().toLowerCase();
+            const filtered = allInternships.filter(p => [p.title, p.company, p.location, p.description].some(value => String(value || '').toLowerCase().includes(query)));
+            renderPasantias(filtered);
+        }
+
+        function renderPasantias(list) {
+            const grid = document.querySelector('.product-grid');
+            grid.innerHTML = '';
+            if (!Array.isArray(list) || list.length === 0) {
+                grid.innerHTML = '<div>No hay pasantías disponibles.</div>';
+                return;
+            }
+            list.forEach((p, index) => {
+                p = { ...p, id: String(p.id ?? `pasantia-${index + 1}`) };
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                
+                let locationText = (p.location && typeof p.location === 'object') ? `${p.location.latitude || p.location.lat}, ${p.location.longitude || p.location.lng}` : (p.location || '');
+                const imageSource = String(p.image || 'IMG/img1.jpg').replace(/["\\)]/g, '');
+
+                card.innerHTML = `
+                    <button class="detail-close" type="button">&times;</button>
+                    <div class="product-media">
+                        <img class="product-img" src="${imageSource}" alt="${p.title}" onerror="this.src='IMG/img1.jpg';">
+                        <button class="save-btn${savedInternshipIds.has(String(p.id)) ? ' saved' : ''}" type="button"><i data-lucide="bookmark"></i></button>
+                    </div>
+                    <div class="product-content">
+                        <div class="product-title">${p.title || 'Sin título'}</div>
+                        <div class="product-desc">${p.company || ''} · ${locationText}<br>${p.description || ''}</div>
+                        <div class="product-details">
+                            <p><strong>Duración:</strong> ${p.duration || 'No especificada'}</p>
+                            <p><strong>Inicio:</strong> ${p.fechaInicio || 'A confirmar'}</p>
+                            <p><strong>Ubicación:</strong> ${locationText}</p>
+                        </div>
+                        <button class="apply-button" type="button">Postularme</button>
+                    </div>
+                `;
+                
+                card.querySelector('.product-media').style.setProperty('--internship-image', `url("${imageSource}")`);
+                
+                card.addEventListener('click', event => {
+                    if (event.target.closest('.save-btn, .detail-close')) return;
+                    card.classList.add('expanded');
+                    document.body.classList.add('detail-open');
+                });
+                card.querySelector('.detail-close').addEventListener('click', () => {
+                    card.classList.remove('expanded');
+                    document.body.classList.remove('detail-open');
+                });
+                card.querySelector('.save-btn').addEventListener('click', () => toggleSavedInternship(p, card.querySelector('.save-btn')));
+                
+                grid.appendChild(card);
+            });
+            if (window.lucide) lucide.createIcons();
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            firebase.auth().onAuthStateChanged(async user => {
+                currentUser = user;
+                await loadPasantias();
+            });
+            document.getElementById('searchBar').addEventListener('input', renderFilteredInternships);
+        });
+    </script>
+</body>
+<script src="theme.js"></script>
+</html>

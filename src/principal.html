@@ -483,9 +483,9 @@
 
         <a class="menu-item" href="Mi_perfil.html">Mi Perfil</a>
 
-        <a class="menu-item" href="#">Inicio</a>
-        <a class="menu-item" href="#">Pasantías</a>
-        <a class="menu-item" href="#">Empresas</a>
+        <a class="menu-item" href="principal.html">Inicio</a>
+        <a class="menu-item" href="Pasantías.html">Pasantías</a>
+        <a class="menu-item" href="Empresas.html">Empresas</a>
         <a class="menu-item" href="#">Configuración</a>
     </div>
 
@@ -664,6 +664,7 @@
                 grid.innerHTML = '<div>No hay pasantías disponibles.</div>';
                 return;
             }
+            
             list.forEach((p, index) => {
                 p = { ...p, id: String(p.id ?? `pasantia-${index + 1}`) };
                 const card = document.createElement('div');
