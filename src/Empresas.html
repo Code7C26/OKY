@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dromos - Empresas</title>
     <link rel="stylesheet" href="theme.css">
 
@@ -21,78 +22,116 @@
             overflow-x: hidden;
         }
 
-        /* SIDEBAR */
+        /* SIDEBAR (Idéntico a la página principal) */
         .sidebar {
-            width: 260px;
+            align-items: center;
+            width: 76px;
             background-color: #429EA6; /* Pacific Blue */
             height: 100vh;
-            padding: 25px;
+            padding: 18px 10px;
             box-sizing: border-box;
             display: flex;
             flex-direction: column;
-            gap: 25px;
+            gap: 14px;
             color: white;
             position: fixed;
             left: 0;
             top: 0;
-            transition: 0.3s;
-            z-index: 10;
-        }
-
-        .sidebar.collapsed {
-            width: 80px;
-        }
-
-        .toggle-btn {
-            background-color: #2A53B9;
-            padding: 10px;
-            border-radius: 10px;
-            text-align: center;
-            cursor: pointer;
-            margin-bottom: 10px;
-        }
-
-        .toggle-btn:hover {
-            background-color: #0C189B;
-        }
-
-        .sidebar h2 {
-            font-family: 'TwCenMTCondensedExtraBold';
-            font-size: 36px;
-            margin: 0;
-            color: #F87575; /* Grapefruit */
-            transition: 0.3s;
-        }
-
-        .sidebar.collapsed h2 {
-            opacity: 0;
+            z-index: 30;
         }
 
         .menu-item {
             background-color: #2A53B9;
-            padding: 12px;
-            border-radius: 10px;
-            text-align: center;
+            width: 48px;
+            height: 48px;
+            padding: 0;
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
             color: white;
             text-decoration: none;
-            font-size: 18px;
-            transition: 0.3s;
+            transition: background-color .18s ease, transform .18s ease;
         }
 
         .menu-item:hover {
             background-color: #0C189B;
+            transform: translateY(-2px);
+        }
+
+        .menu-item svg {
+            height: 22px;
+            width: 22px;
+        }
+
+        .menu-item[hidden] {
+            display: none;
+        }
+
+        .notification-count {
+            align-items: center;
+            background: #f87575;
+            border: 2px solid #429ea6;
+            border-radius: 999px;
+            color: white;
+            display: flex;
+            font-size: 10px;
+            font-weight: 700;
+            height: 20px;
+            justify-content: center;
+            min-width: 20px;
+            padding: 0 4px;
+            position: absolute;
+            right: -5px;
+            top: -5px;
+        }
+
+        .notification-count[hidden] { display: none; }
+        .notification-menu-item { border: 0; cursor: pointer; font: inherit; position: relative; }
+
+        .notification-popover {
+            background: #ffffff;
+            border: 1px solid #dce7e6;
+            border-radius: 16px;
+            box-shadow: 0 16px 42px rgba(12, 24, 54, .2);
+            color: #17324d;
+            left: 88px;
+            max-height: min(80vh, 680px);
+            overflow: auto;
+            padding: 18px;
+            position: fixed;
+            top: 18px;
+            width: min(380px, calc(100vw - 104px));
+            z-index: 120;
+        }
+
+        .notification-popover[hidden] { display: none; }
+        .notification-popover-header { align-items: center; border-bottom: 1px solid #dce7e6; display: flex; justify-content: space-between; margin: -2px 0 12px; padding-bottom: 12px; }
+        .notification-popover-header h2 { color: #0c189b; font-family: 'TwCenMTCondensedExtraBold', Arial, sans-serif; font-size: 24px; margin: 0; }
+        .notification-popover-close { background: #eaf2f5; border-radius: 8px; color: #17324d; font-size: 20px; line-height: 1; padding: 7px 10px; }
+        .notification-popover-close:hover { background: #dce7e6; }
+        .notification-items { display: grid; gap: 9px; }
+        .notification-entry { background: #f5f8f7; border: 1px solid #dce7e6; border-radius: 10px; color: #17324d; cursor: pointer; padding: 12px; text-align: left; transition: background-color .18s, border-color .18s, transform .18s; width: 100%; }
+        .notification-entry:hover { background: #eaf2f5; border-color: #429ea6; transform: translateY(-1px); }
+        .notification-entry.unread { background: #f0f7f7; border-left: 4px solid #f87575; }
+        .notification-entry p { font-size: 13px; line-height: 1.45; margin: 0; }
+        .notification-entry time { color: #617386; display: block; font-size: 11px; margin-top: 7px; }
+        .notification-empty, .notification-loading { color: #617386; font-size: 13px; padding: 14px 4px; }
+
+        .sr-only {
+            clip: rect(0, 0, 0, 0);
+            clip-path: inset(50%);
+            height: 1px;
+            overflow: hidden;
+            position: absolute;
+            white-space: nowrap;
+            width: 1px;
         }
 
         /* CONTENIDO PRINCIPAL */
         .main {
             flex: 1;
             padding: 30px;
-            margin-left: 260px;
-            transition: 0.3s;
-        }
-
-        .main.collapsed {
-            margin-left: 80px;
+            margin-left: 76px;
         }
 
         /* HEADER CON BUSCADOR */
@@ -115,6 +154,7 @@
             font-family: 'TwCenMTCondensedExtraBold';
             font-size: 48px;
             color: #F87575;
+            text-transform: uppercase;
         }
 
         .recommendations-title {
@@ -271,7 +311,7 @@
             padding-bottom: 5px;
         }
 
-        /* MINI TARJETA DE PASANTÍA (ESTILO ORIGINAL) */
+        /* MINI TARJETA DE PASANTÍA */
         .internship-mini-card {
             background: #EAF2F5;
             border-radius: 10px;
@@ -424,11 +464,6 @@
             margin-top: 10px;
         }
 
-        .sidebar.collapsed .menu-item,
-        .sidebar.collapsed h2 {
-            display: none;
-        }
-
         @media (max-width: 750px) {
             .product-card.expanded,
             .internship-modal-card {
@@ -438,22 +473,55 @@
             }
         }
     </style>
+    <link rel="stylesheet" href="sidebar.css">
 </head>
 
-<body>
+<body class="page-with-sidebar">
 
     <!-- SIDEBAR -->
-    <div class="sidebar" id="sidebar">
-        <div class="toggle-btn" onclick="toggleSidebar()">☰</div>
-
-        <h2>DROMOS</h2>
-
-        <a class="menu-item" href="Mi_perfil.html">Mi Perfil</a>
-        <a class="menu-item" href="principal.html">Inicio</a>
-        <a class="menu-item" href="Pasantías.html">Pasantías</a>
-        <a class="menu-item" href="Empresas.html">Empresas</a>
-        <a class="menu-item" href="#">Configuración</a>
-    </div>
+    <nav class="sidebar global-sidebar" aria-label="Navegación principal">
+        <a class="menu-item" href="principal.html" aria-label="Inicio" title="Inicio">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7"></path><path d="M5 9v11h14V9"></path><path d="M9 20v-7h6v7"></path></svg><span class="sr-only">Inicio</span>
+        </a>
+        <a class="menu-item" href="Mi_perfil.html" aria-label="Mi perfil" title="Mi perfil">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M5 21a7 7 0 0 1 14 0"></path></svg><span class="sr-only">Mi perfil</span>
+        </a>
+        <!-- Pasantías (Maletín) -->
+        <a class="menu-item" href="Pasantías.html" aria-label="Pasantías" title="Pasantías">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+                <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+            </svg>
+            <span class="sr-only">Pasantías</span>
+        </a>
+        <!-- Empresas (Edificio) - Página Activa -->
+        <a class="menu-item" href="Empresas.html" aria-label="Empresas" title="Empresas" aria-current="page">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="4" y="2" width="16" height="20" rx="2" ry="2"></rect>
+                <path d="M9 22v-4h6v4"></path>
+                <path d="M8 6h.01"></path><path d="M16 6h.01"></path><path d="M12 6h.01"></path>
+                <path d="M12 10h.01"></path><path d="M12 14h.01"></path>
+                <path d="M16 10h.01"></path><path d="M16 14h.01"></path>
+                <path d="M8 10h.01"></path><path d="M8 14h.01"></path>
+            </svg><span class="sr-only">Empresas</span>
+        </a>
+        <a class="menu-item" id="savedMenuItem" href="guardados.html" aria-label="Pasantías guardadas" title="Pasantías guardadas">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4.75A1.75 1.75 0 0 1 7.75 3h8.5A1.75 1.75 0 0 1 18 4.75V21l-6-4-6 4z"></path></svg><span class="sr-only">Pasantías guardadas</span>
+        </a>
+        <button class="menu-item notification-menu-item" id="notificationMenuItem" type="button" aria-label="Notificaciones" title="Notificaciones" aria-expanded="false" aria-controls="notificationPopover">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path><path d="M10 21h4"></path></svg><span class="sr-only">Notificaciones</span>
+            <span class="notification-count" id="notificationCount" hidden></span>
+        </button>
+        <section class="notification-popover" id="notificationPopover" aria-label="Notificaciones" hidden>
+            <div class="notification-popover-header">
+                <h2>Notificaciones</h2>
+                <button class="notification-popover-close" id="closeNotificationPopover" type="button" aria-label="Cerrar notificaciones">&times;</button>
+            </div>
+            <div class="notification-items" id="notificationItems" aria-live="polite">
+                <p class="notification-loading">Iniciá sesión para ver tus notificaciones.</p>
+            </div>
+        </section>
+    </nav>
 
     <!-- CONTENIDO PRINCIPAL -->
     <div class="main" id="main">
@@ -480,6 +548,7 @@
     <script src="https://www.gstatic.com/firebasejs/13.0.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore-compat.js"></script>
     <script src="./firebase-config.js"></script>
+    <script src="sidebar-notifications.js"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
 
     <script>
@@ -488,11 +557,6 @@
         const savedInternshipIds = new Set();
         let allCompanies = [];
         let allInternships = [];
-
-        function toggleSidebar() {
-            document.getElementById("sidebar").classList.toggle("collapsed");
-            document.getElementById("main").classList.toggle("collapsed");
-        }
 
         async function loadSavedInternshipIds() {
             savedInternshipIds.clear();
@@ -725,7 +789,6 @@
                             <p><strong>Horario:</strong> ${p.schedule || p.horario || 'No especificado'}</p>
                             <p>${p.description || ''}</p>
                         `;
-                        // Al hacer clic en la mini tarjeta se abre el popup con todo el detalle de la pasantía
                         miniCard.addEventListener('click', (e) => {
                             e.stopPropagation();
                             abrirModalPasantia(p);
