@@ -66,16 +66,18 @@
         .topbar nav { display: flex; gap: 18px; }
         .topbar nav a { color: #d8eeee; text-decoration: none; }
         .topbar nav a:hover { color: white; }
-        main { margin: 0 auto; max-width: 1120px; padding: 38px clamp(20px, 4vw, 48px) 72px; width: 100%; }
-        .intro { margin-bottom: 28px; padding: 0; }
+        main { margin: 0 auto; max-width: 1200px; padding: 42px clamp(20px, 4vw, 52px) 72px; width: 100%; }
+        .intro { align-items: center; display: flex; justify-content: space-between; margin-bottom: 22px; padding: 0; }
+        .intro h1 { font-size: 28px; letter-spacing: .02em; margin: 0; text-transform: uppercase; }
         .eyebrow { color: var(--teal); font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+        #accountLabel { display: none; }
+        #welcome { display: none; }
         h1, h2 { font-family: 'Space Grotesk', 'DM Sans', Arial, sans-serif; margin: 7px 0; font-weight: 700; letter-spacing: -.035em; }
         h1 { color: var(--ink); font-size: clamp(36px, 5vw, 46px); }
         h2 { font-size: 23px; }
         .intro p { color: var(--muted); font-size: 15px; line-height: 1.6; margin: 7px 0 0; max-width: 660px; }
-        .layout { display: grid; gap: 24px; grid-template-columns: 1fr; }
-        .profile-panel { min-height: 0; }
-        .panel { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 26px; box-shadow: 0 4px 16px rgba(23, 50, 77, .045); }
+        .layout { align-items: start; display: grid; gap: 20px; grid-template-columns: minmax(0, 1.45fr) minmax(270px, .85fr); }
+        .panel { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 24px; box-shadow: 0 4px 16px rgba(23, 50, 77, .045); }
         #loginNotice { align-items: center; display: grid; gap: 20px; grid-template-columns: 56px minmax(0, 1fr); margin: 0; padding: clamp(22px, 4vw, 32px); }
         .login-notice-icon { align-items: center; background: rgba(66, 158, 166, .1); border-radius: 15px; color: var(--teal); display: flex; height: 56px; justify-content: center; width: 56px; }
         .login-notice-icon svg { height: 30px; width: 30px; }
@@ -90,9 +92,41 @@
         .panel-header { align-items: center; display: flex; justify-content: space-between; gap: 14px; margin-bottom: 22px; }
         .panel-header h2 { margin: 0; }
         .role-badge { background: rgba(66, 158, 166, .12); border-radius: 999px; color: var(--teal); font-size: 12px; font-weight: 700; padding: 7px 11px; white-space: nowrap; }
-        .profile-photo-section { align-items: center; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; display: grid; gap: 22px; grid-template-columns: 128px minmax(0, 1fr); margin: 0 0 26px; padding: 22px; }
-        .profile-photo { background: #dce7e6 center / cover no-repeat; border: 4px solid var(--card); border-radius: 50%; box-shadow: 0 3px 12px rgba(23, 50, 77, .12); height: 120px; width: 120px; }
-        .profile-photo-controls { display: flex; flex-direction: column; gap: 8px; }
+        .profile-form { display: contents; }
+        .profile-hero { align-items: center; display: grid; gap: 26px; grid-column: 1 / -1; grid-template-columns: 138px minmax(0, 1fr) auto; }
+        .profile-photo-wrap { position: relative; }
+        .profile-photo-section { align-items: center; background: transparent; border: 0; border-radius: 0; display: flex; justify-content: center; margin: 0; padding: 0; }
+        .profile-photo { background: #e9eff0 center / cover no-repeat; border: 3px solid var(--ink); border-radius: 50%; box-shadow: none; height: 132px; overflow: hidden; position: relative; width: 132px; }
+        .profile-photo:not(.has-photo)::before { background: #bcc5ca; border-radius: 50%; content: ""; height: 38%; left: 31%; position: absolute; top: 17%; width: 38%; }
+        .profile-photo:not(.has-photo)::after { background: #bcc5ca; border-radius: 50% 50% 0 0; bottom: 0; content: ""; height: 38%; left: 15%; position: absolute; width: 70%; }
+        .profile-photo-controls { bottom: 0; position: absolute; right: -4px; }
+        .photo-upload-trigger { align-items: center; background: var(--card); border: 2px solid var(--ink); border-radius: 50%; color: var(--ink); cursor: pointer; display: grid; height: 38px; justify-items: center; padding: 0; width: 38px; }
+        .photo-upload-trigger svg { height: 18px; width: 18px; }
+        .photo-upload-trigger input { height: 1px; opacity: 0; overflow: hidden; position: absolute; width: 1px; }
+        .profile-identity { min-width: 0; }
+        .profile-username { margin-bottom: 8px; }
+        #usernameDisplay { color: var(--ink); font-size: 22px; margin: 2px 0 0; overflow-wrap: anywhere; }
+        .profile-primary-fields { align-items: center; display: grid; gap: 8px 14px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .profile-primary-fields .field:first-child { grid-column: 1; }
+        .profile-primary-fields .field:nth-child(2) { grid-column: 2; }
+        .profile-primary-fields .field:nth-child(3) { grid-column: 1 / -1; }
+        .profile-primary-fields .field { gap: 4px; }
+        .profile-primary-fields input { background: transparent; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding: 6px 2px; }
+        .profile-primary-fields textarea { background: transparent; min-height: 76px; }
+        .profile-primary-fields label { font-size: 12px; }
+        .profile-details-panel { grid-column: 1; }
+        .profile-side-content { align-content: start; display: grid; gap: 20px; grid-column: 2; }
+        .profile-side-content > .panel { margin: 0; }
+        .profile-details-panel .panel-header h2, .profile-side-content .panel-header h2 { font-size: 17px; }
+        .profile-details-grid { display: grid; gap: 20px; grid-template-columns: minmax(150px, .75fr) minmax(0, 1.25fr); }
+        .profile-details-grid h3 { font-size: 16px; margin: 0 0 12px; }
+        .profile-details-fields { display: grid; gap: 14px; grid-template-columns: 1fr; }
+        .profile-details-fields .field.full { grid-column: auto; }
+        .profile-form-actions { align-items: center; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 12px; grid-column: 1 / -1; justify-content: flex-end; margin-top: 20px; padding-top: 18px; }
+        .profile-form-actions .message { margin: 0 auto 0 0; }
+        #photoMessage { grid-column: 1 / -1; margin: -8px 0 0; }
+        .stars { color: #f87535; font-size: 28px; letter-spacing: 2px; white-space: nowrap; }
+        .role-badge { background: var(--card); border: 1px solid var(--line); color: var(--muted); }
         .file-picker { align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 9px; color: var(--ink); cursor: pointer; display: inline-flex; font-size: 13px; font-weight: 700; gap: 8px; justify-content: center; margin-top: 4px; max-width: 280px; padding: 11px 14px; transition: border-color .2s, background .2s, box-shadow .2s; width: 100%; }
         .file-picker:hover { background: rgba(66, 158, 166, .06); border-color: var(--teal); box-shadow: 0 3px 10px rgba(23, 50, 77, .06); }
         .file-picker input { height: 1px; opacity: 0; overflow: hidden; position: absolute; width: 1px; }
@@ -109,6 +143,8 @@
         .form-grid { display: grid; gap: 18px 20px; grid-template-columns: 1fr 1fr; }
         .field { display: flex; flex-direction: column; gap: 8px; }
         .field.full { grid-column: 1 / -1; }
+        .field-hint { color: var(--muted); font-size: 12px; line-height: 1.4; margin: -2px 0 0; }
+        input[readonly] { background: var(--paper); color: var(--muted); cursor: not-allowed; }
         label { color: var(--ink); font-size: 13px; font-weight: 700; }
         input, select, textarea { background: var(--card); border: 1px solid #b9cece; border-radius: 9px; color: var(--ink); font: inherit; padding: 11px 12px; width: 100%; }
         input[type="date"] { accent-color: var(--teal); color-scheme: light; }
@@ -131,7 +167,7 @@
         .success { color: #227c64; }
         .error { color: #b43f4b; }
         .internship-list { display: grid; gap: 12px; }
-        .saved-panel { grid-column: 1 / -1; }
+        .saved-panel, #companyPanel, #notificationsPanel, #rejectedPanel, #finishedPanel { grid-column: 1 / -1; }
         .internship { border: 1px solid var(--line); border-left: 4px solid var(--teal); border-radius: 8px; padding: 16px; }
         .internship h3 { font-family: 'TwCenMTCondensedExtraBold', Arial, sans-serif; margin: 0 0 5px; font-weight: 700; }
         .internship p { color: var(--muted); font-size: 14px; line-height: 1.45; margin: 5px 0; }
@@ -180,7 +216,7 @@
         [data-theme="dark"] .application-detail-section { background: #243139; }
         [data-theme="dark"] .application-dialog { background: #1d282f; }
         [data-theme="dark"] .role-badge { background: #244847; color: #9ce0d8; }
-        [data-theme="dark"] .profile-photo-section { background: #172228; }
+        [data-theme="dark"] .profile-photo-section { background: transparent; }
         [data-theme="dark"] .intro { background: transparent; border-color: #35464e; }
         [data-theme="dark"] #loginNotice { background: var(--card); }
         [data-theme="dark"] input,
@@ -191,16 +227,21 @@
         [data-theme="dark"] .file-picker:hover { background: #2d454d; }
         @media (max-width: 760px) {
             .topbar { align-items: center; flex-direction: row; gap: 12px; }
-            .layout, .form-grid { grid-template-columns: 1fr; }
+            main { padding: 28px 18px 48px; }
+            .layout, .form-grid, .profile-details-grid { grid-template-columns: 1fr; }
             .application-board, .application-list { grid-template-columns: 1fr; }
             .application-dialog { padding: 18px; }
             .application-detail-grid { grid-template-columns: 1fr; }
             .upload-grid { grid-template-columns: 1fr; }
-            .profile-photo-section { align-items: center; gap: 14px; grid-template-columns: 76px minmax(0, 1fr); margin: 0 0 22px; padding: 16px; }
-            .profile-photo { height: 76px; width: 76px; }
-            .profile-photo-controls { min-width: 0; }
+            .profile-hero { gap: 16px; grid-template-columns: 90px minmax(0, 1fr); padding: 18px; }
+            .profile-photo { height: 84px; width: 84px; }
+            .profile-photo-controls { right: -8px; }
+            .photo-upload-trigger { height: 32px; width: 32px; }
+            .profile-side-content, .profile-details-panel { grid-column: 1; }
+            .stars { font-size: 22px; grid-column: 1 / -1; }
+            .profile-details-grid { gap: 18px; }
+            .profile-form-actions { grid-column: 1; }
             .field.full { grid-column: auto; }
-            main { padding-bottom: 42px; padding-top: 28px; }
             .panel { padding: 20px; }
             #loginNotice { gap: 16px; grid-template-columns: 1fr; }
             .login-notice-icon { height: 48px; width: 48px; }
@@ -252,18 +293,12 @@
             </div>
         </section>
     </nav>
-    <header class="topbar">
-        <a class="brand dromos-wordmark" href="principal.html">DROMOS</a>
-        <div class="topbar-actions">
-            <button id="logoutButton" class="logout-button" type="button" hidden>Cerrar sesión</button>
-        </div>
-    </header>
-
     <main>
         <section class="intro">
-            <div id="accountLabel" class="eyebrow">Cuenta de pasante</div>
             <h1>Mi perfil</h1>
-            <p id="welcome">Actualizá tus datos y mantené tu perfil listo para nuevas oportunidades.</p>
+            <span id="roleBadge" class="role-badge" hidden>Pasante</span>
+            <span id="accountLabel">Cuenta de pasante</span>
+            <span id="welcome">Actualizá tus datos y mantené tu perfil listo para nuevas oportunidades.</span>
         </section>
 
         <div id="loginNotice" class="panel hidden">
@@ -285,59 +320,75 @@
         </div>
 
         <div id="profileContent" class="layout hidden">
-            <section class="panel profile-panel">
-                <div class="panel-header">
-                    <h2>Datos personales</h2>
-                    <span id="roleBadge" class="role-badge"></span>
-                </div>
-                <div id="studentRating" class="stars hidden"></div>
-                <div class="profile-photo-section">
-                    <div id="profilePhoto" class="profile-photo" role="img" aria-label="Foto de perfil"></div>
-                    <div class="profile-photo-controls">
-                        <label class="file-picker" for="profilePhotoInput">Subir foto<input id="profilePhotoInput" type="file" accept="image/jpeg,image/png,image/webp"></label>
-                        <div id="photoEditor" class="photo-editor hidden">
-                            <img id="photoCropper" alt="Vista previa para recortar">
-                            <div class="photo-editor-actions">
-                                <button id="cancelCropButton" class="secondary" type="button">Cancelar</button>
-                                <button id="applyCropButton" class="primary" type="button">Guardar</button>
-                            </div>
+            <form id="profileForm" class="profile-form">
+                <section class="panel profile-panel profile-hero" aria-label="Información principal del perfil">
+                    <div class="profile-photo-wrap">
+                        <div class="profile-photo-section">
+                            <div id="profilePhoto" class="profile-photo" role="img" aria-label="Foto de perfil"></div>
                         </div>
-                        <div id="photoActions" class="change-actions">
-                            <button id="confirmPhotoButton" class="confirm-action" type="button">Confirmar foto</button>
-                            <button id="cancelPhotoButton" class="cancel-action" type="button">Eliminar foto</button>
+                        <div class="profile-photo-controls">
+                            <label class="photo-upload-trigger" for="profilePhotoInput" aria-label="Cambiar foto de perfil" title="Cambiar foto de perfil">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5 4 4M4 20l4-.8L19 8a2.8 2.8 0 0 0-4-4L4 15z"></path></svg>
+                                <input id="profilePhotoInput" type="file" accept="image/jpeg,image/png,image/webp">
+                            </label>
                         </div>
                     </div>
-                </div>
-                <div id="uploadGrid" class="upload-grid">
-                    <article id="cvUploadCard" class="upload-card hidden">
-                        <h3>Currículum</h3>
-                        <p>Subí tu CV en PDF o Word.</p>
-                        <label class="file-picker" for="cvInput">Elegir CV<input id="cvInput" type="file" accept="application/pdf,.doc,.docx"></label>
-                        <button id="cvUploadButton" class="primary upload-button" type="button" disabled>Subir CV</button>
-                        <div id="cvMessage" class="message" role="status"></div>
-                    </article>
+                    <div class="profile-identity">
+                        <div class="profile-username">
+                            <h2 id="usernameDisplay">Cargando...</h2>
+                        </div>
+                        <div id="profileFields" class="profile-primary-fields"></div>
+                    </div>
+                    <div id="studentRating" class="stars hidden" aria-label="Valoración promedio"></div>
+                    <div id="photoEditor" class="photo-editor hidden">
+                        <img id="photoCropper" alt="Vista previa para recortar">
+                        <div class="photo-editor-actions">
+                            <button id="cancelCropButton" class="secondary" type="button">Cancelar</button>
+                            <button id="applyCropButton" class="primary" type="button">Guardar</button>
+                        </div>
+                    </div>
+                    <div id="photoActions" class="change-actions">
+                        <button id="confirmPhotoButton" class="confirm-action" type="button">Confirmar foto</button>
+                        <button id="cancelPhotoButton" class="cancel-action" type="button">Eliminar foto</button>
+                    </div>
+                    <div id="photoMessage" class="message" role="status"></div>
+                </section>
+
+                <section class="panel profile-details-panel" aria-labelledby="profileDetailsHeading">
+                    <div class="panel-header"><h2 id="profileDetailsHeading">Contacto y áreas de interés</h2></div>
+                    <div class="profile-details-grid">
+                        <article id="cvUploadCard" class="upload-card hidden">
+                            <h3>Currículum</h3>
+                            <p>Subí tu CV en PDF o Word.</p>
+                            <label class="file-picker" for="cvInput">Elegir CV<input id="cvInput" type="file" accept="application/pdf,.doc,.docx"></label>
+                            <button id="cvUploadButton" class="primary upload-button" type="button" disabled>Subir CV</button>
+                            <div id="cvMessage" class="message" role="status"></div>
+                        </article>
+                        <div id="profileDetailsFields" class="profile-details-fields"></div>
+                    </div>
+                    <div class="profile-form-actions">
+                        <div id="profileMessage" class="message" role="status"></div>
+                        <button class="primary" type="submit">Guardar perfil</button>
+                    </div>
+                </section>
+            </form>
+
+            <div class="profile-side-content">
+                <section id="experiencePanel" class="panel hidden">
+                    <div class="panel-header"><h2>Fotos de experiencia</h2></div>
                     <article id="experiencePhotosCard" class="upload-card hidden">
-                        <h3>Fotos de experiencia</h3>
                         <p>Compartí imágenes de tu pasantía terminada.</p>
                         <label class="file-picker" for="experiencePhotosInput">Elegir foto<input id="experiencePhotosInput" type="file" accept="image/jpeg,image/png,image/webp"></label>
                         <button id="experiencePhotosButton" class="primary upload-button" type="button" disabled>Subir foto</button>
                         <div id="experiencePhotosMessage" class="message" role="status"></div>
                     </article>
-                </div>
-                <div id="photoMessage" class="message" role="status"></div>
-                <form id="profileForm">
-                    <div id="profileFields" class="form-grid"></div>
-                    <div class="actions"><button class="primary" type="submit">Guardar perfil</button></div>
-                    <div id="profileMessage" class="message" role="status"></div>
-                </form>
-            </section>
+                </section>
 
-            <section class="panel saved-panel" aria-labelledby="settingsHeading">
-                <div class="panel-header"><h2 id="settingsHeading">Ajustes</h2></div>
-                <div class="actions">
-                    <button id="themeToggle" class="secondary" type="button" aria-label="Activar modo oscuro">Modo oscuro</button>
-                </div>
-            </section>
+                <section id="reviewsPanel" class="panel hidden">
+                    <div class="panel-header"><h2>Pasantías realizadas</h2></div>
+                    <div id="pendingReviews" class="internship-list"></div>
+                </section>
+            </div>
 
             <section id="companyPanel" class="panel hidden">
                 <div class="panel-header">
@@ -386,11 +437,6 @@
                 <div id="applicationDialogContent"></div>
             </dialog>
 
-            <section id="reviewsPanel" class="panel saved-panel hidden">
-                <div class="panel-header"><h2>Reseñas pendientes</h2></div>
-                <div id="pendingReviews" class="internship-list"></div>
-            </section>
-
         </div>
     </main>
 
@@ -400,6 +446,7 @@
     <script src="./firebase-config.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
     <script src="sidebar-notifications.js"></script>
+    <script src="theme.js"></script>
     <script>
         let currentUser;
         let currentRole;
@@ -436,17 +483,26 @@
                     ['personaJuridica', 'Persona jurídica a cargo', profile.personaJuridica || '', 'text']
                 ]
                 : [
-                    ['nombre', 'Nombre completo', profile.nombre || '', 'text'],
-                    ['username', 'Nombre de usuario', profile.username || '', 'text'],
-                    ['campo', 'Campo de interés', profile.campo || '', 'text'],
+                    ['nombre', 'Nickname', profile.nombre || '', 'text'],
                     ['pronombres', 'Pronombres', profile.pronombres || '', 'text'],
                     ['bio', 'Mini bio', profile.bio || '', 'textarea'],
-                    ['email', 'Email', profile.email || currentUser.email || '', 'email']
+                    ['campo', 'Áreas de interés', profile.campo || '', 'text'],
+                    ['email', 'Email', profile.email || currentUser.email || '', 'email'],
+                    ['telefono', 'Teléfono', profile.telefono || '', 'tel'],
+                    ['linktree', 'Link de contacto', profile.linktree || '', 'url']
                 ];
-            get('profileFields').innerHTML = fields.map(([id, label, value, type]) => type === 'textarea'
+            const renderField = ([id, label, value, type]) => type === 'textarea'
                 ? `<div class="field full"><label for="profile-${id}">${label}</label><textarea id="profile-${id}">${escapeHtml(value)}</textarea></div>`
-                : `<div class="field"><label for="profile-${id}">${label}</label><input id="profile-${id}" type="${type}" value="${escapeHtml(value)}"${id === 'email' ? ' readonly' : ''}></div>`
-            ).join('');
+                : `<div class="field"><label for="profile-${id}">${label}</label><input id="profile-${id}" type="${type}" value="${escapeHtml(value)}"${id === 'email' ? ' readonly' : ''}></div>`;
+            const primaryFields = currentRole === 'empresa'
+                ? fields.filter(([id]) => id === 'nombre')
+                : fields.filter(([id]) => ['nombre', 'pronombres', 'bio'].includes(id));
+            const detailsFields = currentRole === 'empresa'
+                ? fields.filter(([id]) => id !== 'nombre')
+                : fields.filter(([id]) => !['nombre', 'pronombres', 'bio'].includes(id));
+            get('profileFields').innerHTML = primaryFields.map(renderField).join('');
+            get('profileDetailsFields').innerHTML = detailsFields.map(renderField).join('');
+            get('usernameDisplay').textContent = profile.username ? `@${profile.username}` : 'Usuario sin definir';
             get('profileFields').dataset.savedValues = JSON.stringify(Object.fromEntries(fields.map(([id, , value]) => [id, value])));
         }
 
@@ -498,9 +554,7 @@
 
         function applyTheme(isDark) {
             document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
-            const toggle = get('themeToggle');
-            toggle.textContent = isDark ? 'Modo claro' : 'Modo oscuro';
-            toggle.setAttribute('aria-label', isDark ? 'Activar modo claro' : 'Activar modo oscuro');
+            document.documentElement.classList.toggle('theme-dark', isDark);
         }
 
         applyTheme(localStorage.getItem('dromos-theme') === 'dark');
@@ -509,6 +563,7 @@
             const photo = get('profilePhoto');
             photo.style.backgroundImage = url ? `url("${url}")` : '';
             photo.style.backgroundColor = url ? 'transparent' : '#dce7e6';
+            photo.classList.toggle('has-photo', Boolean(url));
             if (saveUrl) photo.dataset.savedUrl = url || '';
         }
 
@@ -620,8 +675,9 @@
         async function saveProfile(event) {
             event.preventDefault();
             const profile = {};
-            get('profileFields').querySelectorAll('input, textarea').forEach(field => {
-                const key = field.id.replace('profile-', '');
+            get('profileForm').querySelectorAll('input, textarea').forEach(field => {
+                if (!field.id.startsWith('profile-')) return;
+                const key = field.id.slice('profile-'.length);
                 if (key !== 'email') profile[key] = field.value.trim();
             });
             try {
@@ -1085,10 +1141,21 @@
 
         function renderPasanteApplications(applications) {
             const list = get('pendingReviews');
-            if (!applications.length) return;
-            const reviews = applications.filter(({ data }) => data.estado === 'finalizada' && data.pasantiaId && !Object.prototype.hasOwnProperty.call(data, 'valoracionPasantia'));
-            if (!reviews.length) return;
-            list.insertAdjacentHTML('afterbegin', reviews.map(({ id, data }) => `<article class="notification"><h3>¿Cómo fue tu experiencia en ${escapeHtml(data.pasantiaTitulo)}?</h3><form class="review-form" data-application="${escapeHtml(id)}" data-internship="${escapeHtml(data.pasantiaId)}"><label>Estrellas</label><select name="rating" required><option value="">Elegí un puntaje</option>${[0,1,2,3,4,5].map(value => `<option value="${value}">${value} estrellas</option>`).join('')}</select><label>Contá tu experiencia (opcional)</label><textarea name="review"></textarea><button class="primary" type="submit">Enviar reseña</button></form></article>`).join(''));
+            const finished = applications.filter(({ data }) => data.estado === 'finalizada');
+            if (!finished.length) {
+                list.innerHTML = '<p class="empty">Todavía no completaste ninguna pasantía.</p>';
+                return;
+            }
+            list.innerHTML = finished.map(({ id, data }) => {
+                const hasReview = Object.prototype.hasOwnProperty.call(data, 'valoracionPasantia');
+                const rating = Number.isInteger(data.valoracionPasantia) ? Math.max(0, Math.min(5, data.valoracionPasantia)) : 0;
+                const reviewContent = hasReview
+                    ? `<p class="experience-rating" aria-label="Tu valoración: ${rating} de 5 estrellas">${'★'.repeat(rating)}${'☆'.repeat(5 - rating)}</p>${data.resenaPasantia ? `<p>${escapeHtml(data.resenaPasantia)}</p>` : '<p class="empty">Reseña enviada.</p>'}`
+                    : data.pasantiaId
+                        ? `<form class="review-form" data-application="${escapeHtml(id)}" data-internship="${escapeHtml(data.pasantiaId)}"><label>Estrellas</label><select name="rating" required><option value="">Elegí un puntaje</option>${[0,1,2,3,4,5].map(value => `<option value="${value}">${value} estrellas</option>`).join('')}</select><label>Contá tu experiencia (opcional)</label><textarea name="review"></textarea><button class="primary" type="submit">Enviar reseña</button></form>`
+                        : '<p class="empty">No se encontró el detalle de esta pasantía.</p>';
+                return `<article class="notification"><h3>${escapeHtml(data.pasantiaTitulo || 'Pasantía finalizada')}</h3>${reviewContent}</article>`;
+            }).join('');
         }
 
         async function loadPasanteApplications() {
@@ -1099,6 +1166,7 @@
                 return data.estado === 'finalizada' && data.fechaFin && data.fechaFin < today;
             });
             get('experiencePhotosCard').classList.toggle('hidden', !canUploadExperience);
+            get('experiencePanel').classList.toggle('hidden', !canUploadExperience);
             const ratings = snapshot.docs.map(document => document.data().valoracionPasante).filter(value => Number.isInteger(value));
             if (ratings.length) {
                 const average = ratings.reduce((sum, value) => sum + value, 0) / ratings.length;
@@ -1108,15 +1176,6 @@
                 get('studentRating').classList.remove('hidden');
             }
             renderPasanteApplications(snapshot.docs.map(document => ({ id: document.id, data: document.data() })));
-        }
-
-        async function logout() {
-            try {
-                await firebase.auth().signOut();
-                window.location.href = 'iniciosesion.html';
-            } catch (error) {
-                console.error('Error cerrando sesión:', error);
-            }
         }
 
         function editInternship(id) {
@@ -1241,19 +1300,18 @@
                 if (!user) {
                     get('loginNotice').classList.remove('hidden');
                     get('profileContent').classList.add('hidden');
-                    get('logoutButton').hidden = true;
                     get('welcome').textContent = 'Actualizá tus datos y mantené tu perfil listo para nuevas oportunidades.';
                     return;
                 }
                 currentUser = user;
                 get('loginNotice').classList.add('hidden');
-                get('logoutButton').hidden = false;
                 try {
                     const profile = await findProfile(user);
                     currentRole = profile.role;
                     profileCollection = profile.collection;
                     get('profileContent').classList.remove('hidden');
                     get('roleBadge').textContent = currentRole;
+                    get('roleBadge').hidden = false;
                     get('accountLabel').textContent = currentRole === 'pasante' ? 'Cuenta de pasante' : 'Cuenta de empresa';
                     get('cvUploadCard').classList.toggle('hidden', currentRole !== 'pasante');
                     get('experiencePhotosCard').classList.toggle('hidden', currentRole !== 'pasante');
@@ -1281,12 +1339,6 @@
         }
 
         get('profileForm').addEventListener('submit', saveProfile);
-        get('logoutButton').addEventListener('click', logout);
-        get('themeToggle').addEventListener('click', () => {
-            const isDark = document.documentElement.dataset.theme !== 'dark';
-            applyTheme(isDark);
-            localStorage.setItem('dromos-theme', isDark ? 'dark' : 'light');
-        });
         get('profilePhotoInput').addEventListener('change', event => {
             const file = event.target.files[0];
             if (!file) return;
