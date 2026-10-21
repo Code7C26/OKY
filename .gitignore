@@ -1,0 +1,13 @@
+miEntV/
+venv/
+node_modules/
+.firebase/
+__pycache__/
+*.pyc
+db.sqlite3
+ignorame.txt
+firebase-debug.log
+*.log
+.env
+.env.*
+!.env.example
