@@ -33,8 +33,8 @@ body.page-with-sidebar {
 
 .global-sidebar a {
     align-items: center;
-    background: #2a53b9;
-    border-radius: 12px;
+    background: transparent;
+    border-radius: 50%;
     color: white;
     display: grid;
     height: 48px;
@@ -46,13 +46,14 @@ body.page-with-sidebar {
 
 .global-sidebar a:hover,
 .global-sidebar a[aria-current="page"] {
-    background: #0c189b;
+    background: transparent;
+    color: #ffd3c2;
 }
 
 .global-sidebar .notification-menu-item {
     align-items: center;
-    background: #2a53b9;
-    border-radius: 12px;
+    background: transparent;
+    border-radius: 50%;
     border: 0;
     color: #fff;
     cursor: pointer;
@@ -66,12 +67,75 @@ body.page-with-sidebar {
 }
 
 .global-sidebar .notification-menu-item:hover {
-    background: #0c189b;
+    background: transparent;
+    color: #ffd3c2;
     transform: translateY(-2px);
 }
 
 .global-sidebar a:hover {
     transform: translateY(-2px);
+}
+
+.global-sidebar .sidebar-footer {
+    align-items: center;
+    bottom: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    left: 0;
+    position: absolute;
+    width: 100%;
+}
+
+.global-sidebar .sidebar-action {
+    align-items: center;
+    background: transparent;
+    border: 0;
+    border-radius: 50%;
+    color: white;
+    cursor: pointer;
+    display: grid;
+    height: 44px;
+    justify-items: center;
+    padding: 0;
+    transition: color .18s ease, transform .18s ease;
+    width: 44px;
+}
+
+.global-sidebar .sidebar-action:hover {
+    background: transparent;
+    color: #ffd3c2;
+    transform: translateY(-2px);
+}
+
+.global-sidebar .sidebar-action:focus-visible {
+    outline: 3px solid #f87575;
+    outline-offset: 3px;
+}
+
+.global-sidebar .sidebar-action svg {
+    height: 22px;
+    width: 22px;
+}
+
+.global-sidebar .sidebar-logout[hidden] {
+    display: none;
+}
+
+.global-sidebar .sidebar-feedback {
+    background: #fff;
+    border-radius: 6px;
+    bottom: 4px;
+    color: #b43f4b;
+    font-size: 11px;
+    left: calc(100% + 8px);
+    padding: 6px 8px;
+    position: absolute;
+    white-space: nowrap;
+}
+
+.global-sidebar .sidebar-feedback[hidden] {
+    display: none;
 }
 
 .global-sidebar .notification-count {
@@ -288,7 +352,8 @@ html.theme-dark .notification-proposal p {
     text-transform: uppercase;
 }
 
-html.theme-dark .global-sidebar {
+html.theme-dark .global-sidebar,
+html[data-theme="dark"] .global-sidebar {
     background: #0c1217;
 }
 
@@ -304,9 +369,13 @@ html.theme-dark .global-sidebar {
     }
 
     .global-sidebar a {
-        border-radius: 10px;
+        border-radius: 50%;
         height: 44px;
         width: 44px;
+    }
+
+    .global-sidebar .sidebar-footer {
+        bottom: 18px;
     }
 
     .notification-popover {
