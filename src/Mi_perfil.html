@@ -150,6 +150,129 @@
         input[type="date"] { accent-color: var(--teal); color-scheme: light; }
         textarea { min-height: 94px; resize: vertical; }
         input:focus, select:focus, textarea:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(37, 143, 145, .13); outline: 0; }
+        
+        /* MULTISELECT PERSONALIZADO OPTIMIZADO */
+        .custom-multiselect {
+            position: relative;
+            width: 100%;
+        }
+        .multiselect-header {
+            padding: 8px 12px;
+            border: 1px solid #b9cece;
+            border-radius: 9px;
+            background-color: var(--card);
+            min-height: 46px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            user-select: none;
+            transition: border-color 0.3s ease;
+        }
+        .multiselect-header:hover {
+            border-color: var(--teal);
+        }
+        .multiselect-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            align-items: center;
+            width: 100%;
+            padding-right: 20px;
+        }
+        .tag-badge {
+            background-color: rgba(37, 143, 145, 0.12);
+            color: var(--teal);
+            border-radius: 6px;
+            padding: 4px 8px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            max-width: 100%;
+            word-break: break-word;
+        }
+        .tag-remove {
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+            line-height: 1;
+        }
+        .tag-remove:hover {
+            color: var(--coral);
+        }
+        .multiselect-placeholder {
+            color: var(--muted);
+            font-size: 14px;
+        }
+        .multiselect-header .arrow {
+            font-size: 12px;
+            transition: transform 0.3s ease;
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+        .custom-multiselect.open .multiselect-header .arrow {
+            transform: translateY(-50%) rotate(180deg);
+        }
+        .multiselect-dropdown {
+            position: absolute;
+            top: calc(100% + 5px);
+            left: 0;
+            width: 100%;
+            background: var(--card);
+            border: 1px solid var(--teal);
+            border-radius: 9px;
+            box-shadow: 0px 4px 15px rgba(0,0,0,0.15);
+            display: none;
+            z-index: 1000;
+            overflow: hidden;
+        }
+        .custom-multiselect.open .multiselect-dropdown {
+            display: block;
+        }
+        .multiselect-search {
+            padding: 10px;
+            border-bottom: 1px solid var(--line);
+            background-color: var(--paper);
+        }
+        .multiselect-search input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid var(--line);
+            border-radius: 6px;
+            font-size: 13px;
+            outline: none;
+            background: var(--card);
+            color: var(--ink);
+        }
+        .multiselect-options {
+            max-height: 200px;
+            overflow-y: auto;
+            padding: 5px 0;
+        }
+        .multiselect-option {
+            padding: 10px 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            font-size: 14px;
+            color: var(--ink);
+            transition: background-color 0.2s ease;
+        }
+        .multiselect-option:hover {
+            background-color: rgba(37, 143, 145, 0.08);
+        }
+        .multiselect-option input[type="checkbox"] {
+            accent-color: var(--teal);
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+
         .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
         .change-actions { display: none; gap: 8px; margin-top: 22px; }
         .change-actions.visible { display: flex; }
@@ -364,7 +487,29 @@
                             <button id="cvUploadButton" class="primary upload-button" type="button" disabled>Subir CV</button>
                             <div id="cvMessage" class="message" role="status"></div>
                         </article>
-                        <div id="profileDetailsFields" class="profile-details-fields"></div>
+                        
+                        <!-- CONTENEDOR DE CAMPOS DINÁMICOS Y MULTISELECT CON ETIQUETAS -->
+                        <div id="profileDetailsFields" class="profile-details-fields">
+                            <div class="field" id="campoInteresContainer">
+                                <label>Áreas de interés</label>
+                                <div class="custom-multiselect" id="multiselectCampo">
+                                    <div class="multiselect-header" onclick="toggleMultiselect(event)">
+                                        <div class="multiselect-tags" id="multiselectTags">
+                                            <span class="multiselect-placeholder" id="multiselectPlaceholder">-- Selecciona campos --</span>
+                                        </div>
+                                        <span class="arrow">▼</span>
+                                    </div>
+                                    <div class="multiselect-dropdown" onclick="event.stopPropagation()">
+                                        <div class="multiselect-search">
+                                            <input type="text" id="multiselectSearchInput" placeholder="Buscar campo..." oninput="filterCampos(event)">
+                                        </div>
+                                        <div class="multiselect-options" id="multiselectOptions">
+                                            <!-- Opciones generadas por JavaScript -->
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                     <div class="profile-form-actions">
                         <div id="profileMessage" class="message" role="status"></div>
@@ -413,10 +558,11 @@
                         </div>
                     </div>
                     <div class="actions"><button id="saveInternshipButton" class="primary" type="submit">Guardar pasantía</button><button id="cancelInternshipButton" class="secondary" type="button">Cancelar</button></div>
-                    <div id="internshipMessage" class="message" role="status"></div>
                 </form>
-                <div id="internshipList" class="internship-list"><div class="loading">Cargando pasantías...</div></div>
+                <div id="internshipMessage" class="message" role="status"></div>
             </section>
+            
+            <div id="internshipList" class="internship-list"><div class="loading">Cargando pasantías...</div></div>
 
             <section id="notificationsPanel" class="panel saved-panel hidden">
                 <div class="panel-header"><h2>Solicitudes</h2></div>
@@ -440,6 +586,7 @@
         </div>
     </main>
 
+    <!-- Scripts de Firebase y dependencias -->
     <script src="https://www.gstatic.com/firebasejs/13.0.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/13.0.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore-compat.js"></script>
@@ -448,11 +595,118 @@
     <script src="sidebar-notifications.js"></script>
     <script src="theme.js"></script>
     <script>
+        // Lista completa de campos de interés
+        const camposList = [
+            "Administración de Empresas", "Agronomía", "Antropología", "Arquitectura", "Arqueología",
+            "Artes Visuales", "Astronomía", "Bioingeniería", "Biología", "Biotecnología",
+            "Ciencia de Datos", "Ciencias Ambientales", "Ciencias Políticas", "Ciencias de la Salud",
+            "Cine y Producción Audiovisual", "Comercio Internacional", "Comunicación Social",
+            "Contaduría Pública", "Criminología", "Derecho", "Diseño de Interiores", "Diseño de Modas",
+            "Diseño Gráfico", "Diseño Industrial", "Ecología", "Economía", "Educación / Pedagogía",
+            "Enfermería", "Estadística", "Farmacia", "Filosofía", "Física", "Fisioterapia",
+            "Fonoaudiología / Logopedia", "Gastronomía", "Geografía", "Geología", "Historia",
+            "Hotelería y Turismo", "Ingeniería Aeroespacial", "Ingeniería Ambiental", "Ingeniería Biomédica",
+            "Ingeniería Eléctrica", "Ingeniería Electrónica", "Ingeniería Industrial",
+            "Ingeniería Informática / Computación", "Ingeniería Mecánica", "Ingeniería Mecatrónica",
+            "Ingeniería Química", "Kinesiología", "Lenguas Extranjeras / Traducción", "Literatura",
+            "Matemáticas", "Medicina", "Mercadotecnia / Marketing", "Microbiología", "Música",
+            "Nanotecnología", "Neurociencia", "Nutrición", "Obstetricia", "Oceanografía",
+            "Odontología", "Optometría", "Periodismo", "Podología", "Psicología", "Publicidad",
+            "Química", "Relaciones Internacionales", "Relaciones Públicas", "Sociología",
+            "Teatro y Artes Escénicas", "Teología", "Trabajo Social", "Urbanismo", "Veterinaria"
+        ];
+
         let currentUser;
         let currentRole;
         let profileCollection;
         let internshipDocuments = [];
         let applicationDocuments = [];
+
+        // Funciones del Multiselect con Etiquetas
+        function toggleMultiselect(event) {
+            event.stopPropagation();
+            const container = document.getElementById('multiselectCampo');
+            if (container) container.classList.toggle('open');
+        }
+
+        window.addEventListener('click', (e) => {
+            const container = document.getElementById('multiselectCampo');
+            if (container && !container.contains(e.target)) {
+                container.classList.remove('open');
+            }
+        });
+
+        function loadCamposCheckboxes(savedSelection = []) {
+            const optionsContainer = document.getElementById('multiselectOptions');
+            if (!optionsContainer) return;
+            optionsContainer.innerHTML = '';
+
+            camposList.sort().forEach(nombreCampo => {
+                const optionLabel = document.createElement('label');
+                optionLabel.className = 'multiselect-option';
+
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.value = nombreCampo;
+
+                if (savedSelection.includes(nombreCampo)) {
+                    checkbox.checked = true;
+                }
+                checkbox.addEventListener('change', updateMultiselectTags);
+
+                const span = document.createElement('span');
+                span.textContent = nombreCampo;
+
+                optionLabel.appendChild(checkbox);
+                optionLabel.appendChild(span);
+                optionsContainer.appendChild(optionLabel);
+            });
+            updateMultiselectTags();
+        }
+
+        function updateMultiselectTags() {
+            const checkedBoxes = document.querySelectorAll('#multiselectOptions input[type="checkbox"]:checked');
+            const tagsContainer = document.getElementById('multiselectTags');
+            if (!tagsContainer) return;
+
+            tagsContainer.innerHTML = '';
+
+            if (checkedBoxes.length === 0) {
+                const placeholder = document.createElement('span');
+                placeholder.className = 'multiselect-placeholder';
+                placeholder.id = 'multiselectPlaceholder';
+                placeholder.textContent = '-- Selecciona campos --';
+                tagsContainer.appendChild(placeholder);
+                return;
+            }
+
+            checkedBoxes.forEach(cb => {
+                const badge = document.createElement('span');
+                badge.className = 'tag-badge';
+                badge.textContent = cb.value;
+
+                const removeBtn = document.createElement('span');
+                removeBtn.className = 'tag-remove';
+                removeBtn.innerHTML = '&times;';
+                removeBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    cb.checked = false;
+                    updateMultiselectTags();
+                };
+
+                badge.appendChild(removeBtn);
+                tagsContainer.appendChild(badge);
+            });
+        }
+
+        function filterCampos(event) {
+            const term = event.target.value.toLowerCase();
+            const options = document.querySelectorAll('#multiselectOptions .multiselect-option');
+            options.forEach(option => {
+                const text = option.textContent.toLowerCase();
+                option.style.display = text.includes(term) ? 'flex' : 'none';
+            });
+        }
 
         const escapeHtml = value => String(value ?? '').replace(/[&<>'"]/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[character]));
         const get = id => document.getElementById(id);
@@ -470,11 +724,13 @@
                 const document = await database.collection(collection).doc(user.uid).get();
                 if (document.exists) return { collection, role, data: document.data() };
             }
-            return { collection: 'estudiantes', role: 'estudiante', data: { uid: user.uid, email: user.email || '' } };
+            return { collection: 'empresas', role: 'empresa', data: { uid: user.uid, email: user.email || '' } };
         }
 
         function renderProfileFields(profile) {
-            const fields = currentRole === 'empresa'
+            const isEmpresa = currentRole === 'empresa';
+            
+            const fields = isEmpresa
                 ? [
                     ['nombre', 'Nombre de la empresa', profile.nombre || '', 'text'],
                     ['email', 'Email', profile.email || currentUser.email || '', 'email'],
@@ -486,25 +742,61 @@
                     ['nombre', 'Nickname', profile.nombre || '', 'text'],
                     ['pronombres', 'Pronombres', profile.pronombres || '', 'text'],
                     ['bio', 'Mini bio', profile.bio || '', 'textarea'],
-                    ['campo', 'Áreas de interés', profile.campo || '', 'text'],
                     ['email', 'Email', profile.email || currentUser.email || '', 'email'],
                     ['telefono', 'Teléfono', profile.telefono || '', 'tel'],
                     ['linktree', 'Link de contacto', profile.linktree || '', 'url']
                 ];
-            const renderField = ([id, label, value, type]) => type === 'textarea'
-                ? `<div class="field full"><label for="profile-${id}">${label}</label><textarea id="profile-${id}">${escapeHtml(value)}</textarea></div>`
-                : `<div class="field"><label for="profile-${id}">${label}</label><input id="profile-${id}" type="${type}" value="${escapeHtml(value)}"${id === 'email' ? ' readonly' : ''}></div>`;
-            const primaryFields = currentRole === 'empresa'
+
+            const primaryFields = isEmpresa
                 ? fields.filter(([id]) => id === 'nombre')
                 : fields.filter(([id]) => ['nombre', 'pronombres', 'bio'].includes(id));
-            const detailsFields = currentRole === 'empresa'
+            
+            const detailsFields = isEmpresa
                 ? fields.filter(([id]) => id !== 'nombre')
                 : fields.filter(([id]) => !['nombre', 'pronombres', 'bio'].includes(id));
+
             get('profileFields').innerHTML = primaryFields.map(renderField).join('');
-            get('profileDetailsFields').innerHTML = detailsFields.map(renderField).join('');
-            get('usernameDisplay').textContent = profile.username ? `@${profile.username}` : 'Usuario sin definir';
-            get('profileFields').dataset.savedValues = JSON.stringify(Object.fromEntries(fields.map(([id, , value]) => [id, value])));
+            
+            // Reconstruir el contenedor de detalles de forma limpia para evitar duplicidad de IDs
+            const detailsContainer = get('profileDetailsFields');
+            detailsContainer.innerHTML = `
+                ${detailsFields.map(renderField).join('')}
+                <div class="field" id="campoInteresContainer">
+                    <label>Áreas de interés</label>
+                    <div class="custom-multiselect" id="multiselectCampo">
+                        <div class="multiselect-header" onclick="toggleMultiselect(event)">
+                            <div class="multiselect-tags" id="multiselectTags">
+                                <span class="multiselect-placeholder" id="multiselectPlaceholder">-- Selecciona campos --</span>
+                            </div>
+                            <span class="arrow">▼</span>
+                        </div>
+                        <div class="multiselect-dropdown" onclick="event.stopPropagation()">
+                            <div class="multiselect-search">
+                                <input type="text" id="multiselectSearchInput" placeholder="Buscar campo..." oninput="filterCampos(event)">
+                            </div>
+                            <div class="multiselect-options" id="multiselectOptions">
+                                <!-- Opciones generadas por JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            get('usernameDisplay').textContent = profile.username ? `@${profile.username}` : (profile.nombre ? profile.nombre : 'Usuario sin definir');
+
+            // Leer correctamente los campos guardados
+            let savedCampos = [];
+            if (Array.isArray(profile.campos)) {
+                savedCampos = profile.campos;
+            } else if (typeof profile.campo === 'string' && profile.campo) {
+                savedCampos = profile.campo.split(',').map(s => s.trim());
+            }
+            loadCamposCheckboxes(savedCampos);
         }
+
+        const renderField = ([id, label, value, type]) => type === 'textarea'
+            ? `<div class="field full"><label for="profile-${id}">${label}</label><textarea id="profile-${id}">${escapeHtml(value)}</textarea></div>`
+            : `<div class="field"><label for="profile-${id}">${label}</label><input id="profile-${id}" type="${type}" value="${escapeHtml(value)}"${id === 'email' ? ' readonly' : ''}></div>`;
 
         const cloudinaryConfig = {
             cloudName: 'xwlnm8xk',
@@ -596,11 +888,10 @@
                     throw new Error(`Cloudinary: ${result.error?.message || 'rechazó la imagen.'}`);
                 }
 
-                try {
-                    await firebase.firestore().collection(profileCollection).doc(currentUser.uid).set({ fotoPerfilUrl: result.secure_url }, { merge: true });
-                } catch (error) {
-                    throw new Error(`Firestore: ${error.message}`);
+                if (!profileCollection) {
+                    profileCollection = currentRole === 'empresa' ? 'empresas' : 'pasantes';
                 }
+                await firebase.firestore().collection(profileCollection).doc(currentUser.uid).set({ fotoPerfilUrl: result.secure_url }, { merge: true });
                 setProfilePhoto(result.secure_url);
                 input.value = '';
                 selectedPhotoFile = null;
@@ -614,6 +905,9 @@
 
         async function removeProfilePhoto() {
             try {
+                if (!profileCollection) {
+                    profileCollection = currentRole === 'empresa' ? 'empresas' : 'pasantes';
+                }
                 await firebase.firestore().collection(profileCollection).doc(currentUser.uid).update({ fotoPerfilUrl: firebase.firestore.FieldValue.delete() }, { merge: true });
                 get('profilePhotoInput').value = '';
                 selectedPhotoFile = null;
@@ -649,6 +943,9 @@
                 const update = field.endsWith('Url')
                     ? { [field]: url }
                     : { [field]: firebase.firestore.FieldValue.arrayUnion(url) };
+                if (!profileCollection) {
+                    profileCollection = currentRole === 'empresa' ? 'empresas' : 'pasantes';
+                }
                 await firebase.firestore().collection(profileCollection).doc(currentUser.uid).set(update, { merge: true });
                 showMessage(message, successText, 'success');
             } catch (error) {
@@ -680,14 +977,23 @@
                 const key = field.id.slice('profile-'.length);
                 if (key !== 'email') profile[key] = field.value.trim();
             });
+
+            // Guardar áreas de interés tanto para empresas como pasantes
+            const selectedCampos = Array.from(document.querySelectorAll('#multiselectOptions input[type="checkbox"]:checked'))
+                .map(cb => cb.value);
+            profile.campos = selectedCampos;
+            profile.campo = selectedCampos.join(', ');
+
             try {
+                if (!profileCollection) {
+                    profileCollection = currentRole === 'empresa' ? 'empresas' : 'pasantes';
+                }
                 await firebase.firestore().collection(profileCollection).doc(currentUser.uid).set(profile, { merge: true });
-                get('profileFields').dataset.savedValues = JSON.stringify(profile);
                 showMessage(get('profileMessage'), 'Perfil actualizado correctamente.', 'success');
                 get('welcome').textContent = `Hola, ${profile.nombre || 'bienvenido/a'}.`;
             } catch (error) {
-                showMessage(get('profileMessage'), 'No se pudo actualizar el perfil.', 'error');
-                console.error(error);
+                showMessage(get('profileMessage'), `No se pudo actualizar el perfil: ${error.message}`, 'error');
+                console.error('Error saving profile:', error);
             }
         }
 
@@ -1327,7 +1633,7 @@
                         if (get('applicationDialog').open) get('applicationDialog').close();
                         await loadNotifications();
                         scheduleAutomaticFinalization();
-                    } else if (currentRole === 'pasante') {
+                    } else if (currentRole === 'pasante' || currentRole === 'estudiante') {
                         get('reviewsPanel').classList.remove('hidden');
                         await loadPasanteApplications();
                     }
@@ -1360,19 +1666,22 @@
             get('photoEditor').classList.remove('hidden');
             photoCropper = new Cropper(cropImage, { aspectRatio: 1, viewMode: 1, autoCropArea: .85 });
         });
+
         function openImageCropper(file, target) {
             closePhotoEditor();
             cropTarget = target;
             sourcePhotoUrl = URL.createObjectURL(file);
             const cropImage = get('photoCropper');
             cropImage.src = sourcePhotoUrl;
-            get('photoEditor').classList.remove('hidden');
+            get('photoEditor').classList.add('hidden');
             photoCropper = new Cropper(cropImage, { aspectRatio: 1, viewMode: 1, autoCropArea: .85 });
         }
+
         get('experiencePhotosInput').addEventListener('change', event => {
             const file = event.target.files[0];
             if (file) openImageCropper(file, 'experience');
         });
+
         get('internshipImages').addEventListener('change', event => {
             const files = Array.from(event.target.files);
             const validTypes = ['image/jpeg', 'image/png', 'image/webp'];
@@ -1392,6 +1701,7 @@
             showMessage(get('internshipImagesMessage'), '', '');
             renderInternshipImagePreview();
         });
+
         get('internshipImagePreview').addEventListener('click', event => {
             const button = event.target.closest('[data-remove-saved-image], [data-remove-pending-image]');
             if (!button) return;
@@ -1399,10 +1709,12 @@
             else pendingInternshipImages.splice(Number(button.dataset.removePendingImage), 1);
             renderInternshipImagePreview();
         });
+
         get('cvInput').addEventListener('change', event => {
             pendingCvFile = event.target.files[0];
             get('cvUploadButton').disabled = !pendingCvFile;
         });
+
         get('applyCropButton').addEventListener('click', () => {
             if (!photoCropper) return;
             photoCropper.getCroppedCanvas({ width: 600, height: 600, imageSmoothingQuality: 'high' }).toBlob(blob => {
@@ -1421,31 +1733,38 @@
                 } else showMessage(get('experiencePhotosMessage'), 'Recorte listo. Confirmá para subir la foto.', '');
             }, 'image/jpeg', .9);
         });
+
         get('cancelCropButton').addEventListener('click', () => {
             closePhotoEditor();
             get(cropTarget === 'profile' ? 'profilePhotoInput' : 'experiencePhotosInput').value = '';
             selectedPhotoFile = null;
         });
+
         get('confirmPhotoButton').addEventListener('click', saveProfilePhoto);
         get('cancelPhotoButton').addEventListener('click', () => {
             removeProfilePhoto();
         });
+
         get('cvUploadButton').addEventListener('click', async () => {
             await saveAdditionalUpload(pendingCvFile, cloudinaryConfig.cvPreset, 'cvUrl', 'cvMessage', 'cvUploadButton', 'CV subido correctamente.');
             pendingCvFile = null;
             get('cvInput').value = '';
         });
+
         get('experiencePhotosButton').addEventListener('click', async () => {
             await saveAdditionalUpload(pendingExperiencePhotoFile, cloudinaryConfig.experiencePhotosPreset, 'fotosExperiencia', 'experiencePhotosMessage', 'experiencePhotosButton', 'Foto de experiencia subida correctamente.');
             pendingExperiencePhotoFile = null;
             get('experiencePhotosInput').value = '';
         });
+
         get('newInternshipButton').addEventListener('click', () => {
             resetInternshipForm();
             get('internshipForm').classList.remove('hidden');
         });
+
         get('cancelInternshipButton').addEventListener('click', resetInternshipForm);
         get('internshipForm').addEventListener('submit', saveInternship);
+        
         get('internshipList').addEventListener('click', event => {
             const button = event.target.closest('[data-edit], [data-delete], [data-notify-open-spots]');
             if (!button) return;
@@ -1453,6 +1772,7 @@
             if (button.dataset.delete) deleteInternship(button.dataset.delete);
             if (button.dataset.notifyOpenSpots) notifyNewInternshipPlaces(button.dataset.notifyOpenSpots);
         });
+
         [get('applicationBoard'), get('rejectedApplications'), get('finishedApplications')].forEach(list => {
             list.addEventListener('click', event => {
                 const button = event.target.closest('button');
@@ -1461,6 +1781,7 @@
                 if (button.dataset.rateStudent) rateStudent(button.dataset.rateStudent);
             });
         });
+
         get('applicationDialog').addEventListener('click', event => {
             const button = event.target.closest('button');
             if (event.target === get('applicationDialog') || button?.hasAttribute('data-close-application')) {
@@ -1470,15 +1791,18 @@
             if (button?.dataset.rejectApplication) rejectApplication(button.dataset.rejectApplication);
             if (button?.dataset.rateStudent) rateStudent(button.dataset.rateStudent);
         });
+
         get('applicationDialogContent').addEventListener('submit', event => {
             if (event.target.classList.contains('proposal-form')) {
                 event.preventDefault();
                 sendApplicationProposal(event.target);
             }
         });
+
         get('pendingReviews').addEventListener('submit', event => {
             if (event.target.classList.contains('review-form')) reviewInternship(event);
         });
+
         initialize();
     </script>
 </body>

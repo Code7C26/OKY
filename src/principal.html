@@ -12,7 +12,6 @@
             src: url('fonts/TwCenMtCondensedExtraBold.ttf') format('truetype');
             font-weight: bold;
         }
-        
 
         body {
             margin: 0;
@@ -146,7 +145,7 @@
         .main {
             flex: 1;
             padding: 30px;
-            margin-left: 0;
+            margin-left: 76px;
         }
 
         /* HEADER CON BUSCADOR */
@@ -218,6 +217,8 @@
             padding: 20px;
             box-shadow: 0px 4px 10px rgba(0,0,0,0.1);
             transition: 0.3s;
+            cursor: pointer;
+            position: relative;
         }
 
         .product-card.expanded {
@@ -239,6 +240,7 @@
             gap: 18px;
             padding: 24px 30px;
             border-radius: 22px;
+            cursor: default;
         }
 
         .product-card.expanded::-webkit-scrollbar {
@@ -265,6 +267,7 @@
             position: relative;
             overflow: hidden;
             background: #dce7e6;
+            border-radius: 12px;
         }
 
         .product-gallery {
@@ -313,16 +316,9 @@
             transform: scale(1.12);
         }
 
-        .product-card.expanded .product-media::before {
-            display: none;
-        }
-
-        .product-content {
-            padding: 0;
-        }
-
         .product-card.expanded .product-content {
-            padding: 30px;
+            align-self: start;
+            padding: 30px 28px;
         }
 
         .product-card.expanded .product-media {
@@ -332,11 +328,6 @@
             align-self: start;
             padding: 0;
             background: transparent;
-        }
-
-        .product-card.expanded .product-content {
-            align-self: start;
-            padding: 30px 28px;
         }
 
         .product-card.expanded .product-title {
@@ -617,6 +608,7 @@
             padding: 0;
             border-radius: 10px;
             cursor: pointer;
+            z-index: 2;
         }
 
         .save-btn svg {
@@ -704,6 +696,8 @@
             padding: 11px 16px;
             border-radius: 8px;
             cursor: pointer;
+            font-weight: bold;
+            border: none;
         }
 
         .apply-form {
@@ -752,11 +746,21 @@
             margin: -3px 0 12px;
         }
 
+        .submit-button {
+            background: #2A53B9;
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
         .apply-message {
             font-size: 13px;
             margin-top: 10px;
         }
-
     </style>
     <link rel="stylesheet" href="theme.css">
     <link rel="stylesheet" href="sidebar.css">
@@ -773,10 +777,8 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M5 21a7 7 0 0 1 14 0"></path></svg><span class="sr-only">Mi perfil</span>
         </a>
         <a class="menu-item" href="Pasantías.html" aria-label="Pasantías" title="Pasantías">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
-                <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg><span 
-                class="sr-only">Pasantías</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+            <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg><span class="sr-only">Pasantías</span>
         </a>
         <a class="menu-item" href="Empresas.html" aria-label="Empresas" title="Empresas">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -836,7 +838,6 @@
     <script src="https://www.gstatic.com/firebasejs/13.0.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/13.0.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore-compat.js"></script>
-    <!-- Inicialización: usar la configuración en src/firebase-config.js -->
     <script src="./firebase-config.js"></script>
     <script src="sidebar-notifications.js"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
@@ -846,6 +847,7 @@
         let currentProfile = null;
         const savedInternshipIds = new Set();
         let allInternships = [];
+
         async function loadCompanyProfilePhotos(internships) {
             const companyIds = [...new Set(internships
                 .map(internship => internship.empresaId || internship.ownerId)
@@ -867,22 +869,56 @@
             });
         }
 
-        // Cargar pasantías: intenta Firestore, si falla usa ./api/pasantias.json
+        // Ordenar pasantías priorizando las que coinciden con las áreas de interés del usuario
+        function sortInternshipsByInterest(internships) {
+            if (!currentProfile) return internships;
+
+            let userInterests = [];
+            if (Array.isArray(currentProfile.campos)) {
+                userInterests = currentProfile.campos.map(c => String(c).toLowerCase().trim());
+            } else if (typeof currentProfile.campo === 'string' && currentProfile.campo) {
+                userInterests = currentProfile.campo.split(',').map(c => String(c).toLowerCase().trim());
+            }
+
+            if (userInterests.length === 0) return internships;
+
+            const matching = [];
+            const others = [];
+
+            internships.forEach(p => {
+                const title = String(p.title || '').toLowerCase();
+                const desc = String(p.description || p.detailedDescription || '').toLowerCase();
+                const category = String(p.categoria || p.field || '').toLowerCase();
+
+                const isMatch = userInterests.some(interest => 
+                    title.includes(interest) || desc.includes(interest) || category.includes(interest)
+                );
+
+                if (isMatch) {
+                    matching.push(p);
+                } else {
+                    others.push(p);
+                }
+            });
+
+            return [...matching, ...others];
+        }
+
+        // Cargar pasantías
         async function loadPasantias() {
             const grid = document.querySelector('.product-grid');
             grid.innerHTML = '<div class="loading">Cargando pasantías...</div>';
 
-            // Intentar desde Firestore si está disponible
             if (firebase && typeof firebase.firestore === 'function') {
                 try {
                     await loadSavedInternshipIds();
                     const snapshot = await firebase.firestore().collection('pasantias').get();
-                    console.log('Firestore: found', snapshot.size, 'documents', snapshot.docs.map(d => d.id));
-                    if (snapshot.size === 0) {
-                        console.warn('Firestore collection `pasantias` está vacía');
-                    }
                     allInternships = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
                     await loadCompanyProfilePhotos(allInternships);
+                    
+                    // Aplicar orden de recomendación por áreas de interés
+                    allInternships = sortInternshipsByInterest(allInternships);
+
                     renderPasantias(allInternships);
                     return;
                 } catch (err) {
@@ -890,7 +926,6 @@
                 }
             }
 
-            // Fallback: cargar archivo JSON local
             try {
                 const res = await fetch('./api/pasantias.json');
                 if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -898,6 +933,8 @@
                 await loadSavedInternshipIds();
                 allInternships = data.map((item, index) => ({ ...item, id: String(item.id ?? `pasantia-${index + 1}`) }));
                 if (firebase && typeof firebase.firestore === 'function') await loadCompanyProfilePhotos(allInternships);
+                
+                allInternships = sortInternshipsByInterest(allInternships);
                 renderPasantias(allInternships);
             } catch (err) {
                 console.error('Error cargando pasantías:', err);
@@ -1111,7 +1148,7 @@
                 const card = document.createElement('div');
                 card.className = 'product-card';
                 card.dataset.internshipId = String(p.id);
-                // Manejar GeoPoint en campo location (Firestore) y sanitizar URL si viene con comillas
+
                 let locationText = '';
                 if (p && p.location && typeof p.location === 'object' && ('latitude' in p.location || 'lat' in p.location)) {
                     const lat = p.location.latitude ?? p.location.lat;
@@ -1199,39 +1236,49 @@
                 card.querySelector('.product-media').style.setProperty('--internship-image', `url("${imageSource}")`);
                 const saveButton = card.querySelector('.save-btn');
                 const closeButton = card.querySelector('.detail-close');
-                const gallery = card.querySelector('.product-gallery');
                 const applyButton = card.querySelector('.apply-button');
                 const applyForm = card.querySelector('.apply-form');
                 const applyMessage = card.querySelector('.apply-message');
                 const reviewsContainer = card.querySelector('.internship-reviews-list');
                 applyForm.querySelector('[name="fechaInicioDeseada"]').min = todayDateInputValue();
+                
                 const closeDetails = () => {
                     card.classList.remove('expanded');
                     document.body.classList.remove('detail-open');
                 };
+
                 card.addEventListener('click', event => {
                     if (event.target.closest('.save-btn, .detail-close, .internship-reviews-retry')) return;
                     card.classList.add('expanded');
                     document.body.classList.add('detail-open');
                     loadInternshipReviews(p.id, reviewsContainer);
                 });
+
                 reviewsContainer.addEventListener('click', event => {
                     if (!event.target.closest('.internship-reviews-retry')) return;
                     loadInternshipReviews(p.id, reviewsContainer);
                 });
+
                 closeButton.addEventListener('click', closeDetails);
-                saveButton.addEventListener('click', () => toggleSavedInternship(p));
-                applyButton.addEventListener('click', () => {
+                saveButton.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    toggleSavedInternship(p);
+                });
+
+                applyButton.addEventListener('click', (e) => {
+                    e.stopPropagation();
                     if (!currentUser || !currentProfile || currentProfile.tipo !== 'pasante') {
                         applyMessage.textContent = 'Solo las cuentas de pasante pueden postularse.';
                         return;
                     }
                     applyForm.classList.toggle('visible');
                 });
+
                 applyForm.addEventListener('submit', event => {
                     event.preventDefault();
                     submitApplication(p, applyForm, applyMessage);
                 });
+
                 grid.appendChild(card);
             });
             if (window.lucide) lucide.createIcons();
@@ -1273,9 +1320,9 @@
             });
             document.getElementById('searchBar').addEventListener('input', renderFilteredInternships);
         });
+
         if (window.lucide) lucide.createIcons();
     </script>
-
 </body>
 <script src="theme.js"></script>
 </html>

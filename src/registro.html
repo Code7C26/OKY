@@ -100,7 +100,6 @@
         }
 
         .type-card.selected p {
-            
             color: white;
         }
 
@@ -176,8 +175,99 @@
             min-height: 80px;
         }
 
-        .form-group.hidden {
+        /* MULTISELECT PERSONALIZADO CON SCROLL */
+        .custom-multiselect {
+            position: relative;
+            width: 100%;
+        }
+
+        .multiselect-header {
+            padding: 12px;
+            border: 2px solid #429EA6;
+            border-radius: 8px;
+            background-color: white;
+            font-size: 14px;
+            color: #2A53B9;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            user-select: none;
+            transition: border-color 0.3s ease;
+        }
+
+        .multiselect-header:hover {
+            border-color: #2A53B9;
+        }
+
+        .multiselect-header .arrow {
+            font-size: 12px;
+            transition: transform 0.3s ease;
+        }
+
+        .custom-multiselect.open .multiselect-header .arrow {
+            transform: rotate(180deg);
+        }
+
+        .multiselect-dropdown {
+            position: absolute;
+            top: calc(100% + 5px);
+            left: 0;
+            width: 100%;
+            background: white;
+            border: 2px solid #2A53B9;
+            border-radius: 8px;
+            box-shadow: 0px 4px 15px rgba(0,0,0,0.15);
             display: none;
+            z-index: 1000;
+            overflow: hidden;
+        }
+
+        .custom-multiselect.open .multiselect-dropdown {
+            display: block;
+        }
+
+        .multiselect-search {
+            padding: 10px;
+            border-bottom: 1px solid #EAF2F5;
+            background-color: #EAF2F5;
+        }
+
+        .multiselect-search input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #429EA6;
+            border-radius: 6px;
+            font-size: 13px;
+            outline: none;
+        }
+
+        .multiselect-options {
+            max-height: 200px;
+            overflow-y: auto;
+            padding: 5px 0;
+        }
+
+        .multiselect-option {
+            padding: 10px 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            font-size: 14px;
+            color: #333;
+            transition: background-color 0.2s ease;
+        }
+
+        .multiselect-option:hover {
+            background-color: #EAF2F5;
+        }
+
+        .multiselect-option input[type="checkbox"] {
+            accent-color: #2A53B9;
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
         }
 
         .password-requirements {
@@ -185,18 +275,6 @@
             color: #429EA6;
             margin-top: 5px;
             line-height: 1.4;
-        }
-
-        /* GRUPO DE CAMPOS */
-        .field-group {
-            display: flex;
-            gap: 15px;
-            margin-bottom: 20px;
-        }
-
-        .field-group .form-group {
-            flex: 1;
-            margin-bottom: 0;
         }
 
         /* BOTONES */
@@ -227,18 +305,6 @@
             background-color: #E05555;
             transform: translateY(-2px);
             box-shadow: 0px 4px 10px rgba(248, 117, 117, 0.3);
-        }
-
-        .btn-secondary {
-            background-color: #EAF2F5;
-            color: #2A53B9;
-            border: 2px solid #2A53B9;
-            flex: 1;
-        }
-
-        .btn-secondary:hover {
-            background-color: #2A53B9;
-            color: white;
         }
 
         .login-link {
@@ -300,12 +366,7 @@
                 padding: 25px;
                 max-width: 100%;
             }
-
-            .field-group {
-                flex-direction: column;
-            }
         }
-
     </style>
     <link rel="stylesheet" href="theme.css">
 </head>
@@ -382,11 +443,23 @@
                 >
             </div>
 
+            <!-- CAMPO DE INTERÉS MULTISELECT PASANTE -->
             <div class="form-group">
-                <label for="pasanteCampo">Campo de Interés (opcional)</label>
-                <select id="pasanteCampo" name="campo">
-                    <option value="">-- Cargando opciones --</option>
-                </select>
+                <label>Campo(s) de Interés (opcional)</label>
+                <div class="custom-multiselect" id="multiselectPasante">
+                    <div class="multiselect-header" onclick="toggleMultiselect('multiselectPasante', event)">
+                        <span id="multiselectPlaceholderPasante">-- Selecciona campos --</span>
+                        <span class="arrow">▼</span>
+                    </div>
+                    <div class="multiselect-dropdown">
+                        <div class="multiselect-search">
+                            <input type="text" id="multiselectSearchInputPasante" placeholder="Buscar campo..." oninput="filterCampos('multiselectSearchInputPasante', 'multiselectOptionsPasante')">
+                        </div>
+                        <div class="multiselect-options" id="multiselectOptionsPasante">
+                            <!-- Opciones cargadas dinámicamente -->
+                        </div>
+                    </div>
+                </div>
             </div>
 
             <div class="form-buttons">
@@ -414,8 +487,7 @@
                     required 
                     placeholder="Ej: Empresa ABC S.A."
                 >
-                <div class="password-requirements">
-                    Este será tu nombre de usuario</div>
+                <div class="password-requirements">Este será tu nombre de usuario</div>
             </div>
 
             <div class="form-group">
@@ -441,6 +513,25 @@
                     required 
                     placeholder="Repite tu contraseña"
                 >
+            </div>
+
+            <!-- CAMPO DE INTERÉS MULTISELECT EMPRESA (OBLIGATORIO) -->
+            <div class="form-group">
+                <label>Campo(s) de Actividad / Interés *</label>
+                <div class="custom-multiselect" id="multiselectEmpresa">
+                    <div class="multiselect-header" onclick="toggleMultiselect('multiselectEmpresa', event)">
+                        <span id="multiselectPlaceholderEmpresa">-- Selecciona campos --</span>
+                        <span class="arrow">▼</span>
+                    </div>
+                    <div class="multiselect-dropdown">
+                        <div class="multiselect-search">
+                            <input type="text" id="multiselectSearchInputEmpresa" placeholder="Buscar campo..." oninput="filterCampos('multiselectSearchInputEmpresa', 'multiselectOptionsEmpresa')">
+                        </div>
+                        <div class="multiselect-options" id="multiselectOptionsEmpresa">
+                            <!-- Opciones cargadas dinámicamente -->
+                        </div>
+                    </div>
+                </div>
             </div>
 
             <div class="form-group">
@@ -506,36 +597,168 @@
     <script>
         let selectedType = null;
 
-        // Cargar campos de especialidad desde Firestore para pasantes
-        async function loadCampos() {
-            try {
-                const db = firebase.firestore();
-                const snapshot = await db.collection('campos').orderBy('nombre').get();
-                const select = document.getElementById('pasanteCampo');
-                
-                // Limpiar opciones excepto la primera
-                const firstOption = select.querySelector('option:first-child');
-                select.innerHTML = '';
-                select.appendChild(firstOption);
-                
-                if (snapshot.empty) {
-                    firstOption.textContent = '-- Sin opciones disponibles --';
-                    firstOption.value = '';
-                    return;
-                }
+        // Lista estática de campos de interés
+        const camposList = [
+            "Administración de Empresas",
+            "Agronomía",
+            "Antropología",
+            "Arquitectura",
+            "Arqueología",
+            "Artes Visuales",
+            "Astronomía",
+            "Bioingeniería",
+            "Biología",
+            "Biotecnología",
+            "Ciencia de Datos",
+            "Ciencias Ambientales",
+            "Ciencias Políticas",
+            "Ciencias de la Salud",
+            "Cine y Producción Audiovisual",
+            "Comercio Internacional",
+            "Comunicación Social",
+            "Contaduría Pública",
+            "Criminología",
+            "Derecho",
+            "Diseño de Interiores",
+            "Diseño de Modas",
+            "Diseño Gráfico",
+            "Diseño Industrial",
+            "Ecología",
+            "Economía",
+            "Educación / Pedagogía",
+            "Enfermería",
+            "Estadística",
+            "Farmacia",
+            "Filosofía",
+            "Física",
+            "Fisioterapia",
+            "Fonoaudiología / Logopedia",
+            "Gastronomía",
+            "Geografía",
+            "Geología",
+            "Historia",
+            "Hotelería y Turismo",
+            "Ingeniería Aeroespacial",
+            "Ingeniería Ambiental",
+            "Ingeniería Biomédica",
+            "Ingeniería Eléctrica",
+            "Ingeniería Electrónica",
+            "Ingeniería Industrial",
+            "Ingeniería Informática / Computación",
+            "Ingeniería Mecánica",
+            "Ingeniería Mecatrónica",
+            "Ingeniería Química",
+            "Kinesiología",
+            "Lenguas Extranjeras / Traducción",
+            "Literatura",
+            "Matemáticas",
+            "Medicina",
+            "Mercadotecnia / Marketing",
+            "Microbiología",
+            "Música",
+            "Nanotecnología",
+            "Neurociencia",
+            "Nutrición",
+            "Obstetricia",
+            "Oceanografía",
+            "Odontología",
+            "Optometría",
+            "Periodismo",
+            "Podología",
+            "Psicología",
+            "Publicidad",
+            "Química",
+            "Relaciones Internacionales",
+            "Relaciones Públicas",
+            "Sociología",
+            "Teatro y Artes Escénicas",
+            "Teología",
+            "Trabajo Social",
+            "Urbanismo",
+            "Veterinaria"
+        ];
 
-                firstOption.textContent = '-- Selecciona un campo --';
+        // Abrir / Cerrar dropdown multiselect genérico
+        function toggleMultiselect(containerId, event) {
+            event.stopPropagation();
+            const container = document.getElementById(containerId);
+            container.classList.toggle('open');
+        }
+
+        // Cerrar el dropdown al hacer clic fuera de él
+        window.addEventListener('click', (e) => {
+            document.querySelectorAll('.custom-multiselect').forEach(container => {
+                if (!container.contains(e.target)) {
+                    container.classList.remove('open');
+                }
+            });
+        });
+
+        // Cargar campos estáticos en ambos selectores
+        function loadCampos() {
+            populateMultiselect('multiselectOptionsPasante', 'multiselectPlaceholderPasante', updatePasanteHeader);
+            populateMultiselect('multiselectOptionsEmpresa', 'multiselectPlaceholderEmpresa', updateEmpresaHeader);
+        }
+
+        function populateMultiselect(optionsContainerId, placeholderId, updateHeaderCallback) {
+            const optionsContainer = document.getElementById(optionsContainerId);
+            const placeholder = document.getElementById(placeholderId);
+            
+            optionsContainer.innerHTML = '';
+            placeholder.textContent = '-- Selecciona campos --';
+            
+            camposList.sort().forEach(nombreCampo => {
+                const optionLabel = document.createElement('label');
+                optionLabel.className = 'multiselect-option';
                 
-                snapshot.forEach(doc => {
-                    const data = doc.data();
-                    const option = document.createElement('option');
-                    option.value = data.nombre;
-                    option.textContent = data.nombre;
-                    select.appendChild(option);
-                });
-            } catch (error) {
-                console.error('Error cargando campos:', error);
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.value = nombreCampo;
+                checkbox.addEventListener('change', updateHeaderCallback);
+                
+                const span = document.createElement('span');
+                span.textContent = nombreCampo;
+                
+                optionLabel.appendChild(checkbox);
+                optionLabel.appendChild(span);
+                optionsContainer.appendChild(optionLabel);
+            });
+        }
+
+        // Actualizar textos de cabecera
+        function updatePasanteHeader() {
+            updateHeader('multiselectOptionsPasante', 'multiselectPlaceholderPasante');
+        }
+        function updateEmpresaHeader() {
+            updateHeader('multiselectOptionsEmpresa', 'multiselectPlaceholderEmpresa');
+        }
+
+        function updateHeader(optionsContainerId, placeholderId) {
+            const checkedBoxes = document.querySelectorAll(`#${optionsContainerId} input[type="checkbox"]:checked`);
+            const placeholder = document.getElementById(placeholderId);
+            
+            if (checkedBoxes.length === 0) {
+                placeholder.textContent = '-- Selecciona campos --';
+            } else if (checkedBoxes.length === 1) {
+                placeholder.textContent = checkedBoxes[0].value;
+            } else {
+                placeholder.textContent = `${checkedBoxes.length} campos seleccionados`;
             }
+        }
+
+        // Filtrar opciones al escribir en la barra de búsqueda
+        function filterCampos(searchInputId, optionsContainerId) {
+            const term = document.getElementById(searchInputId).value.toLowerCase();
+            const options = document.querySelectorAll(`#${optionsContainerId} .multiselect-option`);
+            
+            options.forEach(option => {
+                const text = option.textContent.toLowerCase();
+                if (text.includes(term)) {
+                    option.style.display = 'flex';
+                } else {
+                    option.style.display = 'none';
+                }
+            });
         }
 
         // Validar que un username de pasante sea único
@@ -576,13 +799,11 @@
         function selectType(type) {
             selectedType = type;
             
-            // Actualizar visual de tarjetas
             document.querySelectorAll('.type-card').forEach(card => {
                 card.classList.remove('selected');
             });
             event.target.closest('.type-card').classList.add('selected');
 
-            // Mostrar formulario correspondiente
             document.querySelectorAll('.form-container').forEach(form => {
                 form.classList.remove('active');
             });
@@ -605,9 +826,9 @@
         }
 
         function isOrganizationEmail(email) {
-            return true;
-    // Permite cualquier correo para pruebas  
+            return true; // Permite cualquier correo para pruebas  
         }
+
         // Manejar registro de pasante
         document.getElementById('pasanteForm').addEventListener('submit', async (e) => {
             e.preventDefault();
@@ -616,10 +837,12 @@
             const username = document.getElementById('pasanteUsername').value.trim();
             const password = document.getElementById('pasantePassword').value;
             const confirmPassword = document.getElementById('pasanteConfirmPassword').value;
-            const campo = document.getElementById('pasanteCampo').value;
+            
+            const selectedCampos = Array.from(document.querySelectorAll('#multiselectOptionsPasante input[type="checkbox"]:checked'))
+                .map(cb => cb.value);
+
             const messageDiv = document.getElementById('messagePasante');
 
-            // Validaciones
             if (!nombre || !username || !password) {
                 messageDiv.className = 'message error';
                 messageDiv.textContent = 'Por favor completa todos los campos.';
@@ -638,7 +861,6 @@
                 return;
             }
 
-            // Validar que el username sea único
             let usernameDisponible;
             try {
                 usernameDisponible = await validarUsernamePasante(username);
@@ -654,20 +876,19 @@
             }
 
             try {
-                // Crear usuario en Firebase Auth
                 const auth = firebase.auth();
                 const userCredential = await auth.createUserWithEmailAndPassword(
                     `${username}@dromos-pasante.local`,
                     password
                 );
 
-                // Guardar datos en Firestore
                 const db = firebase.firestore();
                 await db.collection('pasantes').doc(userCredential.user.uid).set({
                     uid: userCredential.user.uid,
                     nombre: nombre,
                     username: username,
-                    campo: campo,
+                    campos: selectedCampos,
+                    campo: selectedCampos.join(', '),
                     email: `${username}@dromos-pasante.local`,
                     fechaRegistro: new Date(),
                     tipo: 'pasante'
@@ -698,16 +919,26 @@
             const nombre = document.getElementById('empresaNombre').value.trim();
             const password = document.getElementById('empresaPassword').value;
             const confirmPassword = document.getElementById('empresaConfirmPassword').value;
+            
+            // Obtener los campos seleccionados para la empresa (obligatorio)
+            const selectedCampos = Array.from(document.querySelectorAll('#multiselectOptionsEmpresa input[type="checkbox"]:checked'))
+                .map(cb => cb.value);
+
             const actividad = document.getElementById('empresaActividad').value.trim();
             const ubicacion = document.getElementById('empresaUbicacion').value.trim();
             const personaJuridica = document.getElementById('empresaPersonaJuridica').value.trim();
             const email = document.getElementById('empresaEmail').value.trim();
             const messageDiv = document.getElementById('messageEmpresa');
 
-            // Validaciones
             if (!nombre || !password || !actividad || !ubicacion || !personaJuridica || !email) {
                 messageDiv.className = 'message error';
                 messageDiv.textContent = 'Por favor completa todos los campos.';
+                return;
+            }
+
+            if (selectedCampos.length === 0) {
+                messageDiv.className = 'message error';
+                messageDiv.textContent = 'Por favor selecciona al menos un campo de actividad.';
                 return;
             }
 
@@ -729,7 +960,6 @@
                 return;
             }
 
-            // Validar que el nombre de empresa sea único
             const nombreDisponible = await validarNombreEmpresa(nombre);
             if (!nombreDisponible) {
                 messageDiv.className = 'message error';
@@ -746,6 +976,8 @@
                     await database.collection('empresas').doc(userCredential.user.uid).set({
                         uid: userCredential.user.uid,
                         nombre,
+                        campos: selectedCampos, // Guardado como array
+                        campo: selectedCampos.join(', '), // String combinado
                         actividad,
                         ubicacion,
                         personaJuridica,
@@ -789,7 +1021,6 @@
             }
         });
     </script>
-
 </body>
 <script src="theme.js"></script>
 </html>
