@@ -1311,6 +1311,10 @@
                         else {
                             const companyDocument = await firebase.firestore().collection('empresas').doc(user.uid).get();
                             if (companyDocument.exists) currentProfile = { tipo: 'empresa', ...companyDocument.data() };
+                            else {
+                                const teacherDocument = await firebase.firestore().collection('profesores').doc(user.uid).get();
+                                if (teacherDocument.exists) currentProfile = { tipo: 'profesor', ...teacherDocument.data() };
+                            }
                         }
                     } catch (error) {
                         console.warn('No se pudo cargar el perfil activo:', error);

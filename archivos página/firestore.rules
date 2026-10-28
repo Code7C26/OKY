@@ -9,6 +9,12 @@ service cloud.firestore {
         !request.auth.token.email.lower().matches('.*@([^@]*\\.)?(gmail|googlemail|yahoo|hotmail)\\.[a-z]{2,}(\\.[a-z]{2,})?$');
     }
 
+    function isGmailUser() {
+      return request.auth != null &&
+        request.auth.token.email is string &&
+        request.auth.token.email.lower().matches('.*@(gmail\\.com|googlemail\\.com)$');
+    }
+
     function isVerifiedUser() {
       return request.auth != null && request.auth.token.email_verified == true;
     }
@@ -248,6 +254,25 @@ service cloud.firestore {
     match /estudiantes/{userId} {
       allow read: if true;
       allow create, update: if request.auth != null && request.auth.uid == userId;
+    }
+
+    match /profesores/{userId} {
+      allow read: if true;
+      allow create: if request.auth != null && request.auth.uid == userId && isGmailUser() &&
+        request.resource.data.uid == request.auth.uid &&
+        request.resource.data.tipo == 'profesor' &&
+        request.resource.data.email is string &&
+        request.resource.data.email.lower() == request.auth.token.email.lower() &&
+        request.resource.data.username is string &&
+        request.resource.data.username.size() > 0 &&
+        request.resource.data.codigo is string &&
+        request.resource.data.colegio is string &&
+        request.resource.data.ubicacion is string &&
+        request.resource.data.especialidad is string;
+      allow update: if request.auth != null && request.auth.uid == userId && isGmailUser() &&
+        request.resource.data.uid == request.auth.uid &&
+        request.resource.data.tipo == 'profesor';
+      allow delete: if request.auth != null && request.auth.uid == userId;
     }
 
     match /empresas/{userId} {

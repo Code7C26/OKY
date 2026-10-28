@@ -384,6 +384,10 @@
             <h3> Pasante</h3>
             <p>Busca oportunidades de pasantía en las áreas que te interesan</p>
         </div>
+        <div class="type-card" onclick="selectType('profesor')">
+            <h3> Profesor</h3>
+            <p>Acompañá a tus alumnos y conocé sus pasantías guardadas</p>
+        </div>
         <div class="type-card" onclick="selectType('empresa')">
             <h3> Empresa</h3>
             <p>Publica tus pasantías y encuentra talento</p>
@@ -416,6 +420,18 @@
                     required 
                     placeholder="Ej: juanperez"
                 >
+            </div>
+
+            <div class="form-group">
+                <label for="pasanteEmail">Correo electrónico *</label>
+                <input type="email" id="pasanteEmail" name="email" required placeholder="Ej: juan@correo.com">
+                <div class="password-requirements">Se aceptan correos de cualquier proveedor. Te enviaremos un enlace de confirmación.</div>
+            </div>
+
+            <div class="form-group">
+                <label for="pasanteProfesorId">ID de profesor (opcional)</label>
+                <input type="text" id="pasanteProfesorId" name="profesorId" placeholder="Ej: PROF-AB12CD34" maxlength="20" autocomplete="off">
+                <div class="password-requirements">Ingresalo para vincular tu cuenta con tu profesor.</div>
             </div>
 
             <div class="form-group">
@@ -470,6 +486,52 @@
         <div class="login-link">
             ¿Ya tienes cuenta? <a href="iniciosesion.html">Inicia sesión aquí</a>
         </div>
+    </div>
+
+    <!-- FORMULARIO PROFESOR -->
+    <div class="form-container" id="formProfesor">
+        <h2>Registro de Profesor</h2>
+        <div class="message" id="messageProfesor"></div>
+        <form id="profesorForm">
+            <div class="form-group">
+                <label for="profesorNombre">Nombre Completo *</label>
+                <input type="text" id="profesorNombre" required placeholder="Ej: María González">
+            </div>
+            <div class="form-group">
+                <label for="profesorUsername">Nombre de Usuario *</label>
+                <input type="text" id="profesorUsername" required placeholder="Ej: mariaprofesora">
+            </div>
+            <div class="form-group">
+                <label for="profesorEmail">Correo Gmail *</label>
+                <input type="email" id="profesorEmail" required placeholder="Ej: maria@gmail.com">
+                <div class="password-requirements">Ingresá una cuenta Gmail. Te enviaremos un enlace de confirmación.</div>
+            </div>
+            <div class="form-group">
+                <label for="profesorPassword">Contraseña *</label>
+                <input type="password" id="profesorPassword" required placeholder="Mínimo 8 caracteres">
+                <div class="password-requirements">Debe tener al menos 8 caracteres, incluir mayúsculas, minúsculas y números</div>
+            </div>
+            <div class="form-group">
+                <label for="profesorConfirmPassword">Confirmar Contraseña *</label>
+                <input type="password" id="profesorConfirmPassword" required placeholder="Repite tu contraseña">
+            </div>
+            <div class="form-group">
+                <label for="profesorColegio">Colegio *</label>
+                <input type="text" id="profesorColegio" required placeholder="Ej: Instituto San Martín">
+            </div>
+            <div class="form-group">
+                <label for="profesorUbicacion">Ubicación del colegio *</label>
+                <input type="text" id="profesorUbicacion" required placeholder="Ej: Rosario, Santa Fe">
+            </div>
+            <div class="form-group">
+                <label for="profesorEspecialidad">Especialidad en la que da clases *</label>
+                <input type="text" id="profesorEspecialidad" required placeholder="Ej: Informática">
+            </div>
+            <div class="form-buttons">
+                <button type="submit" class="btn btn-primary">Registrarse como profesor</button>
+            </div>
+        </form>
+        <div class="login-link">¿Ya tienes cuenta? <a href="iniciosesion.html">Inicia sesión aquí</a></div>
     </div>
 
     <!-- FORMULARIO EMPRESA -->
@@ -778,6 +840,21 @@
             }
         }
 
+        // Validar que el nombre de usuario de profesor sea único
+        async function validarUsernameProfesor(username) {
+            try {
+                const snapshot = await firebase.firestore().collection('profesores')
+                    .where('username', '==', username)
+                    .get();
+                return snapshot.empty;
+            } catch (error) {
+                if (error.code === 'permission-denied') {
+                    throw new Error('No tenemos permisos para comprobar el usuario. Intentá nuevamente más tarde.');
+                }
+                throw error;
+            }
+        }
+
         // Validar que un nombre de empresa sea único
         async function validarNombreEmpresa(nombre) {
             try {
@@ -810,6 +887,8 @@
             
             if (type === 'pasante') {
                 document.getElementById('formPasante').classList.add('active');
+            } else if (type === 'profesor') {
+                document.getElementById('formProfesor').classList.add('active');
             } else if (type === 'empresa') {
                 document.getElementById('formEmpresa').classList.add('active');
             }
@@ -835,15 +914,17 @@
 
             const nombre = document.getElementById('pasanteNombre').value.trim();
             const username = document.getElementById('pasanteUsername').value.trim();
+            const email = document.getElementById('pasanteEmail').value.trim().toLowerCase();
             const password = document.getElementById('pasantePassword').value;
             const confirmPassword = document.getElementById('pasanteConfirmPassword').value;
+            const profesorId = document.getElementById('pasanteProfesorId').value.trim().toUpperCase();
             
             const selectedCampos = Array.from(document.querySelectorAll('#multiselectOptionsPasante input[type="checkbox"]:checked'))
                 .map(cb => cb.value);
 
             const messageDiv = document.getElementById('messagePasante');
 
-            if (!nombre || !username || !password) {
+            if (!nombre || !username || !email || !password) {
                 messageDiv.className = 'message error';
                 messageDiv.textContent = 'Por favor completa todos los campos.';
                 return;
@@ -875,12 +956,18 @@
                 return;
             }
 
+            if (profesorId) {
+                const profesores = await firebase.firestore().collection('profesores').where('codigo', '==', profesorId).limit(1).get();
+                if (profesores.empty) {
+                    messageDiv.className = 'message error';
+                    messageDiv.textContent = 'El ID de profesor no existe. Revisalo o dejá el campo vacío.';
+                    return;
+                }
+            }
+
             try {
                 const auth = firebase.auth();
-                const userCredential = await auth.createUserWithEmailAndPassword(
-                    `${username}@dromos-pasante.local`,
-                    password
-                );
+                const userCredential = await auth.createUserWithEmailAndPassword(email, password);
 
                 const db = firebase.firestore();
                 await db.collection('pasantes').doc(userCredential.user.uid).set({
@@ -889,17 +976,21 @@
                     username: username,
                     campos: selectedCampos,
                     campo: selectedCampos.join(', '),
-                    email: `${username}@dromos-pasante.local`,
+                    profesorId: profesorId || '',
+                    email,
                     fechaRegistro: new Date(),
                     tipo: 'pasante'
                 });
 
+                await userCredential.user.sendEmailVerification();
+                await auth.signOut();
+
                 messageDiv.className = 'message success';
-                messageDiv.textContent = '¡Registro exitoso! Redirigiendo...';
+                messageDiv.textContent = 'Cuenta creada. Te enviamos un correo de confirmación; verificá tu dirección antes de iniciar sesión.';
                 
                 setTimeout(() => {
-                    window.location.href = 'principal.html';
-                }, 2000);
+                    window.location.href = 'iniciosesion.html';
+                }, 3000);
 
             } catch (error) {
                 messageDiv.className = 'message error';
@@ -909,6 +1000,155 @@
                     messageDiv.textContent = 'Error en el registro: ' + error.message;
                 }
                 console.error('Error:', error);
+            }
+        });
+
+        // Manejar registro de profesor
+        document.getElementById('profesorForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const nombre = document.getElementById('profesorNombre').value.trim();
+            const username = document.getElementById('profesorUsername').value.trim();
+            const email = document.getElementById('profesorEmail').value.trim().toLowerCase();
+            const password = document.getElementById('profesorPassword').value;
+            const confirmPassword = document.getElementById('profesorConfirmPassword').value;
+            const colegio = document.getElementById('profesorColegio').value.trim();
+            const ubicacion = document.getElementById('profesorUbicacion').value.trim();
+            const especialidad = document.getElementById('profesorEspecialidad').value.trim();
+            const messageDiv = document.getElementById('messageProfesor');
+
+            if (!nombre || !username || !email || !password || !colegio || !ubicacion || !especialidad) {
+                messageDiv.className = 'message error';
+                messageDiv.textContent = 'Por favor completa todos los campos.';
+                return;
+            }
+            if (!/^[a-z0-9._%+-]+@(gmail\.com|googlemail\.com)$/i.test(email)) {
+                messageDiv.className = 'message error';
+                messageDiv.textContent = 'Los profesores deben registrar una cuenta Gmail válida.';
+                return;
+            }
+            if (password !== confirmPassword) {
+                messageDiv.className = 'message error';
+                messageDiv.textContent = 'Las contraseñas no coinciden.';
+                return;
+            }
+            if (!validatePassword(password)) {
+                messageDiv.className = 'message error';
+                messageDiv.textContent = 'La contraseña debe tener al menos 8 caracteres, incluir mayúsculas, minúsculas y números.';
+                return;
+            }
+
+            try {
+                const usernameDisponible = await validarUsernameProfesor(username);
+                if (!usernameDisponible) {
+                    const sameEmailProfiles = await firebase.firestore().collection('profesores')
+                        .where('username', '==', username)
+                        .where('email', '==', email)
+                        .limit(1)
+                        .get();
+                    if (sameEmailProfiles.empty) {
+                        messageDiv.className = 'message error';
+                        messageDiv.textContent = 'Ese nombre de usuario ya está registrado. Elegí otro.';
+                        return;
+                    }
+                }
+            } catch (error) {
+                messageDiv.className = 'message error';
+                messageDiv.textContent = error.message;
+                return;
+            }
+
+            let auth = null;
+            let userCredential = null;
+            try {
+                auth = firebase.auth();
+                userCredential = await auth.createUserWithEmailAndPassword(email, password);
+                const database = firebase.firestore();
+                const random = Array.from(window.crypto.getRandomValues(new Uint8Array(4)), byte => byte.toString(16).padStart(2, '0')).join('').toUpperCase();
+                const codigo = `PROF-${random}`;
+
+                await database.collection('profesores').doc(userCredential.user.uid).set({
+                    uid: userCredential.user.uid,
+                    nombre,
+                    username,
+                    colegio,
+                    ubicacion,
+                    especialidad,
+                    codigo,
+                    email,
+                    fechaRegistro: firebase.firestore.FieldValue.serverTimestamp(),
+                    tipo: 'profesor'
+                });
+
+                let verificationSent = true;
+                try {
+                    await userCredential.user.sendEmailVerification();
+                } catch (verificationError) {
+                    console.error('No se pudo enviar la confirmación al profesor:', verificationError);
+                    verificationSent = false;
+                }
+                await auth.signOut().catch(() => {});
+
+                messageDiv.className = verificationSent ? 'message success' : 'message error';
+                messageDiv.textContent = verificationSent
+                    ? `Cuenta creada. Te enviamos una confirmación a Gmail. Tu ID único es ${codigo}. Verificá el correo antes de iniciar sesión.`
+                    : `La cuenta se creó, pero no se pudo enviar el correo de confirmación. Iniciá sesión para reenviarlo. Tu ID único es ${codigo}.`;
+                setTimeout(() => { window.location.href = 'iniciosesion.html'; }, 3000);
+            } catch (error) {
+                if (userCredential) {
+                    await userCredential.user.delete().catch(() => {});
+                    await auth.signOut().catch(() => {});
+                }
+                messageDiv.className = 'message error';
+                if (error.code === 'auth/email-already-in-use') {
+                    try {
+                        auth = firebase.auth();
+                        const recoveryCredential = await auth.signInWithEmailAndPassword(email, password);
+                        const randomRecovery = Array.from(window.crypto.getRandomValues(new Uint8Array(4)), byte => byte.toString(16).padStart(2, '0')).join('').toUpperCase();
+                        const recoveryCode = `PROF-${randomRecovery}`;
+                        const existingProfile = await firebase.firestore().collection('profesores').doc(recoveryCredential.user.uid).get();
+                        const codigoFinal = existingProfile.exists && existingProfile.data().codigo
+                            ? existingProfile.data().codigo
+                            : recoveryCode;
+                        await firebase.firestore().collection('profesores').doc(recoveryCredential.user.uid).set({
+                            uid: recoveryCredential.user.uid,
+                            nombre,
+                            username,
+                            colegio,
+                            ubicacion,
+                            especialidad,
+                            codigo: codigoFinal,
+                            email,
+                            fechaRegistro: existingProfile.exists
+                                ? (existingProfile.data().fechaRegistro || firebase.firestore.FieldValue.serverTimestamp())
+                                : firebase.firestore.FieldValue.serverTimestamp(),
+                            tipo: 'profesor'
+                        }, { merge: true });
+
+                        if (!recoveryCredential.user.emailVerified) {
+                            await recoveryCredential.user.sendEmailVerification();
+                            await auth.signOut();
+                            messageDiv.className = 'message error';
+                            messageDiv.textContent = `El perfil de profesor fue recuperado. Confirmá el correo Gmail para ingresar. ID: ${codigoFinal}`;
+                            return;
+                        }
+
+                        await auth.signOut();
+                        messageDiv.className = 'message success';
+                        messageDiv.textContent = `El perfil de profesor fue recuperado correctamente. Ya podés iniciar sesión. ID: ${codigoFinal}`;
+                        setTimeout(() => { window.location.href = 'iniciosesion.html'; }, 2000);
+                    } catch (recoveryError) {
+                        if (recoveryError.code === 'auth/wrong-password') {
+                            messageDiv.textContent = 'Ese correo Gmail ya está registrado con otra contraseña. Iniciá sesión con la contraseña original.';
+                        } else {
+                            messageDiv.textContent = `El correo ya existe, pero no se pudo recuperar el perfil: ${recoveryError.message}`;
+                        }
+                        messageDiv.className = 'message error';
+                    }
+                } else if (error.code === 'permission-denied') {
+                    messageDiv.textContent = 'No se pudo guardar la cuenta porque faltan permisos de Firestore.';
+                } else {
+                    messageDiv.textContent = `Error en el registro: ${error.message}`;
+                }
             }
         });
 
