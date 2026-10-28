@@ -161,6 +161,41 @@
             box-shadow: 0 0 5px rgba(42, 83, 185, 0.3);
         }
 
+        .password-field {
+            position: relative;
+        }
+
+        .password-field input {
+            width: 100%;
+            padding-right: 52px;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            border: 0;
+            background: transparent;
+            color: #2A53B9;
+            cursor: pointer;
+            font-size: 18px;
+            line-height: 1;
+            padding: 4px;
+        }
+
+        .toggle-password:focus-visible {
+            outline: 2px solid #F87575;
+            outline-offset: 2px;
+            border-radius: 4px;
+        }
+
+        .btn:disabled {
+            cursor: wait;
+            opacity: 0.65;
+            transform: none;
+        }
+
         /* BOTONES */
         .form-buttons {
             display: flex;
@@ -267,7 +302,7 @@
     <link rel="stylesheet" href="theme.css">
 </head>
 
-<body></body>
+<body>
     <!-- HEADER -->
     <div class="header">
         <h1 class="dromos-wordmark">DROMOS</h1>
@@ -276,11 +311,11 @@
 
     <!-- SELECTOR DE TIPO DE USUARIO -->
     <div class="type-selector">
-        <div class="type-card" onclick="selectType('pasante')">
+        <div class="type-card" onclick="selectType('pasante', event)">
             <h3>Pasante</h3>
             <p>Accede a tus oportunidades</p>
         </div>
-        <div class="type-card" onclick="selectType('empresa')">
+        <div class="type-card" onclick="selectType('empresa', event)">
             <h3>Empresa</h3>
             <p>Gestiona tus pasantías</p>
         </div>
@@ -305,13 +340,16 @@
 
             <div class="form-group">
                 <label for="pasantePassword">Contraseña</label>
-                <input 
-                    type="password" 
-                    id="pasantePassword" 
-                    name="password" 
-                    required 
-                    placeholder="Tu contraseña"
-                >
+                <div class="password-field">
+                    <input 
+                        type="password" 
+                        id="pasantePassword" 
+                        name="password" 
+                        required 
+                        placeholder="Tu contraseña"
+                    >
+                    <button type="button" class="toggle-password" data-password-target="pasantePassword" aria-label="Mostrar contraseña" title="Mostrar contraseña">👁</button>
+                </div>
             </div>
 
             <div class="form-buttons">
@@ -345,13 +383,16 @@
 
             <div class="form-group">
                 <label for="empresaPassword">Contraseña</label>
-                <input 
-                    type="password" 
-                    id="empresaPassword" 
-                    name="password" 
-                    required 
-                    placeholder="Tu contraseña"
-                >
+                <div class="password-field">
+                    <input 
+                        type="password" 
+                        id="empresaPassword" 
+                        name="password" 
+                        required 
+                        placeholder="Tu contraseña"
+                    >
+                    <button type="button" class="toggle-password" data-password-target="empresaPassword" aria-label="Mostrar contraseña" title="Mostrar contraseña">👁</button>
+                </div>
             </div>
 
             <div class="form-buttons">
@@ -375,15 +416,33 @@
     <script>
         let selectedType = null;
 
+        document.querySelectorAll('.toggle-password').forEach((button) => {
+            button.addEventListener('click', () => {
+                const input = document.getElementById(button.dataset.passwordTarget);
+                const showing = input.type === 'text';
+                input.type = showing ? 'password' : 'text';
+                button.textContent = showing ? '👁' : '🙈';
+                button.setAttribute('aria-label', showing ? 'Mostrar contraseña' : 'Ocultar contraseña');
+                button.title = showing ? 'Mostrar contraseña' : 'Ocultar contraseña';
+            });
+        });
+
+        function setFormSubmitting(formId, loadingDiv, submitting) {
+            const form = document.getElementById(formId);
+            const submitButton = form.querySelector('button[type="submit"]');
+            submitButton.disabled = submitting;
+            loadingDiv.classList.toggle('active', submitting);
+        }
+
         // Seleccionar tipo de usuario
-        function selectType(type) {
+        function selectType(type, clickEvent) {
             selectedType = type;
             
             // Actualizar visual de tarjetas
             document.querySelectorAll('.type-card').forEach(card => {
                 card.classList.remove('selected');
             });
-            event.target.closest('.type-card').classList.add('selected');
+            clickEvent.currentTarget.classList.add('selected');
 
             // Mostrar formulario correspondiente
             document.querySelectorAll('.form-container').forEach(form => {
@@ -412,7 +471,7 @@
                 return;
             }
 
-            loadingDiv.classList.add('active');
+            setFormSubmitting('pasanteLoginForm', loadingDiv, true);
 
             try {
                 // Buscar pasante por username
@@ -459,7 +518,7 @@
                 messageDiv.textContent = 'Error en el inicio de sesión: ' + error.message;
                 console.error('Error:', error);
             } finally {
-                loadingDiv.classList.remove('active');
+                setFormSubmitting('pasanteLoginForm', loadingDiv, false);
             }
         });
 
@@ -478,7 +537,7 @@
                 return;
             }
 
-            loadingDiv.classList.add('active');
+            setFormSubmitting('empresaLoginForm', loadingDiv, true);
 
             try {
                 // Intentar autenticar con Firebase Auth
@@ -535,7 +594,7 @@
                 }
                 console.error('Error:', error);
             } finally {
-                loadingDiv.classList.remove('active');
+                setFormSubmitting('empresaLoginForm', loadingDiv, false);
             }
         });
     </script>
