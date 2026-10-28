@@ -309,102 +309,31 @@
         <p>Inicia sesión en tu cuenta</p>
     </div>
 
-    <!-- SELECTOR DE TIPO DE USUARIO -->
-    <div class="type-selector">
-        <div class="type-card" onclick="selectType('pasante', event)">
-            <h3>Pasante</h3>
-            <p>Accede a tus oportunidades</p>
-        </div>
-        <div class="type-card" onclick="selectType('empresa', event)">
-            <h3>Empresa</h3>
-            <p>Gestiona tus pasantías</p>
-        </div>
-    </div>
+    <div class="form-container active" id="loginFormContainer">
+        <h2>Iniciar sesión</h2>
+        <div class="message" id="messageLogin"></div>
 
-    <!-- FORMULARIO PASANTE -->
-    <div class="form-container" id="formPasante">
-        <h2>Pasante</h2>
-        <div class="message" id="messagePasante"></div>
-        
-        <form id="pasanteLoginForm">
+        <form id="loginForm">
             <div class="form-group">
-                <label for="pasanteUsername">Nombre de Usuario</label>
-                <input 
-                    type="text" 
-                    id="pasanteUsername" 
-                    name="username" 
-                    required 
-                    placeholder="Tu nombre de usuario"
-                >
+                <label for="loginIdentifier">Usuario o correo electrónico</label>
+                <input type="text" id="loginIdentifier" name="identifier" required autocomplete="username" placeholder="Tu usuario o correo">
             </div>
 
             <div class="form-group">
-                <label for="pasantePassword">Contraseña</label>
+                <label for="loginPassword">Contraseña</label>
                 <div class="password-field">
-                    <input 
-                        type="password" 
-                        id="pasantePassword" 
-                        name="password" 
-                        required 
-                        placeholder="Tu contraseña"
-                    >
-                    <button type="button" class="toggle-password" data-password-target="pasantePassword" aria-label="Mostrar contraseña" title="Mostrar contraseña">👁</button>
+                    <input type="password" id="loginPassword" name="password" required autocomplete="current-password" placeholder="Tu contraseña">
+                    <button type="button" class="toggle-password" data-password-target="loginPassword" aria-label="Mostrar contraseña" title="Mostrar contraseña">👁</button>
                 </div>
             </div>
 
             <div class="form-buttons">
-                <button type="submit" class="btn btn-primary">Iniciar Sesión</button>
+                <button type="submit" class="btn btn-primary">Iniciar sesión</button>
             </div>
         </form>
 
-        <div class="loading" id="loadingPasante">Validando credenciales...</div>
-
-        <div class="register-link">
-            ¿No tienes cuenta? <a href="registro.html">Regístrate aquí</a>
-        </div>
-    </div>
-
-    <!-- FORMULARIO EMPRESA -->
-    <div class="form-container" id="formEmpresa">
-        <h2>Empresa</h2>
-        <div class="message" id="messageEmpresa"></div>
-        
-        <form id="empresaLoginForm">
-            <div class="form-group">
-                <label for="empresaEmail">Email</label>
-                <input 
-                    type="email" 
-                    id="empresaEmail" 
-                    name="email" 
-                    required 
-                    placeholder="Tu email"
-                >
-            </div>
-
-            <div class="form-group">
-                <label for="empresaPassword">Contraseña</label>
-                <div class="password-field">
-                    <input 
-                        type="password" 
-                        id="empresaPassword" 
-                        name="password" 
-                        required 
-                        placeholder="Tu contraseña"
-                    >
-                    <button type="button" class="toggle-password" data-password-target="empresaPassword" aria-label="Mostrar contraseña" title="Mostrar contraseña">👁</button>
-                </div>
-            </div>
-
-            <div class="form-buttons">
-                <button type="submit" class="btn btn-primary">Iniciar Sesión</button>
-            </div>
-        </form>
-
-        <div class="loading" id="loadingEmpresa">Validando credenciales...</div>
-
-        <div class="register-link">
-            ¿No tienes cuenta? <a href="registro.html">Regístrate aquí</a>
-        </div>
+        <div class="loading" id="loadingLogin">Validando credenciales...</div>
+        <div class="register-link">¿No tienes cuenta? <a href="registro.html">Regístrate aquí</a></div>
     </div>
 
     <!-- Firebase SDK (v8 compat) -->
@@ -414,187 +343,118 @@
     <script src="./firebase-config.js"></script>
 
     <script>
-        let selectedType = null;
-
-        document.querySelectorAll('.toggle-password').forEach((button) => {
-            button.addEventListener('click', () => {
+        document.querySelectorAll(".toggle-password").forEach((button) => {
+            button.addEventListener("click", () => {
                 const input = document.getElementById(button.dataset.passwordTarget);
-                const showing = input.type === 'text';
-                input.type = showing ? 'password' : 'text';
-                button.textContent = showing ? '👁' : '🙈';
-                button.setAttribute('aria-label', showing ? 'Mostrar contraseña' : 'Ocultar contraseña');
-                button.title = showing ? 'Mostrar contraseña' : 'Ocultar contraseña';
+                const showing = input.type === "text";
+                input.type = showing ? "password" : "text";
+                button.textContent = showing ? "👁" : "🙈";
+                button.setAttribute("aria-label", showing ? "Mostrar contraseña" : "Ocultar contraseña");
+                button.title = showing ? "Mostrar contraseña" : "Ocultar contraseña";
             });
         });
 
-        function setFormSubmitting(formId, loadingDiv, submitting) {
-            const form = document.getElementById(formId);
-            const submitButton = form.querySelector('button[type="submit"]');
-            submitButton.disabled = submitting;
-            loadingDiv.classList.toggle('active', submitting);
+        function showLoginMessage(message, type = "error") {
+            const element = document.getElementById("messageLogin");
+            element.className = `message ${type}`;
+            element.textContent = message;
         }
 
-        // Seleccionar tipo de usuario
-        function selectType(type, clickEvent) {
-            selectedType = type;
-            
-            // Actualizar visual de tarjetas
-            document.querySelectorAll('.type-card').forEach(card => {
-                card.classList.remove('selected');
-            });
-            clickEvent.currentTarget.classList.add('selected');
+        document.getElementById("loginForm").addEventListener("submit", async (event) => {
+            event.preventDefault();
+            const identifier = document.getElementById("loginIdentifier").value.trim();
+            const password = document.getElementById("loginPassword").value;
+            const submitButton = event.currentTarget.querySelector("button[type=submit]");
+            const loading = document.getElementById("loadingLogin");
 
-            // Mostrar formulario correspondiente
-            document.querySelectorAll('.form-container').forEach(form => {
-                form.classList.remove('active');
-            });
-            
-            if (type === 'pasante') {
-                document.getElementById('formPasante').classList.add('active');
-            } else if (type === 'empresa') {
-                document.getElementById('formEmpresa').classList.add('active');
-            }
-        }
-
-        // Manejar login de pasante
-        document.getElementById('pasanteLoginForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-
-            const username = document.getElementById('pasanteUsername').value.trim();
-            const password = document.getElementById('pasantePassword').value;
-            const messageDiv = document.getElementById('messagePasante');
-            const loadingDiv = document.getElementById('loadingPasante');
-
-            if (!username || !password) {
-                messageDiv.className = 'message error';
-                messageDiv.textContent = 'Por favor completa todos los campos.';
+            if (!identifier || !password) {
+                showLoginMessage("Por favor completa todos los campos.");
                 return;
             }
 
-            setFormSubmitting('pasanteLoginForm', loadingDiv, true);
+            submitButton.disabled = true;
+            loading.classList.add("active");
 
             try {
-                // Buscar pasante por username
+                const auth = firebase.auth();
                 const db = firebase.firestore();
-                const snapshot = await db.collection('pasantes')
-                    .where('username', '==', username)
-                    .get();
+                let email = identifier.includes("@") ? identifier.toLowerCase() : "";
+                let profile = null;
+                let tipo = "";
 
-                if (snapshot.empty) {
-                    messageDiv.className = 'message error';
-                    messageDiv.textContent = 'Usuario o contraseña incorrectos.';
-                    loadingDiv.classList.remove('active');
-                    return;
-                }
-
-                const pasanteData = snapshot.docs[0].data();
-                const email = pasanteData.email;
-
-                // Intentar autenticar con Firebase Auth
-                const auth = firebase.auth();
-                try {
-                    await auth.signInWithEmailAndPassword(email, password);
-
-                    // Guardar datos en sessionStorage
-                    sessionStorage.setItem('usuario', JSON.stringify({
-                        uid: pasanteData.uid,
-                        tipo: 'pasante',
-                        ...pasanteData
-                    }));
-
-                    messageDiv.className = 'message success';
-                    messageDiv.textContent = '¡Inicio de sesión exitoso! Redirigiendo...';
-                    
-                    setTimeout(() => {
-                        window.location.href = 'principal.html';
-                    }, 1500);
-
-                } catch (authError) {
-                    messageDiv.className = 'message error';
-                    messageDiv.textContent = 'Usuario o contraseña incorrectos.';
-                }
-            } catch (error) {
-                messageDiv.className = 'message error';
-                messageDiv.textContent = 'Error en el inicio de sesión: ' + error.message;
-                console.error('Error:', error);
-            } finally {
-                setFormSubmitting('pasanteLoginForm', loadingDiv, false);
-            }
-        });
-
-        // Manejar login de empresa
-        document.getElementById('empresaLoginForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-
-            const email = document.getElementById('empresaEmail').value.trim();
-            const password = document.getElementById('empresaPassword').value;
-            const messageDiv = document.getElementById('messageEmpresa');
-            const loadingDiv = document.getElementById('loadingEmpresa');
-
-            if (!email || !password) {
-                messageDiv.className = 'message error';
-                messageDiv.textContent = 'Por favor completa todos los campos.';
-                return;
-            }
-
-            setFormSubmitting('empresaLoginForm', loadingDiv, true);
-
-            try {
-                // Intentar autenticar con Firebase Auth
-                const auth = firebase.auth();
-                const userCredential = await auth.signInWithEmailAndPassword(email, password);
-
-                if (!userCredential.user.emailVerified) {
-                    try {
-                        await userCredential.user.sendEmailVerification();
-                        messageDiv.textContent = 'Verificá tu correo para activar la cuenta. Te reenviamos el enlace.';
-                    } catch (verificationError) {
-                        messageDiv.textContent = 'La cuenta todavía no está verificada. Revisá tu correo o intentá reenviar el enlace más tarde.';
+                if (!email) {
+                    for (const [collection, role, lookupField] of [
+                        ["pasantes", "pasante", "username"],
+                        ["profesores", "profesor", "username"],
+                        ["empresas", "empresa", "nombre"]
+                    ]) {
+                        const snapshot = await db.collection(collection).where(lookupField, "==", identifier).limit(1).get();
+                        if (!snapshot.empty) {
+                            const doc = snapshot.docs[0];
+                            profile = { uid: doc.id, ...doc.data() };
+                            email = profile.email || "";
+                            tipo = role;
+                            break;
+                        }
                     }
-                    messageDiv.className = 'message error';
-                    await auth.signOut();
-                    return;
-                }
-
-                // Buscar datos de la empresa en Firestore
-                const db = firebase.firestore();
-                const doc = await db.collection('empresas').doc(userCredential.user.uid).get();
-
-                if (!doc.exists) {
-                    messageDiv.className = 'message error';
-                    messageDiv.textContent = 'Datos de empresa no encontrados.';
-                    loadingDiv.classList.remove('active');
-                    return;
-                }
-
-                const empresaData = doc.data();
-
-                // Guardar datos en sessionStorage
-                sessionStorage.setItem('usuario', JSON.stringify({
-                    uid: userCredential.user.uid,
-                    tipo: 'empresa',
-                    ...empresaData
-                }));
-
-                messageDiv.className = 'message success';
-                messageDiv.textContent = '¡Inicio de sesión exitoso! Redirigiendo...';
-                
-                setTimeout(() => {
-                    window.location.href = 'principal.html';
-                }, 1500);
-
-            } catch (error) {
-                messageDiv.className = 'message error';
-                if (error.code === 'auth/user-not-found') {
-                    messageDiv.textContent = 'Email no encontrado.';
-                } else if (error.code === 'auth/wrong-password') {
-                    messageDiv.textContent = 'Contraseña incorrecta.';
+                    if (!email) throw new Error("Usuario no encontrado.");
                 } else {
-                    messageDiv.textContent = 'Error en el inicio de sesión: ' + error.message;
+                    for (const [collection, role] of [["pasantes", "pasante"], ["profesores", "profesor"], ["empresas", "empresa"]]) {
+                        const snapshot = await db.collection(collection).where("email", "==", email).limit(1).get();
+                        if (!snapshot.empty) {
+                            const doc = snapshot.docs[0];
+                            profile = { uid: doc.id, ...doc.data() };
+                            tipo = role;
+                            break;
+                        }
+                    }
                 }
-                console.error('Error:', error);
+
+                const credential = await auth.signInWithEmailAndPassword(email, password);
+
+                // La identificación por UID es la fuente principal: no depende de búsquedas por correo.
+                if (!tipo) {
+                    const collections = [["empresas", "empresa"], ["pasantes", "pasante"], ["profesores", "profesor"]];
+                    for (const [collection, role] of collections) {
+                        const doc = await db.collection(collection).doc(credential.user.uid).get();
+                        if (doc.exists) {
+                            profile = { uid: doc.id, ...doc.data(), ...(profile || {}) };
+                            tipo = role;
+                            break;
+                        }
+                    }
+                }
+
+                // Si ya teníamos el perfil por usuario/correo, usarlo para confirmar su colección por UID.
+                if (tipo && !profile) {
+                    const collection = tipo === "profesor" ? "profesores" : tipo === "empresa" ? "empresas" : "pasantes";
+                    const doc = await db.collection(collection).doc(credential.user.uid).get();
+                    if (doc.exists) profile = { uid: doc.id, ...doc.data() };
+                }
+
+                if (!tipo) {
+                    throw new Error("Firebase encontró la cuenta, pero falta el perfil. Volvé a Registro, elegí Profesor y completá los datos con esta misma Gmail para reparar la cuenta.");
+                }
+
+                if (!credential.user.emailVerified) {
+                    await credential.user.sendEmailVerification();
+                    await auth.signOut();
+                    throw new Error("Confirmá tu correo antes de ingresar. Te enviamos el enlace nuevamente.");
+                }
+
+                sessionStorage.setItem("usuario", JSON.stringify({ ...(profile || {}), uid: credential.user.uid, tipo }));
+                showLoginMessage("¡Inicio de sesión exitoso! Redirigiendo...", "success");
+                setTimeout(() => { window.location.href = "principal.html"; }, 1500);
+            } catch (error) {
+                const messages = {
+                    "auth/user-not-found": "Usuario o correo no encontrado.",
+                    "auth/wrong-password": "Usuario o contraseña incorrectos.",
+                    "auth/invalid-credential": "Usuario, correo o contraseña incorrectos."
+                };
+                showLoginMessage(messages[error.code] || error.message || "No se pudo iniciar sesión.");
             } finally {
-                setFormSubmitting('empresaLoginForm', loadingDiv, false);
+                submitButton.disabled = false;
+                loading.classList.remove("active");
             }
         });
     </script>

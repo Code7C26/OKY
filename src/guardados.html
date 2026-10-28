@@ -200,6 +200,66 @@
             renderSavedInternships();
         }
 
+        async function loadTeacherSavedInternships(profesor) {
+            document.querySelector('h1').textContent = 'Pasantías guardadas por mis alumnos';
+            savedStatus.textContent = 'Buscando alumnos vinculados...';
+            const teacherId = (profesor.codigo || profesor.idProfesor || '').toUpperCase();
+            if (!teacherId) {
+                savedGrid.hidden = true;
+                savedStatus.className = 'empty-state';
+                savedStatus.textContent = 'Tu perfil no tiene un ID de profesor disponible. Volvé a iniciar sesión o recuperá tu perfil.';
+                return;
+            }
+            const studentsSnapshot = await firebase.firestore().collection('pasantes')
+                .where('profesorId', '==', teacherId).get();
+
+            const grouped = [];
+            for (const studentDoc of studentsSnapshot.docs) {
+                const student = studentDoc.data();
+                const savedSnapshot = await studentDoc.ref.collection('guardadas').get();
+                savedSnapshot.forEach(savedDoc => {
+                    grouped.push({
+                        id: `${studentDoc.id}_${savedDoc.id}`,
+                        studentId: studentDoc.id,
+                        studentName: student.nombre || student.username || 'Pasante',
+                        data: savedDoc.data()
+                    });
+                });
+            }
+
+            if (!grouped.length) {
+                savedGrid.hidden = true;
+                savedStatus.className = 'empty-state';
+                savedStatus.textContent = 'Todavía no hay pasantías guardadas por los alumnos vinculados con tu ID.';
+                return;
+            }
+
+            savedStatus.hidden = true;
+            savedGrid.hidden = false;
+            savedGrid.innerHTML = grouped.map(({ id, studentId, studentName, data }) => {
+                const image = normalizeImageUrl((Array.isArray(data.images) && data.images[0]) || data.image) || 'IMG/img1.jpg';
+                return `<article class="saved-card">
+                    <img src="${escapeHtml(image)}" alt="${escapeHtml(data.title || 'Foto de pasantía')}" loading="lazy">
+                    <div class="saved-card-content">
+                        <h2>${escapeHtml(data.title || 'Sin título')}</h2>
+                        <p><strong>Alumno:</strong> ${escapeHtml(studentName)} <small>(ID: ${escapeHtml(studentId)})</small></p>
+                        <p><strong>${escapeHtml(data.company || 'Empresa no especificada')}</strong> · ${escapeHtml(formatLocation(data.location))}</p>
+                        <p>Duración: ${escapeHtml(data.duration || data.duracion || 'No especificada')}</p>
+                        <p>${escapeHtml(data.detailedDescription || data.descripcionDetallada || data.description || 'Sin descripción')}</p>
+                        <button type="button" data-contact-company="${escapeHtml(data.company || '')}">Contactar a la empresa</button>
+                    </div>
+                </article>`;
+            }).join('');
+        }
+
+        savedGrid.addEventListener('click', event => {
+            const contactButton = event.target.closest('[data-contact-company]');
+            if (contactButton) {
+                const company = contactButton.dataset.contactCompany;
+                alert(company ? `Podés comunicarte con la empresa: ${company}` : 'Esta pasantía no informa el nombre de la empresa.');
+            }
+        });
+
         savedGrid.addEventListener('click', async event => {
             const button = event.target.closest('[data-remove-saved]');
             if (!button) return;
@@ -228,11 +288,19 @@
                 return;
             }
             try {
+                const teacherProfile = await firebase.firestore().collection('profesores').doc(user.uid).get();
+                if (teacherProfile.exists) {
+                    savedStatus.hidden = false;
+                    savedStatus.className = 'status';
+                    await loadTeacherSavedInternships({ uid: user.uid, ...teacherProfile.data() });
+                    return;
+                }
+
                 const profile = await firebase.firestore().collection('pasantes').doc(user.uid).get();
                 if (!profile.exists) {
                     savedGrid.hidden = true;
                     savedStatus.className = 'status';
-                    savedStatus.textContent = 'Esta sección está disponible para cuentas de pasante.';
+                    savedStatus.textContent = 'Esta sección está disponible para cuentas de pasante o profesor.';
                     return;
                 }
                 savedStatus.hidden = false;
