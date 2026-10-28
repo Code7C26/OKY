@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -10,6 +11,7 @@
             src: url('fonts/TwCenMtCondensedExtraBold.ttf') format('truetype');
             font-weight: bold;
         }
+
         * {
             margin: 0;
             padding: 0;
@@ -65,9 +67,10 @@
             cursor: pointer;
             transition: all 0.3s ease;
         }
+
         .type-card:hover {
             transform: translateY(-5px);
-            box-shadow: 0px 8px 16px rgba(0,0,0,0.15);
+            box-shadow: 0px 8px 16px rgba(0, 0, 0, 0.15);
             border-color: #F87575;
         }
 
@@ -103,7 +106,7 @@
             background-color: white;
             border-radius: 15px;
             padding: 40px;
-            box-shadow: 0px 4px 15px rgba(0,0,0,0.1);
+            box-shadow: 0px 4px 15px rgba(0, 0, 0, 0.1);
             width: 100%;
             max-width: 400px;
             display: none;
@@ -119,6 +122,7 @@
                 opacity: 0;
                 transform: translateY(10px);
             }
+
             to {
                 opacity: 1;
                 transform: translateY(0);
@@ -316,14 +320,17 @@
         <form id="loginForm">
             <div class="form-group">
                 <label for="loginIdentifier">Usuario o correo electrónico</label>
-                <input type="text" id="loginIdentifier" name="identifier" required autocomplete="username" placeholder="Tu usuario o correo">
+                <input type="text" id="loginIdentifier" name="identifier" required autocomplete="username"
+                    placeholder="Tu usuario o correo">
             </div>
 
             <div class="form-group">
                 <label for="loginPassword">Contraseña</label>
                 <div class="password-field">
-                    <input type="password" id="loginPassword" name="password" required autocomplete="current-password" placeholder="Tu contraseña">
-                    <button type="button" class="toggle-password" data-password-target="loginPassword" aria-label="Mostrar contraseña" title="Mostrar contraseña">👁</button>
+                    <input type="password" id="loginPassword" name="password" required autocomplete="current-password"
+                        placeholder="Tu contraseña">
+                    <button type="button" class="toggle-password" data-password-target="loginPassword"
+                        aria-label="Mostrar contraseña" title="Mostrar contraseña">👁</button>
                 </div>
             </div>
 
@@ -382,74 +389,61 @@
                 let profile = null;
                 let tipo = "";
 
+                // Búsqueda por username si no ingresó email
                 if (!email) {
-                    for (const [collection, role, lookupField] of [
+                    const collectionsToSearch = [
                         ["pasantes", "pasante", "username"],
                         ["profesores", "profesor", "username"],
                         ["empresas", "empresa", "nombre"]
-                    ]) {
-                        const snapshot = await db.collection(collection).where(lookupField, "==", identifier).limit(1).get();
-                        if (!snapshot.empty) {
-                            const doc = snapshot.docs[0];
-                            profile = { uid: doc.id, ...doc.data() };
-                            email = profile.email || "";
-                            tipo = role;
-                            break;
-                        }
-                    }
-                    if (!email) throw new Error("Usuario no encontrado.");
-                } else {
-                    for (const [collection, role] of [["pasantes", "pasante"], ["profesores", "profesor"], ["empresas", "empresa"]]) {
-                        const snapshot = await db.collection(collection).where("email", "==", email).limit(1).get();
-                        if (!snapshot.empty) {
-                            const doc = snapshot.docs[0];
-                            profile = { uid: doc.id, ...doc.data() };
-                            tipo = role;
-                            break;
+                    ];
+
+                    for (const [collection, role, lookupField] of collectionsToSearch) {
+                        try {
+                            const snapshot = await db.collection(collection)
+                                .where(lookupField, "==", identifier)
+                                .limit(1)
+                                .get();
+
+                            if (!snapshot.empty) {
+                                const doc = snapshot.docs[0];
+                                profile = { uid: doc.id, ...doc.data() };
+                                email = profile.email || "";
+                                tipo = role;
+                                break;
+                            }
+                        } catch (err) {
+                            console.warn(`Error buscando en ${collection}:`, err);
                         }
                     }
                 }
 
+                // FRENO DE SEGURIDAD: Si no encontró el email por username, FRENAR AQUÍ
+                // No llamamos a Auth para no gatillar el bloqueo 'too-many-requests'
+                if (!email) {
+                    showLoginMessage("El nombre de usuario no existe o las reglas de base de datos no permiten leerlo.");
+                    return;
+                }
+
+                // Intento de autenticación en Firebase Auth con el mail encontrado
                 const credential = await auth.signInWithEmailAndPassword(email, password);
 
-                // La identificación por UID es la fuente principal: no depende de búsquedas por correo.
-                if (!tipo) {
-                    const collections = [["empresas", "empresa"], ["pasantes", "pasante"], ["profesores", "profesor"]];
-                    for (const [collection, role] of collections) {
-                        const doc = await db.collection(collection).doc(credential.user.uid).get();
-                        if (doc.exists) {
-                            profile = { uid: doc.id, ...doc.data(), ...(profile || {}) };
-                            tipo = role;
-                            break;
-                        }
-                    }
-                }
-
-                // Si ya teníamos el perfil por usuario/correo, usarlo para confirmar su colección por UID.
-                if (tipo && !profile) {
-                    const collection = tipo === "profesor" ? "profesores" : tipo === "empresa" ? "empresas" : "pasantes";
-                    const doc = await db.collection(collection).doc(credential.user.uid).get();
-                    if (doc.exists) profile = { uid: doc.id, ...doc.data() };
-                }
-
-                if (!tipo) {
-                    throw new Error("Firebase encontró la cuenta, pero falta el perfil. Volvé a Registro, elegí Profesor y completá los datos con esta misma Gmail para reparar la cuenta.");
-                }
-
+                // Si la cuenta requiere verificación por mail
                 if (!credential.user.emailVerified) {
                     await credential.user.sendEmailVerification();
                     await auth.signOut();
                     throw new Error("Confirmá tu correo antes de ingresar. Te enviamos el enlace nuevamente.");
                 }
 
-                sessionStorage.setItem("usuario", JSON.stringify({ ...(profile || {}), uid: credential.user.uid, tipo }));
+                sessionStorage.setItem("usuario", JSON.stringify({ ...(profile || {}), uid: credential.user.uid, tipo: tipo || "pasante" }));
                 showLoginMessage("¡Inicio de sesión exitoso! Redirigiendo...", "success");
                 setTimeout(() => { window.location.href = "principal.html"; }, 1500);
+
             } catch (error) {
                 const messages = {
                     "auth/user-not-found": "Usuario o correo no encontrado.",
-                    "auth/wrong-password": "Usuario o contraseña incorrectos.",
-                    "auth/invalid-credential": "Usuario, correo o contraseña incorrectos."
+                    "auth/wrong-password": "Contraseña incorrecta.",
+                    "auth/invalid-credential": "Usuario o contraseña incorrectos.",
+                    "auth/too-many-requests": "Demasiados intentos fallidos. Por seguridad, espera unos minutos antes de intentar ingresar nuevamente."
                 };
                 showLoginMessage(messages[error.code] || error.message || "No se pudo iniciar sesión.");
             } finally {
@@ -461,4 +455,5 @@
 
 </body>
 <script src="theme.js"></script>
+
 </html>
