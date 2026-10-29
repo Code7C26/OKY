@@ -1,3 +1,31 @@
+.notification-student-link {
+    align-items: center;
+    display: flex;
+    gap: 11px;
+}
+
+.notification-avatar {
+    border-radius: 50%;
+    flex: 0 0 48px;
+    height: 48px;
+    object-fit: cover;
+    width: 48px;
+}
+
+.notification-avatar-fallback {
+    align-items: center;
+    background: #429ea6;
+    color: #fff;
+    display: flex;
+    font-size: 20px;
+    font-weight: 700;
+    justify-content: center;
+}
+
+.notification-copy {
+    min-width: 0;
+}
+
 @font-face {
     font-family: 'TwCenMTCondensedExtraBold';
     src: url('fonts/TwCenMtCondensedExtraBold.ttf') format('truetype');

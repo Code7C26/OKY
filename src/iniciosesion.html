@@ -188,6 +188,13 @@
             padding: 4px;
         }
 
+        .toggle-password svg {
+            display: block;
+            height: 20px;
+            pointer-events: none;
+            width: 20px;
+        }
+
         .toggle-password:focus-visible {
             outline: 2px solid #F87575;
             outline-offset: 2px;
@@ -330,7 +337,12 @@
                     <input type="password" id="loginPassword" name="password" required autocomplete="current-password"
                         placeholder="Tu contraseña">
                     <button type="button" class="toggle-password" data-password-target="loginPassword"
-                        aria-label="Mostrar contraseña" title="Mostrar contraseña">👁</button>
+                        aria-label="Mostrar contraseña" title="Mostrar contraseña">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M2.5 12s3.5-5 9.5-5 9.5 5 9.5 5-3.5 5-9.5 5-9.5-5-9.5-5Z"></path>
+                            <circle cx="12" cy="12" r="2.5"></circle>
+                        </svg>
+                    </button>
                 </div>
             </div>
 
@@ -350,14 +362,36 @@
     <script src="./firebase-config.js"></script>
 
     <script>
+        const passwordOpenIcon = `
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2.5 12s3.5-5 9.5-5 9.5 5 9.5 5-3.5 5-9.5 5-9.5-5-9.5-5Z"></path>
+                <circle cx="12" cy="12" r="2.5"></circle>
+            </svg>`;
+        const passwordClosedIcon = `
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 12c2.5 2.5 5.5 3.8 9 3.8s6.5-1.3 9-3.8"></path>
+                <path d="M6.5 14.5 5 17"></path>
+                <path d="M10 16l-.5 2.5"></path>
+                <path d="M17.5 14.5 19 17"></path>
+                <path d="M14 16l.5 2.5"></path>
+            </svg>`;
+
         document.querySelectorAll(".toggle-password").forEach((button) => {
+            button.addEventListener("mousedown", event => event.preventDefault());
             button.addEventListener("click", () => {
                 const input = document.getElementById(button.dataset.passwordTarget);
-                const showing = input.type === "text";
-                input.type = showing ? "password" : "text";
-                button.textContent = showing ? "👁" : "🙈";
-                button.setAttribute("aria-label", showing ? "Mostrar contraseña" : "Ocultar contraseña");
-                button.title = showing ? "Mostrar contraseña" : "Ocultar contraseña";
+                if (!input) return;
+                const selectionStart = input.selectionStart;
+                const selectionEnd = input.selectionEnd;
+                const willShow = input.type === "password";
+                input.type = willShow ? "text" : "password";
+                button.innerHTML = willShow ? passwordClosedIcon : passwordOpenIcon;
+                button.setAttribute("aria-label", willShow ? "Ocultar contraseña" : "Mostrar contraseña");
+                button.title = willShow ? "Ocultar contraseña" : "Mostrar contraseña";
+                input.focus({ preventScroll: true });
+                if (selectionStart !== null && selectionEnd !== null) {
+                    input.setSelectionRange(selectionStart, selectionEnd);
+                }
             });
         });
 

@@ -105,6 +105,7 @@
         .photo-upload-trigger input { height: 1px; opacity: 0; overflow: hidden; position: absolute; width: 1px; }
         .profile-identity { min-width: 0; }
         .teacher-id-card { align-items: center; background: rgba(66, 158, 166, .08); border: 1px solid var(--line); border-radius: 10px; display: flex; gap: 12px; justify-content: space-between; margin-top: 12px; max-width: 420px; padding: 10px 12px; }
+        .teacher-id-card[hidden] { display: none !important; }
         .teacher-id-copy { min-width: 0; }
         .teacher-id-copy span { color: var(--muted); display: block; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
         .teacher-id-copy strong { color: var(--ink); display: block; font-family: monospace; font-size: 16px; letter-spacing: .04em; margin-top: 2px; overflow-wrap: anywhere; }
@@ -780,8 +781,31 @@
                     message.textContent = 'El ID no existe. Revisalo e intentá nuevamente.';
                     return;
                 }
-                await firebase.firestore().collection('pasantes').doc(currentUser.uid)
-                    .set({ profesorId: teacherId }, { merge: true });
+                const teacherDocument = snapshot.docs[0];
+                const studentDocument = await firebase.firestore().collection('pasantes').doc(currentUser.uid).get();
+                const studentProfile = studentDocument.data() || {};
+                const studentName = studentProfile.nombre || studentProfile.username || currentUser.displayName || 'Un alumno';
+                const studentPhoto = studentProfile.fotoPerfilUrl || studentProfile.foto || currentUser.photoURL || '';
+
+                await firebase.firestore().runTransaction(async transaction => {
+                    transaction.set(firebase.firestore().collection('pasantes').doc(currentUser.uid), {
+                        profesorId: teacherId,
+                        profesorUid: teacherDocument.id,
+                        fechaVinculacion: firebase.firestore.FieldValue.serverTimestamp()
+                    }, { merge: true });
+                    transaction.set(firebase.firestore().collection('profesores').doc(teacherDocument.id)
+                        .collection('notificaciones').doc(), {
+                        tipo: 'alumno_vinculado',
+                        alumnoId: currentUser.uid,
+                        alumnoNombre: studentName,
+                        alumnoFotoUrl: studentPhoto,
+                        profesorId: teacherDocument.id,
+                        profesorUid: teacherDocument.id,
+                        mensaje: `${studentName} se ha vinculado a tu cuenta`,
+                        fecha: firebase.firestore.FieldValue.serverTimestamp(),
+                        leida: false
+                    });
+                });
                 message.className = 'success';
                 message.textContent = 'Cuenta vinculada correctamente con tu profesor.';
             } catch (error) {
@@ -800,7 +824,7 @@
             button.disabled = true;
             try {
                 await firebase.firestore().collection('pasantes').doc(currentUser.uid)
-                    .set({ profesorId: '' }, { merge: true });
+                    .set({ profesorId: '', profesorUid: '' }, { merge: true });
                 get('studentTeacherId').value = '';
                 button.textContent = 'Vincular';
                 button.onclick = linkStudentWithTeacher;
@@ -910,11 +934,13 @@
                 const teacherId = profile.codigo || profile.idProfesor || profile.id || '';
                 get('teacherIdValue').textContent = teacherId || 'No disponible';
                 teacherIdCard.hidden = false;
+                teacherIdCard.style.removeProperty('display');
                 get('teacherIdMessage').textContent = '';
                 get('copyTeacherIdButton').disabled = !teacherId;
                 get('copyTeacherIdButton').onclick = () => copyTeacherId(teacherId);
             } else {
                 teacherIdCard.hidden = true;
+                teacherIdCard.style.display = 'none';
             }
 
             const studentTeacherCard = get('studentTeacherCard');
@@ -1772,7 +1798,8 @@
                     get('roleBadge').hidden = false;
                     get('accountLabel').textContent = currentRole === 'profesor'
                         ? 'Cuenta de profesor'
-                        : currentRole === 'pasante' ? 'Cuenta de pasante' : 'Cuenta de empresa';
+                        : currentRole === 'pasante' ? 'Cuenta de pasante'
+                        : currentRole === 'estudiante' ? 'Cuenta de alumno' : 'Cuenta de empresa';
                     get('cvUploadCard').classList.toggle('hidden', currentRole !== 'pasante');
                     get('experiencePhotosCard').classList.toggle('hidden', currentRole !== 'pasante');
                     get('welcome').textContent = `Hola, ${profile.data.nombre || user.email || 'bienvenido/a'}.`;

@@ -170,6 +170,46 @@
             box-shadow: 0 0 5px rgba(42, 83, 185, 0.3);
         }
 
+        .password-field {
+            position: relative;
+        }
+
+        .password-field input[type="password"],
+        .password-field input[type="text"] {
+            width: 100%;
+            padding-right: 52px;
+        }
+
+        .toggle-password {
+            align-items: center;
+            background: transparent;
+            border: 0;
+            color: #2A53B9;
+            cursor: pointer;
+            display: flex;
+            height: 36px;
+            justify-content: center;
+            padding: 0;
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 36px;
+        }
+
+        .toggle-password svg {
+            display: block;
+            height: 20px;
+            pointer-events: none;
+            width: 20px;
+        }
+
+        .toggle-password:focus-visible {
+            border-radius: 6px;
+            outline: 2px solid #F87575;
+            outline-offset: 1px;
+        }
+
         .form-group textarea {
             resize: vertical;
             min-height: 80px;
@@ -869,8 +909,51 @@
             }
         }
 
+        function setupPasswordToggles() {
+            const openIcon = `
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M2.5 12s3.5-5 9.5-5 9.5 5 9.5 5-3.5 5-9.5 5-9.5-5-9.5-5Z"></path>
+                    <circle cx="12" cy="12" r="2.5"></circle>
+                </svg>`;
+            const closedIcon = `
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 12c2.5 2.5 5.5 3.8 9 3.8s6.5-1.3 9-3.8"></path>
+                    <path d="M6.5 14.5 5 17"></path><path d="M10 16l-.5 2.5"></path>
+                    <path d="M17.5 14.5 19 17"></path><path d="M14 16l.5 2.5"></path>
+                </svg>`;
+
+            document.querySelectorAll('.form-group input[type="password"]').forEach(input => {
+                const wrapper = document.createElement('div');
+                wrapper.className = 'password-field';
+                input.before(wrapper);
+                wrapper.appendChild(input);
+
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'toggle-password';
+                button.setAttribute('aria-label', 'Mostrar contraseña');
+                button.title = 'Mostrar contraseña';
+                button.innerHTML = openIcon;
+                wrapper.appendChild(button);
+
+                button.addEventListener('mousedown', event => event.preventDefault());
+                button.addEventListener('click', () => {
+                    const selectionStart = input.selectionStart;
+                    const selectionEnd = input.selectionEnd;
+                    const willShow = input.type === 'password';
+                    input.type = willShow ? 'text' : 'password';
+                    button.innerHTML = willShow ? closedIcon : openIcon;
+                    button.setAttribute('aria-label', willShow ? 'Ocultar contraseña' : 'Mostrar contraseña');
+                    button.title = willShow ? 'Ocultar contraseña' : 'Mostrar contraseña';
+                    input.focus({ preventScroll: true });
+                    if (selectionStart !== null && selectionEnd !== null) input.setSelectionRange(selectionStart, selectionEnd);
+                });
+            });
+        }
+
         // Cargar campos cuando la página se carga
         window.addEventListener('DOMContentLoaded', loadCampos);
+        window.addEventListener('DOMContentLoaded', setupPasswordToggles);
 
         // Seleccionar tipo de usuario
         function selectType(type) {
@@ -956,13 +1039,16 @@
                 return;
             }
 
+            let profesorDocument = null;
             if (profesorId) {
-                const profesores = await firebase.firestore().collection('profesores').where('codigo', '==', profesorId).limit(1).get();
+                const profesores = await firebase.firestore().collection('profesores')
+                    .where('codigo', '==', profesorId).limit(1).get();
                 if (profesores.empty) {
                     messageDiv.className = 'message error';
                     messageDiv.textContent = 'El ID de profesor no existe. Revisalo o dejá el campo vacío.';
                     return;
                 }
+                profesorDocument = profesores.docs[0];
             }
 
             try {
@@ -970,16 +1056,34 @@
                 const userCredential = await auth.createUserWithEmailAndPassword(email, password);
 
                 const db = firebase.firestore();
-                await db.collection('pasantes').doc(userCredential.user.uid).set({
-                    uid: userCredential.user.uid,
-                    nombre: nombre,
-                    username: username,
-                    campos: selectedCampos,
-                    campo: selectedCampos.join(', '),
-                    profesorId: profesorId || '',
-                    email,
-                    fechaRegistro: new Date(),
-                    tipo: 'pasante'
+                await db.runTransaction(async transaction => {
+                    transaction.set(db.collection('pasantes').doc(userCredential.user.uid), {
+                        uid: userCredential.user.uid,
+                        nombre: nombre,
+                        username: username,
+                        campos: selectedCampos,
+                        campo: selectedCampos.join(', '),
+                        profesorId: profesorId || '',
+                        profesorUid: profesorDocument ? profesorDocument.id : '',
+                        fechaVinculacion: profesorDocument ? firebase.firestore.FieldValue.serverTimestamp() : null,
+                        email,
+                        fechaRegistro: new Date(),
+                        tipo: 'pasante'
+                    });
+                    if (profesorDocument) {
+                        transaction.set(db.collection('profesores').doc(profesorDocument.id)
+                            .collection('notificaciones').doc(), {
+                            tipo: 'alumno_vinculado',
+                            alumnoId: userCredential.user.uid,
+                            alumnoNombre: nombre,
+                            alumnoFotoUrl: '',
+                            profesorId: profesorDocument.id,
+                            profesorUid: profesorDocument.id,
+                            mensaje: `${nombre} se ha vinculado a tu cuenta`,
+                            fecha: firebase.firestore.FieldValue.serverTimestamp(),
+                            leida: false
+                        });
+                    }
                 });
 
                 await userCredential.user.sendEmailVerification();

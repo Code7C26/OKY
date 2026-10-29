@@ -55,6 +55,32 @@
         .status, .empty-state { background: var(--card); border: 1px solid var(--line); border-radius: 10px; color: var(--muted); padding: 20px; }
         .status a, .empty-state a { color: var(--blue); font-weight: 700; }
         [hidden] { display: none !important; }
+        .teacher-lists { display: grid; gap: 24px; }
+        .student-list-section { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 20px; }
+        .student-list-header { align-items: center; display: flex; gap: 12px; justify-content: space-between; margin-bottom: 16px; }
+        .student-list-header h2 { color: var(--blue); font-family: 'TwCenMTCondensedExtraBold', Arial, sans-serif; font-size: 28px; margin: 0; }
+        .list-count { color: var(--muted); font-size: 13px; }
+        .list-students { display: grid; gap: 18px; }
+        .student-saved-group { border-top: 1px solid var(--line); padding-top: 16px; }
+        .student-saved-group:first-child { border-top: 0; padding-top: 0; }
+        .student-saved-header { align-items: center; display: flex; justify-content: space-between; margin-bottom: 10px; }
+        .student-saved-header h3 { font-size: 18px; margin: 0; }
+        .student-saved-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+        .edit-list-button { background: transparent; border: 1px solid var(--line); color: var(--ink); margin: 0; }
+        .edit-list-button:hover { background: var(--paper); }
+        .create-list-fab { align-items: center; bottom: 28px; display: flex; height: 58px; justify-content: center; position: fixed; right: 28px; width: 58px; border-radius: 50%; font-size: 38px; line-height: 1; margin: 0; padding: 0; z-index: 50; box-shadow: 0 10px 24px rgba(12, 24, 54, .22); }
+        .create-list-modal[hidden] { display: none; }
+        .create-list-modal { align-items: center; background: rgba(12, 24, 54, .42); display: flex; inset: 0; justify-content: center; position: fixed; z-index: 100; }
+        .list-dialog { background: var(--card); border-radius: 14px; max-height: 82vh; max-width: 520px; overflow: auto; padding: 22px; width: calc(100% - 32px); }
+        .list-dialog h2 { color: var(--blue); margin-top: 0; }
+        .list-dialog label { color: var(--ink); display: block; font-weight: 700; margin-bottom: 8px; }
+        .list-name-input { border: 1px solid var(--line); border-radius: 8px; color: var(--ink); background: var(--card); padding: 11px 12px; width: 100%; }
+        .student-checks { display: grid; gap: 8px; margin: 18px 0; }
+        .student-check { align-items: center; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; display: flex; gap: 10px; padding: 10px 12px; }
+        .student-check input { accent-color: var(--teal); }
+        .dialog-actions { display: flex; gap: 10px; justify-content: flex-end; }
+        .dialog-actions .secondary { background: var(--paper); border: 1px solid var(--line); color: var(--ink); }
+        .dialog-actions .danger { background: transparent; border: 1px solid #d9534f; color: #d9534f; margin-right: auto; }
 
         @media (max-width: 520px) {
             .topbar { align-items: flex-start; flex-direction: column; gap: 12px; padding: 16px 22px; }
@@ -118,6 +144,21 @@
         <h1>Pasantías guardadas</h1>
         <p class="status" id="savedStatus" role="status" aria-live="polite">Cargando tus pasantías guardadas...</p>
         <section id="savedGrid" class="saved-grid" aria-label="Pasantías guardadas" hidden></section>
+        <section id="teacherLists" class="teacher-lists" aria-label="Listas de alumnos" hidden></section>
+        <button id="createListFab" class="create-list-fab" type="button" aria-label="Crear nueva lista" title="Crear nueva lista" hidden>+</button>
+        <section id="createListModal" class="create-list-modal" role="dialog" aria-modal="true" aria-labelledby="listDialogTitle" hidden>
+            <form id="listForm" class="list-dialog">
+                <h2 id="listDialogTitle">Nueva lista</h2>
+                <label for="listNameInput">Nombre de la lista</label>
+                <input id="listNameInput" class="list-name-input" type="text" maxlength="60" required placeholder="Ej.: 5.º A">
+                <div id="studentChecks" class="student-checks"></div>
+                <div class="dialog-actions">
+                    <button id="deleteListButton" class="danger" type="button" hidden>Eliminar lista</button>
+                    <button id="cancelListButton" class="secondary" type="button">Cancelar</button>
+                    <button id="saveListButton" type="submit">Guardar lista</button>
+                </div>
+            </form>
+        </section>
     </main>
 
     <script src="https://www.gstatic.com/firebasejs/13.0.0/firebase-app-compat.js"></script>
@@ -131,6 +172,9 @@
         const savedGrid = document.getElementById('savedGrid');
         let currentUser = null;
         let savedInternships = [];
+        let teacherStudents = new Map();
+        let studentLists = [];
+        let editingListId = '';
 
         function escapeHtml(value) {
             return String(value ?? '').replace(/[&<>"']/g, character => ({
@@ -203,54 +247,174 @@
         async function loadTeacherSavedInternships(profesor) {
             document.querySelector('h1').textContent = 'Pasantías guardadas por mis alumnos';
             savedStatus.textContent = 'Buscando alumnos vinculados...';
-            const teacherId = (profesor.codigo || profesor.idProfesor || '').toUpperCase();
-            if (!teacherId) {
+            const teacherId = String(profesor.codigo || profesor.idProfesor || profesor.id || '').trim().toUpperCase();
+            const teacherUid = profesor.uid || currentUser.uid;
+            if (!teacherId && !teacherUid) {
                 savedGrid.hidden = true;
                 savedStatus.className = 'empty-state';
                 savedStatus.textContent = 'Tu perfil no tiene un ID de profesor disponible. Volvé a iniciar sesión o recuperá tu perfil.';
                 return;
             }
-            const studentsSnapshot = await firebase.firestore().collection('pasantes')
-                .where('profesorId', '==', teacherId).get();
 
-            const grouped = [];
-            for (const studentDoc of studentsSnapshot.docs) {
+            teacherStudents = new Map();
+            const allStudentsSnapshot = await firebase.firestore().collection('pasantes').get();
+            allStudentsSnapshot.forEach(studentDoc => {
                 const student = studentDoc.data();
-                const savedSnapshot = await studentDoc.ref.collection('guardadas').get();
-                savedSnapshot.forEach(savedDoc => {
-                    grouped.push({
-                        id: `${studentDoc.id}_${savedDoc.id}`,
-                        studentId: studentDoc.id,
-                        studentName: student.nombre || student.username || 'Pasante',
-                        data: savedDoc.data()
+                const linkedUid = String(student.profesorUid || '').trim();
+                const linkedId = String(student.profesorId || '').trim().toUpperCase();
+                if (linkedUid === teacherUid || (teacherId && linkedId === teacherId)) {
+                    teacherStudents.set(studentDoc.id, {
+                        id: studentDoc.id,
+                        name: student.nombre || student.username || 'Alumno',
+                        saved: []
                     });
-                });
-            }
+                }
+            });
 
-            if (!grouped.length) {
+            if (!teacherStudents.size) {
                 savedGrid.hidden = true;
+                teacherLists.hidden = true;
+                createListFab.hidden = true;
                 savedStatus.className = 'empty-state';
-                savedStatus.textContent = 'Todavía no hay pasantías guardadas por los alumnos vinculados con tu ID.';
+                savedStatus.textContent = 'No hay alumnos vinculados con este profesor.';
                 return;
             }
 
+            for (const student of teacherStudents.values()) {
+                try {
+                    const savedSnapshot = await firebase.firestore().collection('pasantes').doc(student.id).collection('guardadas').get();
+                    savedSnapshot.forEach(savedDoc => student.saved.push({ id: savedDoc.id, data: savedDoc.data() }));
+                } catch (error) {
+                    console.error(`No se pudieron leer las guardadas de ${student.id}:`, error);
+                }
+            }
+
+            const listsSnapshot = await firebase.firestore().collection('profesores').doc(currentUser.uid).collection('listasAlumnos').get();
+            studentLists = listsSnapshot.docs.map(document => {
+                const data = document.data();
+                return { id: document.id, name: data.name || '', studentIds: Array.isArray(data.studentIds) ? data.studentIds : [], createdAt: data.createdAt };
+            }).sort((left, right) => (left.createdAt?.toMillis?.() || 0) - (right.createdAt?.toMillis?.() || 0));
+
             savedStatus.hidden = true;
-            savedGrid.hidden = false;
-            savedGrid.innerHTML = grouped.map(({ id, studentId, studentName, data }) => {
+            savedGrid.hidden = true;
+            teacherLists.hidden = false;
+            createListFab.hidden = false;
+            renderTeacherStudentLists();
+        }
+
+        function renderStudentSavedCard(student) {
+            if (!student.saved.length) return '<p class="list-count">Todavía no guardó pasantías.</p>';
+            return `<div class="student-saved-grid">${student.saved.map(({ data }) => {
                 const image = normalizeImageUrl((Array.isArray(data.images) && data.images[0]) || data.image) || 'IMG/img1.jpg';
                 return `<article class="saved-card">
                     <img src="${escapeHtml(image)}" alt="${escapeHtml(data.title || 'Foto de pasantía')}" loading="lazy">
                     <div class="saved-card-content">
                         <h2>${escapeHtml(data.title || 'Sin título')}</h2>
-                        <p><strong>Alumno:</strong> ${escapeHtml(studentName)} <small>(ID: ${escapeHtml(studentId)})</small></p>
                         <p><strong>${escapeHtml(data.company || 'Empresa no especificada')}</strong> · ${escapeHtml(formatLocation(data.location))}</p>
                         <p>Duración: ${escapeHtml(data.duration || data.duracion || 'No especificada')}</p>
                         <p>${escapeHtml(data.detailedDescription || data.descripcionDetallada || data.description || 'Sin descripción')}</p>
                         <button type="button" data-contact-company="${escapeHtml(data.company || '')}">Contactar a la empresa</button>
                     </div>
                 </article>`;
-            }).join('');
+            }).join('')}</div>`;
         }
+
+        function renderStudentGroup(student) {
+            return `<section class="student-saved-group">
+                <div class="student-saved-header"><h3>${escapeHtml(student.name)}</h3><span class="list-count">${student.saved.length} guardada${student.saved.length === 1 ? '' : 's'}</span></div>
+                ${renderStudentSavedCard(student)}
+            </section>`;
+        }
+
+        function renderTeacherStudentLists() {
+            const assignedIds = new Set(studentLists.flatMap(list => list.studentIds || []));
+            const unassigned = [...teacherStudents.values()].filter(student => !assignedIds.has(student.id));
+            const sections = [];
+            if (unassigned.length) {
+                sections.push(`<section class="student-list-section"><div class="student-list-header"><h2>Sin lista</h2><span class="list-count">${unassigned.length} alumno${unassigned.length === 1 ? '' : 's'}</span></div><div class="list-students">${unassigned.map(renderStudentGroup).join('')}</div></section>`);
+            }
+            studentLists.forEach(list => {
+                const students = (list.studentIds || []).map(id => teacherStudents.get(id)).filter(Boolean);
+                sections.push(`<section class="student-list-section"><div class="student-list-header"><div><h2>${escapeHtml(list.name || 'Lista')}</h2><span class="list-count">${students.length} alumno${students.length === 1 ? '' : 's'}</span></div><button class="edit-list-button" type="button" data-edit-list="${escapeHtml(list.id)}">Editar lista</button></div><div class="list-students">${students.length ? students.map(renderStudentGroup).join('') : '<p class="list-count">Esta lista todavía no tiene alumnos.</p>'}</div></section>`);
+            });
+            teacherLists.innerHTML = sections.length ? sections.join('') : '<p class="empty-state">Todavía no hay listas ni alumnos sin ordenar.</p>';
+        }
+
+        function openListDialog(listId = '') {
+            editingListId = listId;
+            const list = studentLists.find(item => item.id === listId);
+            document.getElementById('listDialogTitle').textContent = list ? 'Editar lista' : 'Nueva lista';
+            document.getElementById('deleteListButton').hidden = !list;
+            document.getElementById('listNameInput').value = list?.name || '';
+            const selectedIds = new Set(list?.studentIds || []);
+            document.getElementById('studentChecks').innerHTML = [...teacherStudents.values()].map(student => `<label class="student-check"><input type="checkbox" name="studentId" value="${escapeHtml(student.id)}" ${selectedIds.has(student.id) ? 'checked' : ''}><span>${escapeHtml(student.name)}</span></label>`).join('');
+            document.getElementById('createListModal').hidden = false;
+            document.getElementById('listNameInput').focus();
+        }
+
+        function closeListDialog() {
+            document.getElementById('createListModal').hidden = true;
+            editingListId = '';
+            document.getElementById('listForm').reset();
+        }
+
+        async function saveStudentList(event) {
+            event.preventDefault();
+            const name = document.getElementById('listNameInput').value.trim();
+            if (!name) return;
+            const studentIds = [...document.querySelectorAll('#studentChecks input[name="studentId"]:checked')].map(input => input.value);
+            const button = document.getElementById('saveListButton');
+            button.disabled = true;
+            try {
+                const collection = firebase.firestore().collection('profesores').doc(currentUser.uid).collection('listasAlumnos');
+                if (editingListId) {
+                    await collection.doc(editingListId).set({ name, studentIds, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+                } else {
+                    await collection.add({ name, studentIds, createdAt: firebase.firestore.FieldValue.serverTimestamp(), updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+                }
+                closeListDialog();
+                const teacherProfile = await firebase.firestore().collection('profesores').doc(currentUser.uid).get();
+                if (teacherProfile.exists) await loadTeacherSavedInternships({ uid: currentUser.uid, ...teacherProfile.data() });
+            } catch (error) {
+                console.error('No se pudo guardar la lista:', error);
+                alert('No se pudo guardar la lista. Intentá nuevamente.');
+                button.disabled = false;
+            }
+        }
+
+        document.getElementById('createListFab').addEventListener('click', () => openListDialog());
+        document.getElementById('cancelListButton').addEventListener('click', closeListDialog);
+        document.getElementById('deleteListButton').addEventListener('click', async () => {
+            if (!editingListId || !confirm('¿Eliminar esta lista? Los alumnos volverán a la sección Sin lista.')) return;
+            try {
+                await firebase.firestore().collection('profesores').doc(currentUser.uid).collection('listasAlumnos').doc(editingListId).delete();
+                closeListDialog();
+                const teacherProfile = await firebase.firestore().collection('profesores').doc(currentUser.uid).get();
+                if (teacherProfile.exists) await loadTeacherSavedInternships({ uid: currentUser.uid, ...teacherProfile.data() });
+            } catch (error) {
+                console.error('No se pudo eliminar la lista:', error);
+                alert('No se pudo eliminar la lista. Intentá nuevamente.');
+            }
+        });
+        document.getElementById('listForm').addEventListener('submit', saveStudentList);
+        document.getElementById('createListModal').addEventListener('click', event => {
+            if (event.target.id === 'createListModal') closeListDialog();
+        });
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape' && !document.getElementById('createListModal').hidden) closeListDialog();
+        });
+        teacherLists.addEventListener('click', event => {
+            const editButton = event.target.closest('[data-edit-list]');
+            if (editButton) {
+                openListDialog(editButton.dataset.editList);
+                return;
+            }
+            const contactButton = event.target.closest('[data-contact-company]');
+            if (contactButton) {
+                const company = contactButton.dataset.contactCompany;
+                alert(company ? `Podés comunicarte con la empresa: ${company}` : 'Esta pasantía no informa el nombre de la empresa.');
+            }
+        });
 
         savedGrid.addEventListener('click', event => {
             const contactButton = event.target.closest('[data-contact-company]');
