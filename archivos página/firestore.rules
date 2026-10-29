@@ -275,6 +275,16 @@ service cloud.firestore {
       allow delete: if request.auth != null && request.auth.uid == userId;
     }
 
+    match /profesores/{userId}/listasAlumnos/{listId} {
+      allow read: if request.auth != null && request.auth.uid == userId;
+      allow create, update: if request.auth != null && request.auth.uid == userId &&
+        request.resource.data.name is string &&
+        request.resource.data.name.size() > 0 &&
+        request.resource.data.name.size() <= 60 &&
+        request.resource.data.studentIds is list;
+      allow delete: if request.auth != null && request.auth.uid == userId;
+    }
+
     match /empresas/{userId} {
       allow read: if true;
       allow create: if request.auth != null && request.auth.uid == userId && hasOrganizationEmail() && isValidCompanyProfile();
@@ -284,6 +294,18 @@ service cloud.firestore {
         request.resource.data.uid == request.auth.uid &&
         request.resource.data.tipo == 'empresa') ||
         canUpdateCompanyProfilePhoto(userId);
+    }
+
+    match /profesores/{userId}/notificaciones/{notificationId} {
+      allow read, delete: if request.auth != null && request.auth.uid == userId;
+      allow create: if request.auth != null &&
+        request.resource.data.tipo == 'alumno_vinculado' &&
+        request.resource.data.alumnoId == request.auth.uid &&
+        request.resource.data.profesorId == userId;
+      allow update: if request.auth != null &&
+        request.auth.uid == userId &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['leida']) &&
+        request.resource.data.leida is bool;
     }
 
     match /empresas/{userId}/notificaciones/{notificationId} {
@@ -306,7 +328,18 @@ service cloud.firestore {
     }
 
     match /pasantes/{userId}/guardadas/{internshipId} {
-      allow read, create, update, delete: if request.auth != null && request.auth.uid == userId;
+      allow read: if request.auth != null && (
+        request.auth.uid == userId ||
+        (
+          exists(/databases/$(database)/documents/profesores/$(request.auth.uid)) &&
+          (
+            get(/databases/$(database)/documents/pasantes/$(userId)).data.profesorUid == request.auth.uid ||
+            get(/databases/$(database)/documents/pasantes/$(userId)).data.profesorId ==
+              get(/databases/$(database)/documents/profesores/$(request.auth.uid)).data.codigo
+          )
+        )
+      );
+      allow create, update, delete: if request.auth != null && request.auth.uid == userId;
     }
 
     match /solicitudes/{solicitudId} {
