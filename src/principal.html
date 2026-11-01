@@ -226,9 +226,10 @@
             position: fixed;
             z-index: 100;
             top: 4vh;
-            left: 50%;
-            transform: translateX(-50%);
-            width: min(92vw, 1440px);
+            left: 100px;
+            right: 24px;
+            transform: none;
+            width: auto;
             height: 92vh;
             max-height: 92vh;
             overflow-y: auto;
@@ -366,6 +367,28 @@
             color: #17324d;
             font-size: 19px;
             font-weight: 700;
+        }
+
+        .profile-link {
+            appearance: none;
+            background: transparent;
+            border: 0;
+            color: inherit;
+            cursor: pointer;
+            font: inherit;
+            padding: 0;
+            text-align: left;
+        }
+
+        .profile-link:hover,
+        .profile-link:focus-visible {
+            color: #2A53B9;
+            text-decoration: underline;
+        }
+
+        .profile-link.company-avatar,
+        .profile-link.internship-review-author {
+            text-decoration: none;
         }
 
         .company-location {
@@ -551,10 +574,11 @@
 
         @media (max-width: 700px) {
             .product-card.expanded {
-                top: 4vh;
-                left: 4vw;
+                top: 2vh;
+                left: 88px;
+                right: 12px;
                 transform: none;
-                width: 92vw;
+                width: auto;
                 height: 92vh;
                 max-height: 92vh;
                 display: block;
@@ -625,6 +649,16 @@
         .save-btn.saved svg {
             fill: currentColor;
         }
+
+        .internship-card-actions { display: none; }
+        .product-card.expanded .internship-card-actions { display: block; position: absolute; right: 74px; top: 18px; z-index: 4; }
+        .internship-card-menu-button { align-items: center; background: transparent; border: none; border-radius: 8px; color: #17324d; cursor: pointer; display: grid; height: 42px; padding: 0; place-items: center; width: 42px; }
+        .internship-card-menu-button:hover { color: #429EA6; }
+        .internship-card-menu-button svg { fill: currentColor; height: 20px; width: 20px; }
+        .internship-card-menu { background: white; border: 1px solid #dce7e6; border-radius: 12px; box-shadow: 0 12px 32px rgba(23,50,77,.18); display: grid; gap: 4px; min-width: 180px; padding: 6px; position: absolute; right: 0; top: calc(100% + 6px); z-index: 5; }
+        .internship-card-menu[hidden] { display: none; }
+        .internship-card-menu-action { align-items: center; background: transparent; border: 0; border-radius: 8px; color: #17324d; cursor: pointer; display: flex; font-weight: 700; gap: 9px; padding: 10px 11px; text-align: left; width: 100%; }
+        .internship-card-menu-action:hover { background: #f5f8f7; color: #258f91; }
 
         .product-card.expanded .save-btn {
             top: 18px;
@@ -986,6 +1020,24 @@
             return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
         }
 
+        async function findActiveAgreement(companyId) {
+            const teacherUid = String(currentProfile?.profesorUid || '').trim();
+            if (!teacherUid) return { required: false, agreement: null };
+            const today = new Date().toISOString().slice(0, 10);
+            const snapshot = await firebase.firestore().collection('convenios')
+                .where('empresaId', '==', companyId)
+                .get();
+            const agreement = snapshot.docs.find(document => {
+                const data = document.data() || {};
+                const studentIds = Array.isArray(data.studentIds) ? data.studentIds : [];
+                return data.estado === 'activo' && data.profesorUid === teacherUid
+                    && (!data.fechaInicio || data.fechaInicio <= today)
+                    && (!data.fechaFin || data.fechaFin >= today)
+                    && studentIds.includes(currentUser.uid);
+            });
+            return { required: true, agreement: agreement ? { id: agreement.id, ...agreement.data() } : null };
+        }
+
         async function submitApplication(pasanta, form, message) {
             if (!currentUser || !currentProfile || currentProfile.tipo !== 'pasante') {
                 message.textContent = 'Solo las cuentas de pasante pueden postularse.';
@@ -1008,10 +1060,30 @@
                 message.textContent = 'La fecha propuesta debe ser hoy o una fecha futura.';
                 return;
             }
+            const submitButton = form.querySelector('[type="submit"]');
+            if (submitButton) submitButton.disabled = true;
             try {
                 const database = firebase.firestore();
                 const companyId = pasanta.empresaId || pasanta.ownerId || '';
                 if (!companyId) throw new Error('Esta pasantía no tiene una empresa asociada para recibir la postulación.');
+                const agreementCheck = await findActiveAgreement(companyId);
+                if (agreementCheck.required && !agreementCheck.agreement) {
+                    message.textContent = 'Primero se necesita un convenio vigente entre tu colegio y esta empresa.';
+                    if (submitButton) submitButton.disabled = false;
+                    return;
+                }
+                const existing = await database.collection('solicitudes')
+                    .where('pasanteId', '==', currentUser.uid)
+                    .where('pasantiaId', '==', String(pasanta.id))
+                    .limit(1).get();
+                if (!existing.empty) {
+                    const existingStatus = existing.docs[0].data().estado || 'nuevo';
+                    if (!['rechazada', 'finalizada'].includes(existingStatus)) {
+                        message.textContent = 'Ya te postulaste a esta pasantía. Podés seguir su estado desde tu perfil.';
+                        if (submitButton) submitButton.disabled = false;
+                        return;
+                    }
+                }
                 const applicationRef = database.collection('solicitudes').doc();
                 const notificationRef = database.collection('empresas').doc(String(companyId))
                     .collection('notificaciones').doc();
@@ -1027,6 +1099,8 @@
                     cvUrl,
                     motivo: reason,
                     contacto: contact,
+                    convenioId: agreementCheck.agreement?.id || '',
+                    convenioRequerido: agreementCheck.required,
                     estado: 'nuevo',
                     fecha: firebase.firestore.FieldValue.serverTimestamp()
                 };
@@ -1045,11 +1119,14 @@
                 await batch.commit();
                 form.reset();
                 message.textContent = 'Postulación enviada correctamente.';
+                if (submitButton) submitButton.disabled = false;
             } catch (error) {
                 console.error('Error enviando postulación:', error);
                 message.textContent = error.code
                     ? `No se pudo enviar la postulación (${error.code}): ${error.message}`
                     : 'No se pudo enviar la postulación.';
+            } finally {
+                if (submitButton) submitButton.disabled = false;
             }
         }
 
@@ -1088,13 +1165,14 @@
                         const avatar = photo
                             ? `<img class="internship-review-avatar" src="${escapeHtml(photo)}" alt="Foto de perfil de ${escapeHtml(name)}">`
                             : `<span class="internship-review-avatar internship-review-initial" aria-hidden="true">${escapeHtml(name.charAt(0).toUpperCase())}</span>`;
+                        const pasanteId = String(data.pasanteId || '').trim();
+                        const reviewProfileLink = pasanteId
+                            ? `<button class="profile-link internship-review-author" type="button" data-profile-type="pasante" data-profile-id="${escapeHtml(pasanteId)}" aria-label="Ver perfil de ${escapeHtml(name)}">${avatar}<span class="internship-review-name">${escapeHtml(name)}</span></button>`
+                            : `<span class="internship-review-author">${avatar}<span class="internship-review-name">${escapeHtml(name)}</span></span>`;
                         return `
                             <article class="internship-review">
                                 <div class="internship-review-heading">
-                                    <div class="internship-review-author">
-                                        ${avatar}
-                                        <span class="internship-review-name">${escapeHtml(name)}</span>
-                                    </div>
+                                    ${reviewProfileLink}
                                     <span class="internship-review-rating" aria-label="${rating} de 5 estrellas">${'★'.repeat(rating)}${'☆'.repeat(5 - rating)} ${rating}/5</span>
                                 </div>
                                 ${reviewText ? `<p class="internship-review-text">${escapeHtml(reviewText)}</p>` : ''}
@@ -1109,6 +1187,13 @@
             } finally {
                 reviewsContainer.dataset.loading = 'false';
             }
+        }
+
+        function openProfile(type, uid) {
+            const profileType = String(type || '').trim();
+            const profileUid = String(uid || '').trim();
+            if (!profileType || !profileUid) return;
+            window.location.href = `Mi_perfil.html?tipo=${encodeURIComponent(profileType)}&uid=${encodeURIComponent(profileUid)}`;
         }
 
         function renderFilteredInternships() {
@@ -1178,8 +1263,18 @@
                 const companyName = p.company || 'Empresa no especificada';
                 const companyPhotoUrl = normalizeImageUrl(p.companyPhotoUrl);
 
+                const internshipShareUrl = `${window.location.origin}${window.location.pathname}#pasantia=${encodeURIComponent(p.id)}`;
                 card.innerHTML = `
                     <button class="detail-close" type="button" aria-label="Cerrar detalles">&times;</button>
+                    <div class="internship-card-actions">
+                        <button class="internship-card-menu-button" type="button" data-internship-menu-button aria-label="Más opciones de la pasantía" aria-expanded="false">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2"></circle><circle cx="12" cy="12" r="2"></circle><circle cx="19" cy="12" r="2"></circle></svg>
+                        </button>
+                        <div class="internship-card-menu" data-internship-menu role="menu" hidden>
+                            <button class="internship-card-menu-action" type="button" role="menuitem" data-share-internship="${escapeHtml(internshipShareUrl)}">Compartir</button>
+                            <button class="internship-card-menu-action" type="button" role="menuitem" data-copy-internship="${escapeHtml(internshipShareUrl)}">Copiar enlace</button>
+                        </div>
+                    </div>
                     <div class="product-media">
                         <img class="product-img" src="${escapeHtml(imageSource)}" alt="${escapeHtml(p.title || 'Foto de pasantía')}">
                         <div class="product-gallery" aria-label="Fotos de la pasantía">${imageGallery}</div>
@@ -1188,13 +1283,13 @@
                     <div class="product-content">
                         <div class="product-title">${escapeHtml(p.title || 'Sin título')}</div>
                         <div class="company-heading">
-                            <div class="company-avatar" aria-label="Foto de perfil de ${escapeHtml(companyName)}">
+                            <button class="profile-link company-avatar" type="button" data-profile-type="empresa" data-profile-id="${escapeHtml(p.empresaId || p.ownerId || '')}" aria-label="Ver perfil de ${escapeHtml(companyName)}">
                                 ${companyPhotoUrl
                                     ? `<img src="${escapeHtml(companyPhotoUrl)}" alt="Foto de perfil de ${escapeHtml(companyName)}">`
                                     : '<i data-lucide="building-2" aria-hidden="true"></i>'}
-                            </div>
+                            </button>
                             <div class="company-heading-copy">
-                                <div class="company-name">${escapeHtml(companyName)}</div>
+                                <button class="profile-link company-name" type="button" data-profile-type="empresa" data-profile-id="${escapeHtml(p.empresaId || p.ownerId || '')}">${escapeHtml(companyName)}</button>
                                 <div class="company-location">${escapeHtml(locationText || 'Ubicación no especificada')}</div>
                             </div>
                         </div>
@@ -1247,7 +1342,40 @@
                     document.body.classList.remove('detail-open');
                 };
 
-                card.addEventListener('click', event => {
+                card.addEventListener('click', async event => {
+                    const menuButton = event.target.closest('[data-internship-menu-button]');
+                    if (menuButton) {
+                        event.stopPropagation();
+                        const menu = card.querySelector('[data-internship-menu]');
+                        menu.hidden = !menu.hidden;
+                        menuButton.setAttribute('aria-expanded', String(!menu.hidden));
+                        return;
+                    }
+                    const shareButton = event.target.closest('[data-share-internship]');
+                    if (shareButton) {
+                        event.stopPropagation();
+                        const url = shareButton.dataset.shareInternship;
+                        if (navigator.share) {
+                            try { await navigator.share({ title: p.title || 'Pasantía en Dromos', url }); } catch (_) {}
+                        } else {
+                            await navigator.clipboard.writeText(url);
+                            shareButton.textContent = 'Enlace copiado';
+                        }
+                        return;
+                    }
+                    const copyButton = event.target.closest('[data-copy-internship]');
+                    if (copyButton) {
+                        event.stopPropagation();
+                        await navigator.clipboard.writeText(copyButton.dataset.copyInternship);
+                        copyButton.textContent = 'Enlace copiado';
+                        return;
+                    }
+                    const profileLink = event.target.closest('.profile-link');
+                    if (profileLink) {
+                        event.stopPropagation();
+                        openProfile(profileLink.dataset.profileType, profileLink.dataset.profileId);
+                        return;
+                    }
                     if (event.target.closest('.save-btn, .detail-close, .internship-reviews-retry')) return;
                     card.classList.add('expanded');
                     document.body.classList.add('detail-open');
