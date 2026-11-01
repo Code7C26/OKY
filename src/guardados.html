@@ -66,6 +66,29 @@
         .student-saved-header { align-items: center; display: flex; justify-content: space-between; margin-bottom: 10px; }
         .student-saved-header h3 { font-size: 18px; margin: 0; }
         .student-saved-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+        .teacher-list-cards { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+        .teacher-list-card { align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 14px; cursor: pointer; display: flex; gap: 14px; justify-content: space-between; padding: 18px; transition: border-color .18s, box-shadow .18s, transform .18s; }
+        .teacher-list-card:hover, .teacher-list-card:focus-visible { border-color: var(--teal); box-shadow: 0 10px 24px rgba(12,24,54,.08); outline: none; transform: translateY(-2px); }
+        .teacher-list-card-copy { min-width: 0; }
+        .teacher-list-card h2 { color: var(--blue); font-size: 24px; margin: 0 0 4px; }
+        .avatar-stack { align-items: center; display: flex; flex: 0 0 auto; }
+        .avatar-stack-item { align-items: center; background: var(--paper); border: 3px solid var(--card); border-radius: 50%; color: var(--ink); display: grid; font-size: 12px; font-weight: 700; height: 42px; justify-content: center; margin-left: -9px; object-fit: cover; overflow: hidden; width: 42px; }
+        .avatar-stack-item:first-child { margin-left: 0; }
+        .avatar-stack-more { background: var(--blue); color: white; }
+        .student-picker-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+        .student-picker-card { align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 12px; color: var(--ink); cursor: pointer; display: flex; gap: 12px; margin: 0; padding: 12px; text-align: left; }
+        .student-picker-card:hover { background: var(--paper); }
+        .student-picker-avatar { align-items: center; background: var(--paper); border-radius: 50%; display: grid; font-weight: 700; height: 48px; object-fit: cover; overflow: hidden; place-items: center; width: 48px; }
+        .student-picker-copy { min-width: 0; }
+        .student-picker-copy strong { color: var(--ink); display: block; }
+        .student-picker-copy span { color: var(--muted); font-size: 12px; }
+        .list-view-header { align-items: center; display: flex; gap: 12px; justify-content: space-between; margin-bottom: 18px; }
+        .list-view-header h2 { color: var(--blue); font-size: 30px; margin: 0; }
+        .back-list-button { background: var(--paper); border: 1px solid var(--line); color: var(--ink); margin: 0; }
+        .back-list-button:hover { background: var(--card); }
+        .selected-student-header { align-items: center; display: flex; gap: 12px; margin-bottom: 16px; }
+        .selected-student-header img, .selected-student-header .student-picker-avatar { height: 56px; width: 56px; }
+        .selected-student-header h2 { margin: 0; }
         .edit-list-button { background: transparent; border: 1px solid var(--line); color: var(--ink); margin: 0; }
         .edit-list-button:hover { background: var(--paper); }
         .create-list-fab { align-items: center; bottom: 28px; display: flex; height: 58px; justify-content: center; position: fixed; right: 28px; width: 58px; border-radius: 50%; font-size: 38px; line-height: 1; margin: 0; padding: 0; z-index: 50; box-shadow: 0 10px 24px rgba(12, 24, 54, .22); }
@@ -175,6 +198,8 @@
         let teacherStudents = new Map();
         let studentLists = [];
         let editingListId = '';
+        let activeStudentListId = '';
+        let activeStudentId = '';
 
         function escapeHtml(value) {
             return String(value ?? '').replace(/[&<>"']/g, character => ({
@@ -194,7 +219,73 @@
                 const longitude = location.longitude ?? location.lng ?? location.long;
                 return `${Number(latitude).toFixed(4)}, ${Number(longitude).toFixed(4)}`;
             }
-            return location || 'Ubicación no especificada';
+            return location || '';
+        }
+
+        function normalizeWebUrl(value) {
+            const url = String(value || '').trim();
+            if (!url) return '';
+            return /^https?:\/\//i.test(url) ? url : `https://${url}`;
+        }
+
+        async function contactCompany(button) {
+            button.disabled = true;
+            const directCompanyId = String(button.dataset.companyId || '').trim();
+            const companyName = String(button.dataset.companyName || button.dataset.contactCompany || '').trim();
+            const directEmail = String(button.dataset.email || '').trim();
+            const directPhone = String(button.dataset.phone || '').trim();
+            const directWeb = normalizeWebUrl(button.dataset.web || button.dataset.linktree);
+
+            if (directEmail || directPhone || directWeb) {
+                if (directEmail && !directPhone && !directWeb) {
+                    window.location.href = `mailto:${directEmail}`;
+                    button.disabled = false;
+                    return;
+                }
+                if (directPhone && !directEmail && !directWeb) {
+                    window.location.href = `tel:${directPhone.replace(/[^+\d]/g, '')}`;
+                    button.disabled = false;
+                    return;
+                }
+                if (directWeb && !directEmail && !directPhone) {
+                    window.open(directWeb, '_blank', 'noopener,noreferrer');
+                    button.disabled = false;
+                    return;
+                }
+            }
+
+            if (directCompanyId) {
+                window.location.href = `Mi_perfil.html?tipo=empresa&uid=${encodeURIComponent(directCompanyId)}`;
+                return;
+            }
+
+            try {
+                let match = null;
+                if (companyName) {
+                    const byName = await firebase.firestore().collection('empresas')
+                        .where('nombre', '==', companyName).limit(1).get();
+                    if (!byName.empty) match = byName.docs[0];
+                    if (!match) {
+                        const allCompanies = await firebase.firestore().collection('empresas').limit(500).get();
+                        match = allCompanies.docs.find(document => {
+                            const data = document.data();
+                            const candidateNames = [data.nombre, data.razonSocial, data.nombreEmpresa, data.username];
+                            return candidateNames.some(value => String(value || '').trim().toLowerCase() === companyName.toLowerCase());
+                        }) || null;
+                    }
+                }
+                if (match) {
+                    window.location.href = `Mi_perfil.html?tipo=empresa&uid=${encodeURIComponent(match.id)}`;
+                    return;
+                }
+            } catch (error) {
+                console.error('No se pudo encontrar el perfil de la empresa:', error);
+            }
+
+            button.disabled = false;
+            alert(companyName
+                ? `No pudimos abrir el perfil de ${companyName}. Intentá nuevamente más tarde.`
+                : 'Esta pasantía no tiene una empresa asociada.');
         }
 
         function renderSavedInternships() {
@@ -257,18 +348,21 @@
             }
 
             teacherStudents = new Map();
-            const allStudentsSnapshot = await firebase.firestore().collection('pasantes').get();
-            allStudentsSnapshot.forEach(studentDoc => {
-                const student = studentDoc.data();
-                const linkedUid = String(student.profesorUid || '').trim();
-                const linkedId = String(student.profesorId || '').trim().toUpperCase();
-                if (linkedUid === teacherUid || (teacherId && linkedId === teacherId)) {
+            const studentsRef = firebase.firestore().collection('pasantes');
+            const snapshots = [];
+            if (teacherUid) snapshots.push(await studentsRef.where('profesorUid', '==', teacherUid).get());
+            if (teacherId) snapshots.push(await studentsRef.where('profesorId', '==', teacherId).get());
+            if (!snapshots.length) snapshots.push(await studentsRef.get());
+            snapshots.forEach(snapshot => {
+                snapshot.forEach(studentDoc => {
+                    const student = studentDoc.data();
                     teacherStudents.set(studentDoc.id, {
                         id: studentDoc.id,
                         name: student.nombre || student.username || 'Alumno',
-                        saved: []
+                        photo: normalizeImageUrl(student.fotoPerfilUrl || student.foto || ''),
+                        saved: null
                     });
-                }
+                });
             });
 
             if (!teacherStudents.size) {
@@ -280,14 +374,8 @@
                 return;
             }
 
-            for (const student of teacherStudents.values()) {
-                try {
-                    const savedSnapshot = await firebase.firestore().collection('pasantes').doc(student.id).collection('guardadas').get();
-                    savedSnapshot.forEach(savedDoc => student.saved.push({ id: savedDoc.id, data: savedDoc.data() }));
-                } catch (error) {
-                    console.error(`No se pudieron leer las guardadas de ${student.id}:`, error);
-                }
-            }
+            activeStudentListId = '';
+            activeStudentId = '';
 
             const listsSnapshot = await firebase.firestore().collection('profesores').doc(currentUser.uid).collection('listasAlumnos').get();
             studentLists = listsSnapshot.docs.map(document => {
@@ -303,7 +391,7 @@
         }
 
         function renderStudentSavedCard(student) {
-            if (!student.saved.length) return '<p class="list-count">Todavía no guardó pasantías.</p>';
+            if (!student.saved || !student.saved.length) return '<p class="list-count">Todavía no guardó pasantías.</p>';
             return `<div class="student-saved-grid">${student.saved.map(({ data }) => {
                 const image = normalizeImageUrl((Array.isArray(data.images) && data.images[0]) || data.image) || 'IMG/img1.jpg';
                 return `<article class="saved-card">
@@ -313,31 +401,85 @@
                         <p><strong>${escapeHtml(data.company || 'Empresa no especificada')}</strong> · ${escapeHtml(formatLocation(data.location))}</p>
                         <p>Duración: ${escapeHtml(data.duration || data.duracion || 'No especificada')}</p>
                         <p>${escapeHtml(data.detailedDescription || data.descripcionDetallada || data.description || 'Sin descripción')}</p>
-                        <button type="button" data-contact-company="${escapeHtml(data.company || '')}">Contactar a la empresa</button>
+                        <button type="button" data-contact-company="${escapeHtml(data.company || '')}" data-company-id="${escapeHtml(data.empresaId || data.ownerId || data.companyId || '')}" data-email="${escapeHtml(data.email || data.correo || '')}" data-phone="${escapeHtml(data.telefono || data.phone || '')}" data-web="${escapeHtml(data.web || data.sitioWeb || '')}" data-linktree="${escapeHtml(data.linktree || '')}">Contactar a la empresa</button>
                     </div>
                 </article>`;
             }).join('')}</div>`;
         }
 
-        function renderStudentGroup(student) {
-            return `<section class="student-saved-group">
-                <div class="student-saved-header"><h3>${escapeHtml(student.name)}</h3><span class="list-count">${student.saved.length} guardada${student.saved.length === 1 ? '' : 's'}</span></div>
-                ${renderStudentSavedCard(student)}
-            </section>`;
+        function studentAvatar(student) {
+            const initial = escapeHtml((student.name || 'A').trim().charAt(0).toUpperCase());
+            return student.photo
+                ? `<img class="avatar-stack-item" src="${escapeHtml(student.photo)}" alt="${escapeHtml(student.name)}" loading="lazy">`
+                : `<span class="avatar-stack-item" aria-label="${escapeHtml(student.name)}">${initial}</span>`;
+        }
+
+        function renderAvatarStack(students) {
+            const visible = students.slice(0, 3).map(studentAvatar).join('');
+            const remaining = students.length - 3;
+            return `<div class="avatar-stack" aria-label="${students.length} alumnos">${visible}${remaining > 0 ? `<span class="avatar-stack-item avatar-stack-more">+${remaining}</span>` : ''}</div>`;
         }
 
         function renderTeacherStudentLists() {
+            activeStudentListId = '';
+            activeStudentId = '';
             const assignedIds = new Set(studentLists.flatMap(list => list.studentIds || []));
             const unassigned = [...teacherStudents.values()].filter(student => !assignedIds.has(student.id));
-            const sections = [];
+            const cards = [];
             if (unassigned.length) {
-                sections.push(`<section class="student-list-section"><div class="student-list-header"><h2>Sin lista</h2><span class="list-count">${unassigned.length} alumno${unassigned.length === 1 ? '' : 's'}</span></div><div class="list-students">${unassigned.map(renderStudentGroup).join('')}</div></section>`);
+                cards.push(`<article class="teacher-list-card" tabindex="0" role="button" data-open-list="__unassigned"><div class="teacher-list-card-copy"><h2>Sin lista</h2><span class="list-count">${unassigned.length} alumno${unassigned.length === 1 ? '' : 's'}</span></div>${renderAvatarStack(unassigned)}</article>`);
             }
             studentLists.forEach(list => {
                 const students = (list.studentIds || []).map(id => teacherStudents.get(id)).filter(Boolean);
-                sections.push(`<section class="student-list-section"><div class="student-list-header"><div><h2>${escapeHtml(list.name || 'Lista')}</h2><span class="list-count">${students.length} alumno${students.length === 1 ? '' : 's'}</span></div><button class="edit-list-button" type="button" data-edit-list="${escapeHtml(list.id)}">Editar lista</button></div><div class="list-students">${students.length ? students.map(renderStudentGroup).join('') : '<p class="list-count">Esta lista todavía no tiene alumnos.</p>'}</div></section>`);
+                cards.push(`<article class="teacher-list-card" tabindex="0" role="button" data-open-list="${escapeHtml(list.id)}"><div class="teacher-list-card-copy"><h2>${escapeHtml(list.name || 'Lista')}</h2><span class="list-count">${students.length} alumno${students.length === 1 ? '' : 's'}</span></div>${renderAvatarStack(students)}</article>`);
             });
-            teacherLists.innerHTML = sections.length ? sections.join('') : '<p class="empty-state">Todavía no hay listas ni alumnos sin ordenar.</p>';
+            teacherLists.innerHTML = cards.length
+                ? `<div class="list-view-header"><h2>Mis listas</h2><span></span></div><div class="teacher-list-cards">${cards.join('')}</div>`
+                : '<p class="empty-state">Todavía no hay alumnos para organizar en listas. Creá una lista y seleccioná los alumnos.</p>';
+        }
+
+        async function openStudentList(listId) {
+            activeStudentListId = listId;
+            activeStudentId = '';
+            const list = listId === '__unassigned' ? null : studentLists.find(item => item.id === listId);
+            const assignedIds = new Set(studentLists.flatMap(item => item.studentIds || []));
+            const students = list
+                ? (list.studentIds || []).map(id => teacherStudents.get(id)).filter(Boolean)
+                : [...teacherStudents.values()].filter(student => !assignedIds.has(student.id));
+
+            const header = `<div class="list-view-header"><button class="back-list-button" type="button" data-back-list>← Todas las listas</button><h2>${escapeHtml(list?.name || 'Sin lista')}</h2>${list ? `<button class="edit-list-button" type="button" data-edit-list="${escapeHtml(list.id)}">Editar lista</button>` : '<span></span>'}</div>`;
+            teacherLists.innerHTML = `${header}<p class="status">Cargando alumnos...</p>`;
+            const cards = [];
+            for (const student of students) {
+                let savedCount = null;
+                try {
+                    const snapshot = await firebase.firestore().collection('pasantes').doc(student.id).collection('guardadas').get();
+                    savedCount = snapshot.size;
+                } catch (error) {
+                    console.error(`No se pudo contar las guardadas de ${student.id}:`, error);
+                }
+                student.savedCount = savedCount;
+                cards.push(`<button type="button" class="student-picker-card" data-open-student="${escapeHtml(student.id)}">${student.photo ? `<img class="student-picker-avatar" src="${escapeHtml(student.photo)}" alt="${escapeHtml(student.name)}" loading="lazy">` : `<span class="student-picker-avatar">${escapeHtml((student.name || 'A').charAt(0).toUpperCase())}</span>`}<span class="student-picker-copy"><strong>${escapeHtml(student.name)}</strong><span>${savedCount === null ? 'Guardados no disponibles' : `${savedCount} pasantía${savedCount === 1 ? '' : 's'} guardada${savedCount === 1 ? '' : 's'}`}</span></span></button>`);
+            }
+            teacherLists.innerHTML = `${header}${cards.length ? `<div class="student-picker-grid">${cards.join('')}</div>` : '<p class="empty-state">Esta lista todavía no tiene alumnos.</p>'}`;
+        }
+
+        async function openStudentSaved(studentId) {
+            activeStudentId = studentId;
+            const student = teacherStudents.get(studentId);
+            if (!student) return;
+            const avatar = student.photo
+                ? `<img class="student-picker-avatar" src="${escapeHtml(student.photo)}" alt="${escapeHtml(student.name)}" loading="lazy">`
+                : `<span class="student-picker-avatar">${escapeHtml((student.name || 'A').charAt(0).toUpperCase())}</span>`;
+            teacherLists.innerHTML = `<div class="list-view-header"><button class="back-list-button" type="button" data-back-students>← Volver a los alumnos</button></div><div class="selected-student-header">${avatar}<h2>${escapeHtml(student.name)}</h2></div><p class="status">Cargando pasantías guardadas...</p>`;
+            try {
+                const snapshot = await firebase.firestore().collection('pasantes').doc(student.id).collection('guardadas').get();
+                student.saved = snapshot.docs.map(document => ({ id: document.id, data: document.data() }));
+            } catch (error) {
+                console.error(`No se pudieron cargar las guardadas de ${student.id}:`, error);
+                student.saved = [];
+            }
+            teacherLists.innerHTML = `<div class="list-view-header"><button class="back-list-button" type="button" data-back-students>← Volver a los alumnos</button></div><div class="selected-student-header">${avatar}<h2>${escapeHtml(student.name)}</h2></div>${renderStudentSavedCard(student)}`;
         }
 
         function openListDialog(listId = '') {
@@ -403,25 +545,45 @@
         document.addEventListener('keydown', event => {
             if (event.key === 'Escape' && !document.getElementById('createListModal').hidden) closeListDialog();
         });
+        teacherLists.addEventListener('keydown', event => {
+            if ((event.key !== 'Enter' && event.key !== ' ') || !event.target.closest('[data-open-list]')) return;
+            event.preventDefault();
+            const listCard = event.target.closest('[data-open-list]');
+            openStudentList(listCard.dataset.openList);
+        });
         teacherLists.addEventListener('click', event => {
             const editButton = event.target.closest('[data-edit-list]');
             if (editButton) {
                 openListDialog(editButton.dataset.editList);
                 return;
             }
-            const contactButton = event.target.closest('[data-contact-company]');
-            if (contactButton) {
-                const company = contactButton.dataset.contactCompany;
-                alert(company ? `Podés comunicarte con la empresa: ${company}` : 'Esta pasantía no informa el nombre de la empresa.');
+            const backListButton = event.target.closest('[data-back-list]');
+            if (backListButton) {
+                renderTeacherStudentLists();
+                return;
             }
+            const backStudentsButton = event.target.closest('[data-back-students]');
+            if (backStudentsButton && activeStudentListId) {
+                openStudentList(activeStudentListId);
+                return;
+            }
+            const studentButton = event.target.closest('[data-open-student]');
+            if (studentButton) {
+                openStudentSaved(studentButton.dataset.openStudent);
+                return;
+            }
+            const listCard = event.target.closest('[data-open-list]');
+            if (listCard) {
+                openStudentList(listCard.dataset.openList);
+                return;
+            }
+            const contactButton = event.target.closest('[data-contact-company]');
+            if (contactButton) contactCompany(contactButton);
         });
 
         savedGrid.addEventListener('click', event => {
             const contactButton = event.target.closest('[data-contact-company]');
-            if (contactButton) {
-                const company = contactButton.dataset.contactCompany;
-                alert(company ? `Podés comunicarte con la empresa: ${company}` : 'Esta pasantía no informa el nombre de la empresa.');
-            }
+            if (contactButton) contactCompany(contactButton);
         });
 
         savedGrid.addEventListener('click', async event => {
