@@ -50,7 +50,7 @@
         .profile-read-only .custom-multiselect { pointer-events: none; }
         .public-profile { max-width: 1180px; margin: 0 auto; }
         .public-profile[hidden] { display: none; }
-        .public-profile-hero { align-items: end; background: var(--card); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 4px 16px rgba(23,50,77,.045); display: grid; grid-template-columns: minmax(0, 1fr); min-height: 320px; overflow: visible; padding: 205px 54px 34px 218px; position: relative; }
+        .public-profile-hero { align-items: end; background: linear-gradient(180deg, rgba(66,158,166,.32), var(--card) 58%, var(--card)); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 4px 16px rgba(23,50,77,.045); display: grid; grid-template-columns: minmax(0, 1fr); min-height: 320px; overflow: visible; padding: 205px 54px 34px 218px; position: relative; }
         .public-profile-cover { background: linear-gradient(135deg, #dce7e6, #edf4f3); background-position: center; background-size: cover; border-radius: 15px 15px 0 0; height: 180px; left: 0; overflow: hidden; position: absolute; right: 0; top: 0; }
         .public-profile-photo { background: #e9eff0 center / cover no-repeat; border: 5px solid var(--card); border-radius: 50%; box-shadow: 0 7px 20px rgba(23,50,77,.18); height: 150px; left: 42px; position: absolute; top: 104px; width: 150px; z-index: 4; }
         .public-profile-kicker { color: var(--teal); font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
@@ -214,7 +214,7 @@
         .role-badge { background: rgba(66, 158, 166, .12); border-radius: 999px; color: var(--teal); font-size: 12px; font-weight: 700; padding: 7px 11px; white-space: nowrap; }
         .profile-form { display: contents; }
         .profile-hero { align-items: center; display: grid; gap: 26px; grid-column: 1 / -1; grid-template-columns: 138px minmax(0, 1fr) auto; }
-        .profile-panel.profile-hero { min-height: 260px; overflow: visible; padding-top: 188px; position: relative; }
+        .profile-panel.profile-hero { background: linear-gradient(180deg, rgba(66,158,166,.32), var(--card) 58%, var(--card)); min-height: 260px; overflow: visible; padding-top: 188px; position: relative; }
         .own-profile-cover { background: linear-gradient(135deg, #dce7e6, #edf4f3) center / cover no-repeat; border-radius: 12px 12px 0 0; height: 150px; left: 0; overflow: visible; position: absolute; right: 0; top: 0; }
         .banner-upload-trigger { align-items: center; background: rgba(255,255,255,.92); border: 1px solid rgba(23,50,77,.12); border-radius: 9px; bottom: 12px; color: #17324d; cursor: pointer; display: flex; font-size: 13px; font-weight: 700; gap: 7px; padding: 8px 10px; position: absolute; right: 12px; }
         .banner-upload-trigger svg { height: 16px; width: 16px; }
@@ -1481,9 +1481,83 @@
             setProfilePhoto(profile.fotoPerfilUrl || profile.foto || currentUser.photoURL || '');
         }
 
+        const profileBrandColors = ['#429EA6', '#2A53B9', '#F87575', '#0C189B', '#258F91'];
+
+        function getAccountBrandColor(accountId) {
+            const seed = String(accountId || currentUser?.uid || '').trim();
+            let hash = 0;
+            for (let index = 0; index < seed.length; index += 1) hash = ((hash * 31) + seed.charCodeAt(index)) >>> 0;
+            if (!seed) hash = Math.floor(Math.random() * profileBrandColors.length);
+            return profileBrandColors[hash % profileBrandColors.length];
+        }
+
+        function hexToRgb(hex) {
+            const value = hex.replace('#', '').trim();
+            const full = value.length === 3 ? value.split('').map(character => character + character).join('') : value;
+            const number = parseInt(full, 16);
+            return { r: (number >> 16) & 255, g: (number >> 8) & 255, b: number & 255 };
+        }
+
+        async function extractBannerDominantColor(url, fallback) {
+            return new Promise(resolve => {
+                if (!url) { resolve(fallback); return; }
+                const image = new Image();
+                image.crossOrigin = 'anonymous';
+                image.onload = () => {
+                    try {
+                        const canvas = document.createElement('canvas');
+                        canvas.width = 32;
+                        canvas.height = 32;
+                        const context = canvas.getContext('2d', { willReadFrequently: true });
+                        context.drawImage(image, 0, 0, 32, 32);
+                        const pixels = context.getImageData(0, 0, 32, 32).data;
+                        const buckets = new Map();
+                        for (let index = 0; index < pixels.length; index += 4) {
+                            const red = pixels[index];
+                            const green = pixels[index + 1];
+                            const blue = pixels[index + 2];
+                            const alpha = pixels[index + 3];
+                            if (alpha < 180 || (red > 248 && green > 248 && blue > 248)) continue;
+                            const key = `${red >> 4},${green >> 4},${blue >> 4}`;
+                            const bucket = buckets.get(key) || { count: 0, red: 0, green: 0, blue: 0 };
+                            bucket.count += 1;
+                            bucket.red += red;
+                            bucket.green += green;
+                            bucket.blue += blue;
+                            buckets.set(key, bucket);
+                        }
+                        const dominant = [...buckets.values()].sort((a, b) => b.count - a.count)[0];
+                        if (!dominant) { resolve(fallback); return; }
+                        resolve(`#${Math.round(dominant.red / dominant.count).toString(16).padStart(2, '0')}${Math.round(dominant.green / dominant.count).toString(16).padStart(2, '0')}${Math.round(dominant.blue / dominant.count).toString(16).padStart(2, '0')}`);
+                    } catch (error) {
+                        resolve(fallback);
+                    }
+                };
+                image.onerror = () => resolve(fallback);
+                image.src = url;
+            });
+        }
+
+        function applyProfileGradient(heroElement, coverElement, banner, accountId) {
+            const fallback = getAccountBrandColor(accountId);
+            const rgb = hexToRgb(fallback);
+            heroElement.style.backgroundImage = `linear-gradient(180deg, rgba(${rgb.r},${rgb.g},${rgb.b},.38) 0%, var(--card) 58%, var(--card) 100%)`;
+            coverElement.style.backgroundImage = banner
+                ? `linear-gradient(180deg, rgba(${rgb.r},${rgb.g},${rgb.b},.12), rgba(${rgb.r},${rgb.g},${rgb.b},.82)), url("${banner}")`
+                : `linear-gradient(135deg, ${fallback}, var(--paper))`;
+
+            extractBannerDominantColor(banner, fallback).then(color => {
+                const dominantRgb = hexToRgb(color);
+                heroElement.style.backgroundImage = `linear-gradient(180deg, rgba(${dominantRgb.r},${dominantRgb.g},${dominantRgb.b},.42) 0%, rgba(${dominantRgb.r},${dominantRgb.g},${dominantRgb.b},.16) 34%, var(--card) 58%, var(--card) 100%)`;
+                coverElement.style.backgroundImage = banner
+                    ? `linear-gradient(180deg, rgba(${dominantRgb.r},${dominantRgb.g},${dominantRgb.b},.08), rgba(${dominantRgb.r},${dominantRgb.g},${dominantRgb.b},.78)), url("${banner}")`
+                    : `linear-gradient(135deg, ${color}, var(--paper))`;
+            });
+        }
+
         function renderProfileBanner(profile) {
             const banner = profile.bannerUrl || profile.portadaUrl || profile.coverUrl || profile.portada || '';
-            get('ownProfileCover').style.backgroundImage = banner ? `url("${banner}")` : 'linear-gradient(135deg, #dce7e6, #edf4f3)';
+            applyProfileGradient(document.querySelector('.profile-panel.profile-hero'), get('ownProfileCover'), banner, currentUser?.uid);
         }
 
         async function saveProfileBanner() {
@@ -1500,7 +1574,7 @@
                 const result = await response.json();
                 if (!response.ok) throw new Error(result.error?.message || 'Cloudinary rechazó la imagen.');
                 await firebase.firestore().collection(profileCollection).doc(currentUser.uid).set({ bannerUrl: result.secure_url }, { merge: true });
-                get('ownProfileCover').style.backgroundImage = `url("${result.secure_url}")`;
+                applyProfileGradient(document.querySelector('.profile-panel.profile-hero'), get('ownProfileCover'), result.secure_url, currentUser.uid);
                 get('profileBannerInput').value = '';
                 selectedBannerFile = null;
                 showMessage(get('bannerMessage'), 'Banner actualizado.', 'success');
@@ -1512,7 +1586,7 @@
         async function removeProfileBanner() {
             try {
                 await firebase.firestore().collection(profileCollection).doc(currentUser.uid).set({ bannerUrl: firebase.firestore.FieldValue.delete() }, { merge: true });
-                get('ownProfileCover').style.backgroundImage = 'linear-gradient(135deg, #dce7e6, #edf4f3)';
+                applyProfileGradient(document.querySelector('.profile-panel.profile-hero'), get('ownProfileCover'), '', currentUser.uid);
                 get('profileBannerInput').value = '';
                 selectedBannerFile = null;
                 showMessage(get('bannerMessage'), 'Banner eliminado.', 'success');
@@ -2672,7 +2746,7 @@
             }
         }
 
-        function renderPublicProfile(profile, role) {
+        function renderPublicProfile(profile, role, accountId) {
             document.body.classList.add('public-profile-view');
             get('profileContent').classList.add('hidden');
             get('publicProfile').hidden = false;
@@ -2712,7 +2786,7 @@
             get('publicProfilePhoto').style.backgroundImage = photo ? `url(${JSON.stringify(photo)})` : 'none';
             get('publicProfilePhoto').setAttribute('aria-label', `Foto de perfil de ${name || 'la cuenta'}`);
             const cover = profile.portadaUrl || profile.bannerUrl || profile.coverUrl || profile.portada || '';
-            get('publicProfileCover').style.backgroundImage = cover ? `linear-gradient(rgba(23,50,77,.08), rgba(23,50,77,.08)), url(${JSON.stringify(cover)})` : 'linear-gradient(135deg, #dce7e6, #edf4f3)';
+            applyProfileGradient(document.querySelector('.public-profile-hero'), get('publicProfileCover'), cover, accountId);
 
             const links = [];
             if (String(profile.email || '').trim()) links.push({ type: 'copy', label: 'Email', value: String(profile.email).trim(), icon: 'mail' });
@@ -2773,7 +2847,7 @@
                     currentRole = publicType;
                     profileCollection = publicCollections[publicType];
                     get('roleBadge').hidden = true;
-                    renderPublicProfile(profileData, publicType);
+                    renderPublicProfile(profileData, publicType, publicUid);
                     enableReadOnlyProfileMode(publicType);
                     await setupPublicProfileActions(publicType, publicUid, profileData.nombre || profileData.username || '');
                     if (publicType === 'empresa') await loadPublicInternships(publicUid, profileData);
@@ -2934,7 +3008,7 @@
             if (cropTarget === 'banner') {
                 photoCropper.getCroppedCanvas({ width: 1500, height: 469, imageSmoothingQuality: 'high' }).toBlob(blob => {
                     selectedBannerFile = new File([blob], 'banner.jpg', { type: 'image/jpeg' });
-                    get('ownProfileCover').style.backgroundImage = `url("${URL.createObjectURL(blob)}")`;
+                    applyProfileGradient(document.querySelector('.profile-panel.profile-hero'), get('ownProfileCover'), URL.createObjectURL(blob), currentUser.uid);
                     closePhotoEditor();
                     saveProfileBanner();
                 }, 'image/jpeg', .9);
