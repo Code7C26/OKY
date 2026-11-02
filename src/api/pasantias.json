@@ -9,7 +9,7 @@
     "schedule": "Lunes a viernes, 9 a 13 h",
     "remuneracion": "Paga",
     "detailedDescription": "Participarás en el desarrollo de sitios web, revisión de código y reuniones de planificación junto al equipo.",
-    "image": "IMG/LOGOOKIIIIconcolores.svg",
+    "image": "IMG/textura_papel.jpg",
     "url": "#"
   },
   {
@@ -22,7 +22,7 @@
     "schedule": "Lunes, miércoles y viernes, 14 a 18 h",
     "remuneracion": "Paga",
     "detailedDescription": "Trabajarás con Python, limpieza de datos y construcción de modelos predictivos con acompañamiento del equipo.",
-    "image": "../IMG/img2.jpg",
+    "image": "IMG/textura_papel.jpg",
     "url": "#"
   },
   {
@@ -35,7 +35,7 @@
     "schedule": "Lunes a jueves, 10 a 14 h",
     "remuneracion": "No paga",
     "detailedDescription": "Crearás wireframes, prototipos y pruebas de usabilidad para mejorar la experiencia de los productos digitales.",
-    "image": "../IMG/img3.jpg",
+    "image": "IMG/textura_papel.jpg",
     "url": "#"
   }
 ]

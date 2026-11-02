@@ -1,0 +1,177 @@
+.company-profile-trigger {
+    cursor: pointer;
+    font: inherit;
+    padding: 0;
+}
+
+.company-profile-trigger:focus-visible {
+    outline: 3px solid #f87575;
+    outline-offset: 3px;
+}
+
+.company-profile-overlay {
+    align-items: center;
+    background: rgba(12, 24, 54, .72);
+    display: grid;
+    inset: 0;
+    justify-items: center;
+    padding: 24px;
+    position: fixed;
+    z-index: 400;
+}
+
+body.company-profile-open { overflow: hidden; }
+
+.company-profile-dialog {
+    background: #fff;
+    border-radius: 20px;
+    box-shadow: 0 18px 45px rgba(0, 0, 0, .35);
+    box-sizing: border-box;
+    display: grid;
+    gap: 20px;
+    grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+    max-height: 88vh;
+    max-width: 1000px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 24px;
+    position: relative;
+    scrollbar-color: #429ea6 #eaf2f5;
+    scrollbar-width: thin;
+    width: min(calc(85vw - 76px), 1000px);
+}
+
+.company-profile-dialog::-webkit-scrollbar { width: 8px; }
+.company-profile-dialog::-webkit-scrollbar-thumb { background: #429ea6; border: 2px solid #eaf2f5; border-radius: 8px; }
+.company-profile-dialog::-webkit-scrollbar-track { background: #eaf2f5; }
+
+.company-profile-close {
+    align-items: center;
+    background: rgba(12, 24, 54, .78);
+    border: 0;
+    border-radius: 50%;
+    color: #fff;
+    cursor: pointer;
+    display: grid;
+    font-size: 26px;
+    height: 38px;
+    line-height: 1;
+    padding: 0;
+    place-items: center;
+    position: absolute;
+    right: 14px;
+    top: 14px;
+    width: 38px;
+    z-index: 2;
+}
+
+.company-profile-media {
+    align-self: start;
+    aspect-ratio: 1 / 1;
+    background: #eaf2f5;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.company-profile-media img {
+    display: block;
+    height: 100%;
+    object-fit: cover;
+    width: 100%;
+}
+
+.company-profile-content {
+    align-self: start;
+    color: #4a5568;
+    min-width: 0;
+    padding: 16px 8px;
+}
+
+.company-profile-heading {
+    border-left: 4px solid #429ea6;
+    margin-bottom: 18px;
+    padding: 2px 0 2px 14px;
+}
+
+.company-profile-heading h2 {
+    color: #0c189b;
+    font-family: 'Tw Cen MT Condensed', 'TwCenMTCondensedExtraBold', sans-serif;
+    font-size: 32px;
+    margin: 0 0 6px;
+}
+
+.company-profile-sector,
+.company-profile-location {
+    color: #2a53b9;
+    font-size: 15px;
+    margin: 4px 0;
+}
+
+.company-profile-info {
+    border-top: 2px solid #eaf2f5;
+    line-height: 1.5;
+    margin-top: 16px;
+    padding-top: 12px;
+}
+
+.company-profile-info p { margin: 10px 0; overflow-wrap: anywhere; }
+.company-profile-info a { color: #0c189b; }
+
+.company-profile-internships {
+    border-top: 1px solid #dce7e6;
+    margin-top: 18px;
+    padding-top: 16px;
+}
+
+.company-profile-internships h3 {
+    border-bottom: 2px solid #429ea6;
+    color: #0c189b;
+    font-size: 19px;
+    margin: 0 0 12px;
+    padding-bottom: 7px;
+}
+
+.company-profile-internship {
+    align-items: start;
+    border-bottom: 1px solid #eaf2f5;
+    display: grid;
+    gap: 12px;
+    grid-template-columns: 100px minmax(0, 1fr);
+    padding: 10px 0;
+}
+
+.company-profile-internship img {
+    aspect-ratio: 1 / 1;
+    background: #eaf2f5;
+    border-radius: 8px;
+    object-fit: cover;
+    width: 100%;
+}
+
+.company-profile-internship h4 {
+    color: #0c189b;
+    font-family: 'Tw Cen MT Condensed', 'TwCenMTCondensedExtraBold', sans-serif;
+    font-size: 21px;
+    margin: 0 0 5px;
+}
+
+.company-profile-internship p { color: #2a53b9; font-size: 13px; line-height: 1.4; margin: 4px 0; }
+.company-profile-status { color: #617386; font-size: 14px; }
+
+@media (max-width: 700px) {
+    .company-profile-overlay {
+        padding: 4vh 4vw 4vh calc(76px + 4vw);
+    }
+
+    .company-profile-dialog {
+        display: block;
+        height: 92vh;
+        max-height: 92vh;
+        padding: 14px;
+        width: calc(92vw - 76px);
+    }
+
+    .company-profile-media { margin-bottom: 16px; max-height: 220px; }
+    .company-profile-content { padding: 12px 4px; }
+    .company-profile-internship { grid-template-columns: 76px minmax(0, 1fr); }
+}
