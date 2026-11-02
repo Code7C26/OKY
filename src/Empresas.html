@@ -188,22 +188,31 @@
 
         /* MODAL DE EMPRESA EXPANDIDA */
         .product-card.expanded {
+            box-sizing: border-box;
             position: fixed;
             z-index: 100;
             top: 4vh;
-            left: 5vw;
-            width: 90vw;
-            height: 92vh;
-            max-height: 92vh;
+            left: calc(76px + (100vw - 76px) / 2);
+            transform: translateX(-50%);
+            width: min(calc(85vw - 76px), 1000px);
+            height: auto;
+            max-height: 85vh;
             overflow-y: auto;
+            overscroll-behavior: contain;
+            scrollbar-color: #429ea6 #eaf2f5;
+            scrollbar-width: thin;
             box-shadow: 0px 18px 45px rgba(0,0,0,0.35);
             display: grid;
-            grid-template-columns: minmax(350px, 0.9fr) minmax(400px, 1.1fr);
-            gap: 0;
-            padding: 24px 30px;
+            grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+            gap: 20px;
+            padding: 20px 24px;
             border-radius: 20px;
             cursor: default;
         }
+
+        .product-card.expanded::-webkit-scrollbar { width: 8px; }
+        .product-card.expanded::-webkit-scrollbar-thumb { background: #429ea6; border: 2px solid #eaf2f5; border-radius: 8px; }
+        .product-card.expanded::-webkit-scrollbar-track { background: #eaf2f5; }
 
         body.detail-open {
             overflow: hidden;
@@ -238,9 +247,20 @@
         }
 
         .product-card.expanded .product-img {
+            aspect-ratio: 1 / 1;
+            height: 100%;
+            max-height: none;
+            object-fit: cover;
+        }
+
+        .product-card.expanded .product-media {
+            align-self: start;
+            aspect-ratio: 1 / 1;
+            background: transparent;
             height: auto;
-            max-height: 300px;
-            object-fit: contain;
+            min-height: 0;
+            overflow: hidden;
+            position: static;
         }
 
         .product-content {
@@ -248,14 +268,48 @@
         }
 
         .product-card.expanded .product-content {
-            padding: 20px 30px;
+            align-self: start;
+            min-width: 0;
+            padding: 30px 28px;
         }
+
+        .company-heading {
+            align-items: center;
+            border-left: 4px solid #429EA6;
+            display: flex;
+            gap: 12px;
+            margin-bottom: 18px;
+            padding: 2px 0 2px 14px;
+        }
+
+        .company-avatar {
+            align-items: center;
+            background: #EAF2F5;
+            border: 1px solid #dce7e6;
+            border-radius: 50%;
+            color: #2A53B9;
+            display: flex;
+            flex: 0 0 48px;
+            height: 48px;
+            justify-content: center;
+            overflow: hidden;
+            width: 48px;
+        }
+
+        .company-avatar img { height: 100%; object-fit: cover; width: 100%; }
+        .company-name { color: #17324d; font-size: 17px; font-weight: 700; }
+        .company-location { color: #617386; font-size: 14px; margin-top: 3px; }
 
         .product-title {
             font-family: 'Tw Cen MT Condensed', 'TwCenMTCondensedExtraBold', sans-serif;
-            font-size: 26px;
+            font-size: 24px;
             color: #0C189B;
-            margin-bottom: 8px;
+            margin: 0 0 10px;
+        }
+
+        .product-card.expanded .product-title {
+            font-size: 32px;
+            margin: 0 0 22px;
         }
 
         .product-desc {
@@ -266,8 +320,8 @@
 
         .company-details {
             display: none;
-            margin-top: 15px;
-            padding-top: 15px;
+            margin-top: 18px;
+            padding-top: 16px;
             border-top: 2px solid #EAF2F5;
             color: #4A5568;
             font-size: 15px;
@@ -313,30 +367,79 @@
 
         /* MINI TARJETA DE PASANTÍA */
         .internship-mini-card {
-            background: #EAF2F5;
-            border-radius: 10px;
-            padding: 12px 15px;
-            margin-bottom: 12px;
-            border-left: 4px solid #2A53B9;
+            background: #ffffff;
+            border-radius: 15px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
             cursor: pointer;
-            transition: background 0.2s, transform 0.2s;
+            margin-bottom: 18px;
+            overflow: hidden;
+            transition: box-shadow 0.2s, transform 0.2s;
         }
 
         .internship-mini-card:hover {
-            background: #dbe8ed;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.15);
             transform: translateY(-2px);
         }
 
+        .internship-mini-media {
+            height: 110px;
+            max-width: 180px;
+            background: #dce7e6;
+            border-radius: 12px;
+            margin: 16px 16px 12px;
+            overflow: hidden;
+        }
+
+        .internship-mini-media img {
+            display: block;
+            height: 100%;
+            object-fit: cover;
+            width: 100%;
+        }
+
+        .internship-mini-content {
+            padding: 0 20px 20px;
+        }
+
+        .internship-mini-company {
+            align-items: center;
+            border-left: 4px solid #429EA6;
+            display: flex;
+            gap: 10px;
+            margin-bottom: 18px;
+            padding: 2px 0 2px 12px;
+        }
+
+        .internship-mini-avatar {
+            align-items: center;
+            background: #EAF2F5;
+            border: 1px solid #dce7e6;
+            border-radius: 50%;
+            color: #2A53B9;
+            display: flex;
+            flex: 0 0 42px;
+            height: 42px;
+            justify-content: center;
+            overflow: hidden;
+            width: 42px;
+        }
+
+        .internship-mini-avatar img { height: 100%; object-fit: cover; width: 100%; }
+        .internship-mini-company-name { color: #17324d; font-size: 16px; font-weight: 700; }
+        .internship-mini-location { color: #617386; font-size: 13px; margin-top: 3px; }
+
         .internship-mini-card h5 {
-            margin: 0 0 5px 0;
+            font-family: 'Tw Cen MT Condensed', 'TwCenMTCondensedExtraBold', sans-serif;
+            font-size: 24px;
             color: #0C189B;
-            font-size: 16px;
+            margin: 0 0 10px;
         }
 
         .internship-mini-card p {
-            margin: 3px 0;
-            font-size: 13px;
-            color: #4A5568;
+            color: #2A53B9;
+            font-size: 15px;
+            line-height: 1.4;
+            margin: 5px 0;
         }
 
         /* MODAL DE DETALLE DE PASANTÍA */
@@ -355,33 +458,197 @@
         }
 
         .internship-modal-card {
+            box-sizing: border-box;
             background: white;
             border-radius: 20px;
-            width: 90vw;
-            max-width: 900px;
-            max-height: 90vh;
+            width: min(85vw, 1000px);
+            max-height: 85vh;
             overflow-y: auto;
-            padding: 24px 30px;
+            overscroll-behavior: contain;
+            scrollbar-color: #429ea6 #eaf2f5;
+            scrollbar-width: thin;
+            padding: 20px 24px;
             box-shadow: 0px 18px 45px rgba(0,0,0,0.35);
             position: relative;
             display: grid;
-            grid-template-columns: minmax(300px, 0.9fr) minmax(350px, 1.1fr);
+            grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
             gap: 20px;
+        }
+
+        .internship-modal-card::-webkit-scrollbar { width: 8px; }
+        .internship-modal-card::-webkit-scrollbar-thumb { background: #429ea6; border: 2px solid #eaf2f5; border-radius: 8px; }
+        .internship-modal-card::-webkit-scrollbar-track { background: #eaf2f5; }
+
+        .internship-modal-card .product-media {
+            align-self: start;
+            background: transparent;
+            border-radius: 12px;
+            height: auto;
+            min-height: 0;
+            overflow: visible;
+            position: static;
         }
 
         .internship-modal-card .detail-close {
             display: block;
         }
 
-        .internship-modal-card .product-media {
-            height: 100%;
-            min-height: 250px;
-            aspect-ratio: auto;
+        .internship-modal-card .product-img {
+            display: none;
         }
 
-        .internship-modal-card .product-img {
-            object-fit: contain;
+        .internship-modal-card .product-gallery {
+            align-items: center;
+            aspect-ratio: 1200 / 627;
+            background: #ffffff;
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            max-height: 100%;
+            overflow: hidden;
+            position: relative;
+            width: 100%;
+        }
+
+        .internship-modal-card .gallery-slide {
+            align-items: center;
+            background: #ffffff;
+            display: none;
             height: 100%;
+            justify-content: center;
+            left: 0;
+            position: absolute;
+            top: 0;
+            width: 100%;
+        }
+
+        .internship-modal-card .gallery-slide.active { display: flex; }
+        .internship-modal-card .gallery-slide img { height: 100%; object-fit: cover; width: 100%; }
+
+        .internship-modal-card .gallery-btn {
+            background: rgba(12, 24, 54, 0.65);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            cursor: pointer;
+            font-size: 20px;
+            padding: 10px 14px;
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            transition: background 0.2s;
+            z-index: 5;
+        }
+
+        .internship-modal-card .gallery-btn:hover { background: rgba(12, 24, 54, 0.9); }
+        .internship-modal-card .gallery-prev { left: 12px; }
+        .internship-modal-card .gallery-next { right: 12px; }
+
+        .internship-modal-card .product-content {
+            align-self: start;
+            min-width: 0;
+            padding: 30px 28px;
+        }
+
+        .internship-modal-card .product-title {
+            font-size: 32px;
+            margin: 0 0 22px;
+        }
+
+        .internship-modal-card .company-heading {
+            align-items: center;
+            border-left: 4px solid #429EA6;
+            display: flex;
+            gap: 12px;
+            margin-bottom: 22px;
+            padding: 2px 0 2px 14px;
+        }
+
+        .internship-modal-card .company-avatar {
+            align-items: center;
+            background: #EAF2F5;
+            border: 1px solid #dce7e6;
+            border-radius: 50%;
+            color: #2A53B9;
+            display: flex;
+            flex: 0 0 54px;
+            height: 54px;
+            justify-content: center;
+            overflow: hidden;
+            width: 54px;
+        }
+
+        .internship-modal-card .company-name { color: #17324d; font-size: 19px; font-weight: 700; }
+        .internship-modal-card .company-location { color: #617386; font-size: 14px; margin-top: 5px; }
+
+        .internship-modal-details {
+            border-top: 2px solid #EAF2F5;
+            color: #4A5568;
+            display: block;
+            font-size: 15px;
+            line-height: 1.5;
+            margin-top: 18px;
+            padding-top: 16px;
+        }
+
+        .internship-modal-card .internship-section {
+            border-top: 1px solid #dce7e6;
+            padding-top: 20px;
+        }
+
+        .internship-modal-card .internship-section-title {
+            color: #0C189B;
+            font-size: 18px;
+            font-weight: 700;
+            margin: 0 0 14px;
+        }
+
+        .internship-modal-card .internship-facts {
+            display: grid;
+            gap: 10px 18px;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .internship-modal-card .internship-fact {
+            border-bottom: 1px solid #EAF2F5;
+            display: grid;
+            gap: 4px;
+            padding: 8px 0;
+        }
+
+        .internship-modal-card .internship-fact span {
+            color: #617386;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .internship-modal-card .internship-fact strong {
+            color: #263c52;
+            font-size: 15px;
+            line-height: 1.4;
+        }
+
+        .internship-modal-card .internship-description { margin-top: 20px; }
+        .internship-modal-card .internship-description p { color: #526779; font-size: 15px; line-height: 1.65; margin: 7px 0 0; }
+
+        .internship-modal-card .internship-reviews { margin-top: 15px; }
+        .internship-modal-card .internship-reviews-title { color: #0C189B; font-size: 16px; font-weight: 700; margin: 0 0 8px; }
+        .internship-modal-card .internship-reviews-list { display: grid; gap: 8px; max-height: 120px; overflow-y: auto; }
+        .internship-modal-card .internship-review { border-top: 1px solid #dce7e6; padding-top: 8px; }
+        .internship-modal-card .internship-review-heading { align-items: center; display: flex; gap: 8px; justify-content: space-between; }
+        .internship-modal-card .internship-review-author { align-items: center; display: flex; gap: 7px; min-width: 0; }
+        .internship-modal-card .internship-review-avatar { align-items: center; background: #EAF2F5; border-radius: 50%; color: #2A53B9; display: flex; flex: 0 0 30px; font-size: 13px; font-weight: 700; height: 30px; justify-content: center; object-fit: cover; overflow: hidden; width: 30px; }
+        .internship-modal-card .internship-review-name { color: #263c52; font-size: 13px; font-weight: 700; }
+        .internship-modal-card .internship-review-rating { color: #d68b00; font-size: 13px; font-weight: 700; white-space: nowrap; }
+        .internship-modal-card .internship-review-rating-value { color: #617386; font-size: 11px; margin-left: 4px; }
+        .internship-modal-card .internship-review-text { color: #526779; font-size: 13px; margin: 4px 0 0; }
+
+        .internship-modal-card .rating-summary {
+            color: #d68b00;
+            font-size: 14px;
+            margin-bottom: 16px;
+            white-space: nowrap;
         }
 
         .save-btn {
@@ -464,13 +731,37 @@
             margin-top: 10px;
         }
 
+        .role-action-hidden { display: none !important; }
+
         @media (max-width: 750px) {
-            .product-card.expanded,
+            .product-card.expanded {
+                top: 4vh;
+                left: calc(76px + 4vw);
+                transform: none;
+                width: calc(92vw - 76px);
+                height: 92vh;
+                max-height: 92vh;
+                display: block;
+                overflow-y: auto;
+                padding: 14px;
+                border-radius: 18px;
+            }
+
             .internship-modal-card {
                 display: block;
                 width: 92vw;
                 padding: 15px;
             }
+
+            .internship-modal-card {
+                height: 92vh;
+                max-height: 92vh;
+                overflow-y: auto;
+            }
+
+            .internship-modal-card .product-media { margin-bottom: 18px; }
+            .internship-modal-card .internship-facts { grid-template-columns: 1fr; }
+            .product-card.expanded .product-media { margin-bottom: 18px; }
         }
     </style>
     <link rel="stylesheet" href="sidebar.css">
@@ -560,7 +851,7 @@
 
         async function loadSavedInternshipIds() {
             savedInternshipIds.clear();
-            if (!currentUser) return;
+            if (!currentUser || currentProfile?.tipo !== 'pasante') return;
             try {
                 const snapshot = await firebase.firestore().collection('pasantes').doc(currentUser.uid).collection('guardadas').get();
                 snapshot.forEach(document => savedInternshipIds.add(document.id));
@@ -626,8 +917,76 @@
             }
         }
 
+        function escapeHtml(value) {
+            return String(value ?? '').replace(/[&<>"']/g, character => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            })[character]);
+        }
+
+        function normalizeImageUrl(value) {
+            const url = String(value || '').trim();
+            if (!url || /["'<>\\]/.test(url)) return '';
+            return /^(https?:\/\/|\/|\.\/|\.\.\/|[\w-]+\/)/i.test(url) ? url : '';
+        }
+
+        async function loadInternshipReviews(internshipId, reviewsContainer) {
+            if (!reviewsContainer || reviewsContainer.dataset.loading === 'true' || reviewsContainer.dataset.loaded === 'true') return;
+            reviewsContainer.dataset.loading = 'true';
+            reviewsContainer.innerHTML = '<p class="internship-reviews-status">Cargando reseñas...</p>';
+            try {
+                const snapshot = await firebase.firestore().collection('resenasPasantias')
+                    .where('pasantiaId', '==', String(internshipId))
+                    .get();
+                const reviews = snapshot.docs
+                    .map(document => ({ data: document.data() }))
+                    .filter(({ data }) => Number.isInteger(data.valoracionPasantia)
+                        && data.valoracionPasantia >= 0
+                        && data.valoracionPasantia <= 5);
+                const profiles = await Promise.all(reviews.map(async review => {
+                    const pasanteId = review.data.pasanteId;
+                    if (!pasanteId) return { ...review, profile: {} };
+                    try {
+                        const profileSnapshot = await firebase.firestore().collection('pasantes').doc(String(pasanteId)).get();
+                        return { ...review, profile: profileSnapshot.exists ? profileSnapshot.data() || {} : {} };
+                    } catch (error) {
+                        return { ...review, profile: {} };
+                    }
+                }));
+                if (!profiles.length) {
+                    reviewsContainer.innerHTML = '<p class="internship-reviews-status">Todavía no hay reseñas para esta pasantía.</p>';
+                } else {
+                    reviewsContainer.innerHTML = profiles.map(({ data, profile }) => {
+                        const name = String(profile.nombre || profile.usuario || profile.username || data.pasanteNombre || 'Pasante');
+                        const photo = normalizeImageUrl(profile.fotoPerfilUrl || profile.foto);
+                        const rating = Number(data.valoracionPasantia);
+                        const reviewText = String(data.resenaPasantia || '').trim();
+                        const avatar = photo
+                            ? `<img class="internship-review-avatar" src="${escapeHtml(photo)}" alt="Foto de perfil de ${escapeHtml(name)}">`
+                            : `<span class="internship-review-avatar" aria-hidden="true">${escapeHtml(name.charAt(0).toUpperCase())}</span>`;
+                        return `
+                            <article class="internship-review">
+                                <div class="internship-review-heading">
+                                    <div class="internship-review-author">
+                                        ${avatar}
+                                        <span class="internship-review-name">${escapeHtml(name)}</span>
+                                    </div>
+                                    <span class="internship-review-rating" role="img" aria-label="${rating} de 5 estrellas"><span aria-hidden="true">${'★'.repeat(rating)}${'☆'.repeat(5 - rating)}</span><span class="internship-review-rating-value" aria-hidden="true">${rating}/5</span></span>
+                                </div>
+                                ${reviewText ? `<p class="internship-review-text">${escapeHtml(reviewText)}</p>` : ''}
+                            </article>
+                        `;
+                    }).join('');
+                }
+                reviewsContainer.dataset.loaded = 'true';
+            } catch (error) {
+                reviewsContainer.innerHTML = '<p class="internship-reviews-status">No se pudieron cargar las reseñas.</p>';
+            } finally {
+                reviewsContainer.dataset.loading = 'false';
+            }
+        }
+
         // Abre el modal flotante con toda la información de la pasantía seleccionada
-        function abrirModalPasantia(p) {
+        function abrirModalPasantia(p, empresa = null) {
             const modalOverlay = document.getElementById('internshipModal');
             
             let locationText = '';
@@ -639,32 +998,82 @@
                 locationText = p.location || '';
             }
 
-            const imageSource = String(p.image || 'IMG/img1.jpg').replace(/["\\)]/g, '');
+            const imageUrls = [...new Set([
+                ...(Array.isArray(p.images) ? p.images : []),
+                p.image
+            ].map(normalizeImageUrl).filter(Boolean))];
+            if (!imageUrls.length) imageUrls.push('IMG/textura_papel.jpg');
+            const imageSource = imageUrls[0];
+            const imageGallery = imageUrls.map((url, imageIndex) => `
+                <div class="gallery-slide ${imageIndex === 0 ? 'active' : ''}" data-index="${imageIndex}">
+                    <img src="${escapeHtml(url)}" alt="${escapeHtml(p.title || 'Pasantía')}, foto ${imageIndex + 1}" loading="lazy" onerror="this.onerror=null;this.src='IMG/textura_papel.jpg';">
+                </div>
+            `).join('');
+            const galleryControls = imageUrls.length > 1 ? `
+                <button class="gallery-btn gallery-prev" type="button" aria-label="Foto anterior">&#10094;</button>
+                <button class="gallery-btn gallery-next" type="button" aria-label="Foto siguiente">&#10095;</button>
+            ` : '';
+            const companyName = p.company || p.empresa || empresa?.nombre || empresa?.company || 'Empresa';
+            const companyPhotoUrl = normalizeImageUrl(
+                empresa?.fotoPerfilUrl || empresa?.fotoPerfil || empresa?.foto || empresa?.logo || empresa?.image || p.companyPhotoUrl
+            );
+            const ratingAverage = Number(p.ratingAverage || 0);
+            const ratingStarCount = Math.max(0, Math.min(5, Math.round(ratingAverage)));
+            const canShowInternshipActions = !currentUser || currentProfile?.tipo === 'pasante';
+            const internshipPay = p.paid === true || p.remunerada === true || p.remuneracion === 'Paga'
+                ? 'Paga'
+                : (p.paid === false || p.remunerada === false || p.remuneracion === 'No paga' ? 'No paga' : 'No especificada');
 
             modalOverlay.innerHTML = `
                 <div class="internship-modal-card">
                     <button class="detail-close" id="closeInternshipModal" type="button" aria-label="Cerrar detalles">&times;</button>
                     <div class="product-media">
-                        <img class="product-img" src="${imageSource}" alt="${p.title || 'Pasantía'}" onerror="this.src='IMG/img1.jpg';">
-                        <button class="save-btn${savedInternshipIds.has(String(p.id)) ? ' saved' : ''}" id="modalSaveBtn" type="button">
+                        <img class="product-img" src="${escapeHtml(imageSource)}" alt="${escapeHtml(p.title || 'Pasantía')}" onerror="this.onerror=null;this.src='IMG/textura_papel.jpg';">
+                        <div class="product-gallery" aria-label="Fotos de la pasantía">
+                            ${imageGallery}
+                            ${galleryControls}
+                        </div>
+                        <button class="save-btn${savedInternshipIds.has(String(p.id)) ? ' saved' : ''}${canShowInternshipActions ? '' : ' role-action-hidden'}" id="modalSaveBtn" type="button">
                             <i data-lucide="bookmark"></i>
                         </button>
                     </div>
                     <div class="product-content">
-                        <div class="product-title">${p.title || 'Sin título'}</div>
-                        <div class="product-desc">${p.company || ''} · ${locationText}<br>${p.description || ''}</div>
-                        <div class="product-details" style="display:block;">
-                            <div class="rating-summary">★ ${Number(p.ratingAverage || 0).toFixed(1)}/5 (${p.ratingCount || 0} reseñas)</div>
-                            <p><strong>Duración:</strong> ${p.duration || p.duracion || 'No especificada'}</p>
-                            <p><strong>Inicio:</strong> ${p.fechaInicio || 'A confirmar'}</p>
-                            <p><strong>Finalización:</strong> ${p.fechaFin || 'A confirmar'}</p>
-                            <p><strong>Horario:</strong> ${p.schedule || p.horario || 'No especificado'}</p>
-                            <p><strong>Ubicación:</strong> ${locationText || 'No especificada'}</p>
-                            <p><strong>Remuneración:</strong> ${p.paid === true || p.remunerada === true || p.remuneracion === 'Paga' ? 'Paga' : 'No especificada'}</p>
-                            <p><strong>Descripción detallada:</strong> ${p.detailedDescription || p.descripcionDetallada || p.description || 'No disponible'}</p>
+                        <div class="company-heading">
+                            <div class="company-avatar">
+                                ${companyPhotoUrl
+                                    ? `<img src="${escapeHtml(companyPhotoUrl)}" alt="Logo de ${escapeHtml(companyName)}">`
+                                    : '<i data-lucide="building-2" aria-hidden="true"></i>'}
+                            </div>
+                            <div>
+                                <div class="company-name">${escapeHtml(companyName)}</div>
+                                <div class="company-location">${escapeHtml(locationText || 'Ubicación no especificada')}</div>
+                            </div>
                         </div>
-                        <button class="apply-button" id="modalApplyBtn" type="button">Postularme</button>
-                        <form class="apply-form" id="modalApplyForm">
+                        <div class="product-title">${escapeHtml(p.title || p.titulo || 'Sin título')}</div>
+                        <div class="product-details internship-modal-details">
+                            <div class="rating-summary"><span role="img" aria-label="${ratingStarCount} de 5 estrellas">${'★'.repeat(ratingStarCount)}${'☆'.repeat(5 - ratingStarCount)}</span> ${ratingAverage.toFixed(1)}/5 (${p.ratingCount || 0} reseñas)</div>
+                            <section class="internship-section">
+                                <h3 class="internship-section-title">Detalles de la pasantía</h3>
+                                <div class="internship-facts">
+                                    <div class="internship-fact"><span>Duración</span><strong>${escapeHtml(p.duration || p.duracion || 'No especificada')}</strong></div>
+                                    <div class="internship-fact"><span>Inicio</span><strong>${escapeHtml(p.fechaInicio || 'A confirmar')}</strong></div>
+                                    <div class="internship-fact"><span>Finalización</span><strong>${escapeHtml(p.fechaFin || 'A confirmar')}</strong></div>
+                                    <div class="internship-fact"><span>Horario</span><strong>${escapeHtml(p.schedule || p.horario || 'No especificado')}</strong></div>
+                                    <div class="internship-fact"><span>Ubicación</span><strong>${escapeHtml(locationText || 'No especificada')}</strong></div>
+                                    <div class="internship-fact"><span>Remuneración</span><strong>${internshipPay}</strong></div>
+                                </div>
+                                <div class="internship-description">
+                                    <span class="internship-description-label">Descripción detallada</span>
+                                    <p>${escapeHtml(p.detailedDescription || p.descripcionDetallada || p.description || 'No disponible')}</p>
+                                </div>
+                                <section class="internship-reviews" aria-label="Reseñas de pasantes">
+                                    <h3 class="internship-reviews-title">Reseñas de pasantes</h3>
+                                    <div class="internship-reviews-list" id="modalReviewsList"></div>
+                                </section>
+                            </section>
+                        </div>
+                        <button class="apply-button${canShowInternshipActions ? '' : ' role-action-hidden'}" id="modalApplyBtn" type="button">Postularme</button>
+                        <form class="apply-form${canShowInternshipActions ? '' : ' role-action-hidden'}" id="modalApplyForm">
                             <label>Link a tu CV</label>
                             <input name="cvUrl" type="url" placeholder="https://..." required>
                             <label>¿Por qué te interesa esta pasantía?</label>
@@ -685,20 +1094,44 @@
             const applyBtn = document.getElementById('modalApplyBtn');
             const applyForm = document.getElementById('modalApplyForm');
             const applyMessage = document.getElementById('modalApplyMessage');
+            const reviewsContainer = document.getElementById('modalReviewsList');
+            const slides = modalOverlay.querySelectorAll('.gallery-slide');
+            const prevBtn = modalOverlay.querySelector('.gallery-prev');
+            const nextBtn = modalOverlay.querySelector('.gallery-next');
+            let currentSlideIndex = 0;
+
+            if (prevBtn && nextBtn) {
+                prevBtn.addEventListener('click', event => {
+                    event.stopPropagation();
+                    slides[currentSlideIndex].classList.remove('active');
+                    currentSlideIndex = (currentSlideIndex - 1 + slides.length) % slides.length;
+                    slides[currentSlideIndex].classList.add('active');
+                });
+                nextBtn.addEventListener('click', event => {
+                    event.stopPropagation();
+                    slides[currentSlideIndex].classList.remove('active');
+                    currentSlideIndex = (currentSlideIndex + 1) % slides.length;
+                    slides[currentSlideIndex].classList.add('active');
+                });
+            }
 
             closeBtn.addEventListener('click', () => modalOverlay.classList.remove('active'));
-            saveBtn.addEventListener('click', () => toggleSavedInternship(p, saveBtn));
-            applyBtn.addEventListener('click', () => {
-                if (!currentUser || !currentProfile || currentProfile.tipo !== 'pasante') {
-                    applyMessage.textContent = 'Solo las cuentas de pasante pueden postularse.';
-                    return;
-                }
-                applyForm.classList.toggle('visible');
-            });
-            applyForm.addEventListener('submit', (e) => {
-                e.preventDefault();
-                submitApplication(p, applyForm, applyMessage);
-            });
+            if (canShowInternshipActions) {
+                saveBtn.addEventListener('click', () => toggleSavedInternship(p, saveBtn));
+                applyBtn.addEventListener('click', () => {
+                    if (!currentUser || !currentProfile || currentProfile.tipo !== 'pasante') {
+                        applyMessage.textContent = 'Solo las cuentas de pasante pueden postularse.';
+                        return;
+                    }
+                    applyForm.classList.toggle('visible');
+                });
+                applyForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    submitApplication(p, applyForm, applyMessage);
+                });
+            }
+
+            loadInternshipReviews(p.id, reviewsContainer);
 
             if (window.lucide) lucide.createIcons();
         }
@@ -709,9 +1142,18 @@
             grid.innerHTML = '<div class="loading">Cargando empresas...</div>';
 
             try {
+                currentProfile = null;
                 if (currentUser) {
                     const profileDoc = await firebase.firestore().collection('pasantes').doc(currentUser.uid).get();
                     if (profileDoc.exists) currentProfile = { tipo: 'pasante', ...profileDoc.data() };
+                    else {
+                        const companyDoc = await firebase.firestore().collection('empresas').doc(currentUser.uid).get();
+                        if (companyDoc.exists) currentProfile = { tipo: 'empresa', ...companyDoc.data() };
+                        else {
+                            const teacherDoc = await firebase.firestore().collection('profesores').doc(currentUser.uid).get();
+                            if (teacherDoc.exists) currentProfile = { tipo: 'profesor', ...teacherDoc.data() };
+                        }
+                    }
                 }
                 await loadSavedInternshipIds();
 
@@ -753,16 +1195,34 @@
                     (p.company && emp.nombre && p.company.toLowerCase() === emp.nombre.toLowerCase())
                 );
 
-                const logoSrc = emp.logo || emp.image || emp.fotoPerfil || 'IMG/img1.jpg';
+                const companyName = emp.nombre || emp.company || 'Empresa';
+                const companyLocation = emp.ubicacion || emp.direccion || 'Ubicación no disponible';
+                const companySector = emp.rubro || emp.sector || 'Sector no especificado';
+                const companyDescription = emp.descripcion || '';
+                const logoSrc = normalizeImageUrl(
+                    emp.fotoPerfilUrl || emp.fotoPerfil || emp.foto || emp.logo || emp.image
+                ) || 'IMG/textura_papel.jpg';
+                const coverSrc = normalizeImageUrl(
+                    emp.portadaUrl || emp.imagenPortada || emp.bannerUrl || emp.banner || emp.image
+                ) || logoSrc;
 
                 card.innerHTML = `
                     <button class="detail-close" type="button" aria-label="Cerrar">&times;</button>
                     <div class="product-media">
-                        <img class="product-img" src="${logoSrc}" alt="${emp.nombre || 'Empresa'}" onerror="this.src='IMG/img1.jpg';">
+                        <img class="product-img" src="${escapeHtml(coverSrc)}" alt="${escapeHtml(companyName)}" onerror="this.onerror=null;this.src='IMG/textura_papel.jpg';">
                     </div>
                     <div class="product-content">
-                        <div class="product-title">${emp.nombre || emp.company || 'Empresa'}</div>
-                        <div class="product-desc">${emp.rubro || emp.sector || 'Sector no especificado'}<br>📍 ${emp.ubicacion || emp.direccion || 'Ubicación no disponible'}</div>
+                        <div class="company-heading">
+                            <div class="company-avatar">
+                                <img src="${escapeHtml(logoSrc)}" alt="Logo de ${escapeHtml(companyName)}" onerror="this.onerror=null;this.src='IMG/textura_papel.jpg';">
+                            </div>
+                            <div>
+                                <div class="company-name">${escapeHtml(companyName)}</div>
+                                <div class="company-location">${escapeHtml(companyLocation)}</div>
+                            </div>
+                        </div>
+                        <div class="product-title">${escapeHtml(companySector)}</div>
+                        <div class="product-desc">${escapeHtml(companyDescription)}</div>
                         
                         <div class="company-details">
                             <p><strong>Email de contacto:</strong> ${emp.email || 'No disponible'}</p>
@@ -783,18 +1243,43 @@
                     companyInternships.forEach(p => {
                         const miniCard = document.createElement('div');
                         miniCard.className = 'internship-mini-card';
+                        const internshipTitle = p.title || p.titulo || 'Pasantía';
+                        const internshipImage = normalizeImageUrl(
+                            (Array.isArray(p.images) ? p.images[0] : '') || p.image
+                        ) || 'IMG/textura_papel.jpg';
+                        const companyLogoSrc = normalizeImageUrl(
+                            emp.fotoPerfilUrl || emp.fotoPerfil || emp.foto || emp.logo || emp.image
+                        );
                         miniCard.innerHTML = `
-                            <h5>${p.title || p.titulo || 'Pasantía'}</h5>
-                            <p><strong>Ubicación:</strong> ${p.location || 'A convenir'}</p>
-                            <p><strong>Horario:</strong> ${p.schedule || p.horario || 'No especificado'}</p>
-                            <p>${p.description || ''}</p>
+                            <div class="internship-mini-media">
+                                <img src="${escapeHtml(internshipImage)}" alt="${escapeHtml(internshipTitle)}" onerror="this.onerror=null;this.src='IMG/textura_papel.jpg';">
+                            </div>
+                            <div class="internship-mini-content">
+                                <div class="internship-mini-company">
+                                    <div class="internship-mini-avatar">
+                                        ${companyLogoSrc
+                                            ? `<img src="${escapeHtml(companyLogoSrc)}" alt="Logo de ${escapeHtml(emp.nombre || emp.company || 'Empresa')}" onerror="this.onerror=null;this.src='IMG/textura_papel.jpg';">`
+                                            : '<i data-lucide="building-2" aria-hidden="true"></i>'}
+                                    </div>
+                                    <div>
+                                        <div class="internship-mini-company-name">${escapeHtml(emp.nombre || emp.company || 'Empresa')}</div>
+                                        <div class="internship-mini-location">${escapeHtml(p.location || 'A convenir')}</div>
+                                    </div>
+                                </div>
+                                <h5>${escapeHtml(internshipTitle)}</h5>
+                                <p><strong>Horario:</strong> ${escapeHtml(p.schedule || p.horario || 'No especificado')}</p>
+                                <p>${escapeHtml(p.description || '')}</p>
+                            </div>
                         `;
                         miniCard.addEventListener('click', (e) => {
                             e.stopPropagation();
-                            abrirModalPasantia(p);
+                            card.classList.remove('expanded');
+                            document.body.classList.remove('detail-open');
+                            abrirModalPasantia(p, emp);
                         });
                         internshipsContainer.appendChild(miniCard);
                     });
+                    if (window.lucide) lucide.createIcons();
                 } else {
                     internshipsContainer.innerHTML = '<p style="color: #718096; font-size: 14px;">Esta empresa no tiene pasantías activas actualmente.</p>';
                 }
