@@ -192,27 +192,34 @@
             position: fixed;
             z-index: 100;
             top: 4vh;
-            left: calc(76px + (100vw - 76px) / 2);
-            transform: translateX(-50%);
-            width: min(calc(85vw - 76px), 1000px);
-            height: auto;
-            max-height: 85vh;
-            overflow-y: auto;
-            overscroll-behavior: contain;
-            scrollbar-color: #429ea6 #eaf2f5;
-            scrollbar-width: thin;
-            box-shadow: 0px 18px 45px rgba(0,0,0,0.35);
+            left: 5vw;
+            width: 90vw;
+            height: 92vh;
+            max-height: 92vh;
+            overflow: hidden;
             display: grid;
-            grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
-            gap: 20px;
-            padding: 20px 24px;
+            grid-template-columns: minmax(350px, 0.9fr) minmax(400px, 1.1fr);
+            grid-template-rows: minmax(0, 1fr);
+            align-items: stretch;
+            gap: 0;
+            padding: 24px 30px;
             border-radius: 20px;
             cursor: default;
         }
 
-        .product-card.expanded::-webkit-scrollbar { width: 8px; }
-        .product-card.expanded::-webkit-scrollbar-thumb { background: #429ea6; border: 2px solid #eaf2f5; border-radius: 8px; }
-        .product-card.expanded::-webkit-scrollbar-track { background: #eaf2f5; }
+        .product-card.expanded .product-media,
+        .product-card.expanded .product-content,
+        .internship-modal-card .product-media,
+        .internship-modal-card .product-content {
+            scrollbar-width: none;
+        }
+
+        .product-card.expanded .product-media::-webkit-scrollbar,
+        .product-card.expanded .product-content::-webkit-scrollbar,
+        .internship-modal-card .product-media::-webkit-scrollbar,
+        .internship-modal-card .product-content::-webkit-scrollbar {
+            display: none;
+        }
 
         body.detail-open {
             overflow: hidden;
@@ -246,6 +253,20 @@
             object-fit: cover;
         }
 
+        .product-card.expanded .product-media {
+            position: static;
+            box-sizing: border-box;
+            height: 100%;
+            min-height: 0;
+            min-width: 0;
+            align-self: stretch;
+            display: block;
+            overflow: auto;
+            overscroll-behavior: contain;
+            padding: 0;
+            background: transparent;
+        }
+
         .product-card.expanded .product-img {
             aspect-ratio: 1 / 1;
             height: 100%;
@@ -258,9 +279,8 @@
             aspect-ratio: 1 / 1;
             background: transparent;
             height: auto;
-            min-height: 0;
-            overflow: hidden;
-            position: static;
+            max-height: none;
+            object-fit: cover;
         }
 
         .product-content {
@@ -268,32 +288,17 @@
         }
 
         .product-card.expanded .product-content {
-            align-self: start;
+            align-self: stretch;
+            box-sizing: border-box;
+            display: block;
+            height: 100%;
+            min-height: 0;
             min-width: 0;
-            padding: 30px 28px;
-        }
-
-        .company-heading {
-            align-items: center;
-            border-left: 4px solid #429EA6;
-            display: flex;
-            gap: 12px;
-            margin-bottom: 18px;
-            padding: 2px 0 2px 14px;
-        }
-
-        .company-avatar {
-            align-items: center;
-            background: #EAF2F5;
-            border: 1px solid #dce7e6;
-            border-radius: 50%;
-            color: #2A53B9;
-            display: flex;
-            flex: 0 0 48px;
-            height: 48px;
-            justify-content: center;
-            overflow: hidden;
-            width: 48px;
+            overflow-x: hidden;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            overflow-wrap: anywhere;
+            padding: 20px 30px;
         }
 
         .company-avatar img { height: 100%; object-fit: cover; width: 100%; }
@@ -458,20 +463,20 @@
         }
 
         .internship-modal-card {
-            box-sizing: border-box;
+            align-items: stretch;
             background: white;
             border-radius: 20px;
-            width: min(85vw, 1000px);
-            max-height: 85vh;
-            overflow-y: auto;
-            overscroll-behavior: contain;
-            scrollbar-color: #429ea6 #eaf2f5;
-            scrollbar-width: thin;
-            padding: 20px 24px;
+            width: 90vw;
+            max-width: 900px;
+            height: 90vh;
+            max-height: 90vh;
+            overflow: hidden;
+            padding: 24px 30px;
             box-shadow: 0px 18px 45px rgba(0,0,0,0.35);
             position: relative;
             display: grid;
-            grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+            grid-template-columns: minmax(300px, 0.9fr) minmax(350px, 1.1fr);
+            grid-template-rows: minmax(0, 1fr);
             gap: 20px;
         }
 
@@ -493,162 +498,38 @@
             display: block;
         }
 
-        .internship-modal-card .product-img {
-            display: none;
-        }
-
-        .internship-modal-card .product-gallery {
-            align-items: center;
-            aspect-ratio: 1200 / 627;
-            background: #ffffff;
-            border-radius: 12px;
-            display: flex;
-            justify-content: center;
-            max-height: 100%;
-            overflow: hidden;
-            position: relative;
-            width: 100%;
-        }
-
-        .internship-modal-card .gallery-slide {
-            align-items: center;
-            background: #ffffff;
-            display: none;
+        .internship-modal-card .product-media {
+            align-self: stretch;
+            box-sizing: border-box;
             height: 100%;
-            justify-content: center;
-            left: 0;
-            position: absolute;
-            top: 0;
-            width: 100%;
+            min-height: 0;
+            min-width: 0;
+            aspect-ratio: auto;
+            overflow-y: auto;
+            overscroll-behavior: contain;
         }
 
-        .internship-modal-card .gallery-slide.active { display: flex; }
-        .internship-modal-card .gallery-slide img { height: 100%; object-fit: cover; width: 100%; }
-
-        .internship-modal-card .gallery-btn {
-            background: rgba(12, 24, 54, 0.65);
-            border: none;
-            border-radius: 50%;
-            color: white;
-            cursor: pointer;
-            font-size: 20px;
-            padding: 10px 14px;
-            position: absolute;
-            top: 50%;
-            transform: translateY(-50%);
-            transition: background 0.2s;
-            z-index: 5;
+        .internship-modal-card .product-media:has(> .product-img:only-child) {
+            align-items: center;
+            display: flex;
         }
 
-        .internship-modal-card .gallery-btn:hover { background: rgba(12, 24, 54, 0.9); }
-        .internship-modal-card .gallery-prev { left: 12px; }
-        .internship-modal-card .gallery-next { right: 12px; }
+        .internship-modal-card .product-img {
+            object-fit: contain;
+            height: auto;
+        }
 
         .internship-modal-card .product-content {
-            align-self: start;
+            align-self: stretch;
+            box-sizing: border-box;
+            height: 100%;
+            min-height: 0;
             min-width: 0;
-            padding: 30px 28px;
-        }
-
-        .internship-modal-card .product-title {
-            font-size: 32px;
-            margin: 0 0 22px;
-        }
-
-        .internship-modal-card .company-heading {
-            align-items: center;
-            border-left: 4px solid #429EA6;
-            display: flex;
-            gap: 12px;
-            margin-bottom: 22px;
-            padding: 2px 0 2px 14px;
-        }
-
-        .internship-modal-card .company-avatar {
-            align-items: center;
-            background: #EAF2F5;
-            border: 1px solid #dce7e6;
-            border-radius: 50%;
-            color: #2A53B9;
-            display: flex;
-            flex: 0 0 54px;
-            height: 54px;
-            justify-content: center;
-            overflow: hidden;
-            width: 54px;
-        }
-
-        .internship-modal-card .company-name { color: #17324d; font-size: 19px; font-weight: 700; }
-        .internship-modal-card .company-location { color: #617386; font-size: 14px; margin-top: 5px; }
-
-        .internship-modal-details {
-            border-top: 2px solid #EAF2F5;
-            color: #4A5568;
-            display: block;
-            font-size: 15px;
-            line-height: 1.5;
-            margin-top: 18px;
-            padding-top: 16px;
-        }
-
-        .internship-modal-card .internship-section {
-            border-top: 1px solid #dce7e6;
-            padding-top: 20px;
-        }
-
-        .internship-modal-card .internship-section-title {
-            color: #0C189B;
-            font-size: 18px;
-            font-weight: 700;
-            margin: 0 0 14px;
-        }
-
-        .internship-modal-card .internship-facts {
-            display: grid;
-            gap: 10px 18px;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-
-        .internship-modal-card .internship-fact {
-            border-bottom: 1px solid #EAF2F5;
-            display: grid;
-            gap: 4px;
-            padding: 8px 0;
-        }
-
-        .internship-modal-card .internship-fact span {
-            color: #617386;
-            font-size: 12px;
-            font-weight: 700;
-            text-transform: uppercase;
-        }
-
-        .internship-modal-card .internship-fact strong {
-            color: #263c52;
-            font-size: 15px;
-            line-height: 1.4;
-        }
-
-        .internship-modal-card .internship-description { margin-top: 20px; }
-        .internship-modal-card .internship-description p { color: #526779; font-size: 15px; line-height: 1.65; margin: 7px 0 0; }
-
-        .internship-modal-card .internship-reviews { margin-top: 15px; }
-        .internship-modal-card .internship-reviews-title { color: #0C189B; font-size: 16px; font-weight: 700; margin: 0 0 8px; }
-        .internship-modal-card .internship-reviews-list { display: grid; gap: 8px; max-height: 120px; overflow-y: auto; }
-        .internship-modal-card .internship-review { border-top: 1px solid #dce7e6; padding-top: 8px; }
-        .internship-modal-card .internship-review-heading { align-items: center; display: flex; gap: 8px; justify-content: space-between; }
-        .internship-modal-card .internship-review-author { align-items: center; display: flex; gap: 7px; min-width: 0; }
-        .internship-modal-card .internship-review-avatar { align-items: center; background: #EAF2F5; border-radius: 50%; color: #2A53B9; display: flex; flex: 0 0 30px; font-size: 13px; font-weight: 700; height: 30px; justify-content: center; object-fit: cover; overflow: hidden; width: 30px; }
-        .internship-modal-card .internship-review-name { color: #263c52; font-size: 13px; font-weight: 700; }
-        .internship-modal-card .internship-review-rating { color: #d68b00; font-size: 13px; font-weight: 700; white-space: nowrap; }
-        .internship-modal-card .internship-review-rating-value { color: #617386; font-size: 11px; margin-left: 4px; }
-        .internship-modal-card .internship-review-text { color: #526779; font-size: 13px; margin: 4px 0 0; }
-
-        .internship-modal-card .rating-summary {
-            color: #d68b00;
-            font-size: 14px;
-            margin-bottom: 16px;
-            white-space: nowrap;
+            overflow-x: hidden;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            overflow-wrap: anywhere;
+            padding: 20px 30px;
         }
 
         .save-btn {
@@ -750,18 +631,16 @@
             .internship-modal-card {
                 display: block;
                 width: 92vw;
+                height: 90vh;
+                overflow-y: auto;
                 padding: 15px;
             }
 
-            .internship-modal-card {
-                height: 92vh;
-                max-height: 92vh;
-                overflow-y: auto;
+            .internship-modal-card .product-media,
+            .internship-modal-card .product-content {
+                height: auto;
+                overflow: visible;
             }
-
-            .internship-modal-card .product-media { margin-bottom: 18px; }
-            .internship-modal-card .internship-facts { grid-template-columns: 1fr; }
-            .product-card.expanded .product-media { margin-bottom: 18px; }
         }
     </style>
     <link rel="stylesheet" href="sidebar.css">
@@ -998,42 +877,16 @@
                 locationText = p.location || '';
             }
 
-            const imageUrls = [...new Set([
-                ...(Array.isArray(p.images) ? p.images : []),
-                p.image
-            ].map(normalizeImageUrl).filter(Boolean))];
-            if (!imageUrls.length) imageUrls.push('IMG/textura_papel.jpg');
-            const imageSource = imageUrls[0];
-            const imageGallery = imageUrls.map((url, imageIndex) => `
-                <div class="gallery-slide ${imageIndex === 0 ? 'active' : ''}" data-index="${imageIndex}">
-                    <img src="${escapeHtml(url)}" alt="${escapeHtml(p.title || 'Pasantía')}, foto ${imageIndex + 1}" loading="lazy" onerror="this.onerror=null;this.src='IMG/textura_papel.jpg';">
-                </div>
-            `).join('');
-            const galleryControls = imageUrls.length > 1 ? `
-                <button class="gallery-btn gallery-prev" type="button" aria-label="Foto anterior">&#10094;</button>
-                <button class="gallery-btn gallery-next" type="button" aria-label="Foto siguiente">&#10095;</button>
-            ` : '';
-            const companyName = p.company || p.empresa || empresa?.nombre || empresa?.company || 'Empresa';
-            const companyPhotoUrl = normalizeImageUrl(
-                empresa?.fotoPerfilUrl || empresa?.fotoPerfil || empresa?.foto || empresa?.logo || empresa?.image || p.companyPhotoUrl
-            );
-            const ratingAverage = Number(p.ratingAverage || 0);
-            const ratingStarCount = Math.max(0, Math.min(5, Math.round(ratingAverage)));
-            const canShowInternshipActions = !currentUser || currentProfile?.tipo === 'pasante';
-            const internshipPay = p.paid === true || p.remunerada === true || p.remuneracion === 'Paga'
-                ? 'Paga'
-                : (p.paid === false || p.remunerada === false || p.remuneracion === 'No paga' ? 'No paga' : 'No especificada');
+            const paperTextureUrl = 'IMG/paper-crumpled.png';
+            const imageSource = String(p.image || '').trim().replace(/["\\)]/g, '') || paperTextureUrl;
+            const hasNoInternshipImage = !String(p.image || '').trim();
 
             modalOverlay.innerHTML = `
                 <div class="internship-modal-card">
                     <button class="detail-close" id="closeInternshipModal" type="button" aria-label="Cerrar detalles">&times;</button>
                     <div class="product-media">
-                        <img class="product-img" src="${escapeHtml(imageSource)}" alt="${escapeHtml(p.title || 'Pasantía')}" onerror="this.onerror=null;this.src='IMG/textura_papel.jpg';">
-                        <div class="product-gallery" aria-label="Fotos de la pasantía">
-                            ${imageGallery}
-                            ${galleryControls}
-                        </div>
-                        <button class="save-btn${savedInternshipIds.has(String(p.id)) ? ' saved' : ''}${canShowInternshipActions ? '' : ' role-action-hidden'}" id="modalSaveBtn" type="button">
+                        <img class="product-img${hasNoInternshipImage ? ' internship-image-placeholder' : ''}" src="${imageSource}" alt="${p.title || 'Pasantía'}">
+                        <button class="save-btn${savedInternshipIds.has(String(p.id)) ? ' saved' : ''}" id="modalSaveBtn" type="button">
                             <i data-lucide="bookmark"></i>
                         </button>
                     </div>

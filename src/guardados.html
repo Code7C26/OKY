@@ -42,6 +42,7 @@
         .saved-card-content { padding: 18px; }
         .saved-card h2 { color: var(--blue); font-family: 'TwCenMTCondensedExtraBold', Arial, sans-serif; font-size: 25px; margin: 0 0 8px; }
         .saved-card p { color: var(--muted); font-size: 14px; line-height: 1.5; margin: 7px 0; }
+        .saved-card-description { white-space: pre-wrap; }
         .saved-card strong { color: var(--ink); }
         .saved-card-open { background: transparent; border: 0; border-radius: 0; color: inherit; display: block; font-weight: 400; margin: 0; padding: 0; text-align: left; width: 100%; }
         .saved-card-open:hover { background: transparent; }
@@ -336,7 +337,8 @@
             savedStatus.hidden = true;
             savedGrid.hidden = false;
             savedGrid.innerHTML = savedInternships.map(({ id, data }) => {
-                const image = normalizeImageUrl((Array.isArray(data.images) && data.images[0]) || data.image) || 'IMG/textura_papel.jpg';
+                const normalizedImage = normalizeImageUrl((Array.isArray(data.images) && data.images[0]) || data.image);
+                const image = normalizedImage || 'IMG/paper-crumpled.png';
                 const pay = data.paid === true || data.remunerada === true || data.remuneracion === 'Paga'
                     ? 'Paga'
                     : (data.paid === false || data.remunerada === false || data.remuneracion === 'No paga'
@@ -344,18 +346,16 @@
                         : (data.remuneracion || 'No especificada'));
                 return `
                     <article class="saved-card">
-                        <button class="saved-card-open" type="button" data-open-saved="${escapeHtml(id)}" aria-label="Ver detalles de ${escapeHtml(data.title || 'la pasantía')}">
-                            <img src="${escapeHtml(image)}" alt="${escapeHtml(data.title || 'Foto de pasantía')}" loading="lazy" onerror="this.onerror=null;this.src='IMG/textura_papel.jpg';">
-                            <div class="saved-card-content">
-                                <h2>${escapeHtml(data.title || 'Sin título')}</h2>
-                                <p><strong>${escapeHtml(data.company || 'Empresa no especificada')}</strong> · ${escapeHtml(formatLocation(data.location))}</p>
-                                <p>Duración: ${escapeHtml(data.duration || data.duracion || 'No especificada')}</p>
-                                <p>Horario: ${escapeHtml(data.schedule || data.horario || 'No especificado')}</p>
-                                <p>Remuneración: ${escapeHtml(pay)}</p>
-                                <p>${escapeHtml(data.detailedDescription || data.descripcionDetallada || data.description || 'Sin descripción')}</p>
-                            </div>
-                        </button>
-                        <button type="button" data-remove-saved="${escapeHtml(id)}">Quitar de guardados</button>
+                        <img class="${normalizeImageUrl((Array.isArray(data.images) && data.images[0]) || data.image) ? '' : 'internship-image-placeholder'}" src="${escapeHtml(image)}" alt="${escapeHtml(data.title || 'Foto de pasantía')}" loading="lazy">
+                        <div class="saved-card-content">
+                            <h2>${escapeHtml(data.title || 'Sin título')}</h2>
+                            <p><strong>${escapeHtml(data.company || 'Empresa no especificada')}</strong> · ${escapeHtml(formatLocation(data.location))}</p>
+                            <p>Duración: ${escapeHtml(data.duration || data.duracion || 'No especificada')}</p>
+                            <p>Horario: ${escapeHtml(data.schedule || data.horario || 'No especificado')}</p>
+                            <p>Remuneración: ${escapeHtml(pay)}</p>
+                            <p class="saved-card-description">${escapeHtml(data.detailedDescription || data.descripcionDetallada || data.description || 'Sin descripción')}</p>
+                            <button type="button" data-remove-saved="${escapeHtml(id)}">Quitar de guardados</button>
+                        </div>
                     </article>
                 `;
             }).join('');
@@ -634,14 +634,15 @@
         function renderStudentSavedCard(student) {
             if (!student.saved || !student.saved.length) return '<p class="list-count">Todavía no guardó pasantías.</p>';
             return `<div class="student-saved-grid">${student.saved.map(({ data }) => {
-                const image = normalizeImageUrl((Array.isArray(data.images) && data.images[0]) || data.image) || 'IMG/textura_papel.jpg';
+                const normalizedImage = normalizeImageUrl((Array.isArray(data.images) && data.images[0]) || data.image);
+                const image = normalizedImage || 'IMG/paper-crumpled.png';
                 return `<article class="saved-card">
-                    <img src="${escapeHtml(image)}" alt="${escapeHtml(data.title || 'Foto de pasantía')}" loading="lazy" onerror="this.onerror=null;this.src='IMG/textura_papel.jpg';">
+                    <img class="${normalizedImage ? '' : 'internship-image-placeholder'}" src="${escapeHtml(image)}" alt="${escapeHtml(data.title || 'Foto de pasantía')}" loading="lazy">
                     <div class="saved-card-content">
                         <h2>${escapeHtml(data.title || 'Sin título')}</h2>
                         <p><strong>${escapeHtml(data.company || 'Empresa no especificada')}</strong> · ${escapeHtml(formatLocation(data.location))}</p>
                         <p>Duración: ${escapeHtml(data.duration || data.duracion || 'No especificada')}</p>
-                        <p>${escapeHtml(data.detailedDescription || data.descripcionDetallada || data.description || 'Sin descripción')}</p>
+                        <p class="saved-card-description">${escapeHtml(data.detailedDescription || data.descripcionDetallada || data.description || 'Sin descripción')}</p>
                         <button type="button" data-contact-company="${escapeHtml(data.company || '')}" data-company-id="${escapeHtml(data.empresaId || data.ownerId || data.companyId || '')}" data-email="${escapeHtml(data.email || data.correo || '')}" data-phone="${escapeHtml(data.telefono || data.phone || '')}" data-web="${escapeHtml(data.web || data.sitioWeb || '')}" data-linktree="${escapeHtml(data.linktree || '')}">Contactar a la empresa</button>
                     </div>
                 </article>`;
