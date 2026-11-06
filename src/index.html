@@ -128,6 +128,17 @@
             width: 300px;
             margin-left: 80px;
         }
+        .logo-oky-fallback {
+            align-items: center;
+            color: #2A53B9;
+            display: flex;
+            font-family: 'TwCenMTCondensedExtraBold', Arial, sans-serif;
+            font-size: 64px;
+            height: 300px;
+            justify-content: center;
+            margin-left: 80px;
+            width: 300px;
+        }
         .texto-marca {
             display: flex;
             flex-direction: column;
@@ -227,7 +238,8 @@
             <!-- VISTA PRINCIPAL ORIGINAL (INDEX) -->
             <div id="vista-principal" style="width: 100%; display: flex; flex-direction: column; align-items: center;">
                 <div class="contenido-marca">
-                    <img src="IMG/LOGOOKIIIIconcolores.svg" alt="Logo OKY" class="logo-oky">
+                    <img src="IMG/LOGOOKIIIIconcolores.svg" alt="Logo OKY" class="logo-oky" onerror="this.hidden=true;this.nextElementSibling.hidden=false;">
+                    <span class="logo-oky-fallback" aria-label="Logo OKY" hidden>OKY</span>
 
                     <div class="texto-marca">
                         <span class="subtitulo">¿Quiénes somos?</span>

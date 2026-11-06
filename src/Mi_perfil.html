@@ -90,6 +90,7 @@
         .public-review-author { color: var(--ink); font-weight: 700; }
         .public-review-rating { color: #d68b00; font-weight: 700; }
         .public-internship-save { align-items: center; background: #EAF2F5; border: none; border-radius: 10px; color: #2A53B9; cursor: pointer; display: grid; height: 42px; padding: 0; place-items: center; position: absolute; right: 12px; top: 12px; width: 42px; z-index: 3; }
+        .role-action-hidden { display: none !important; }
         .public-internship-save svg { height: 23px; stroke-width: 2; width: 23px; }
         .public-internship-save.saved { background: #2A53B9; color: white; }
         .public-internship-save.saved svg { fill: currentColor; }
@@ -882,6 +883,7 @@
 
         let currentUser;
         let currentRole;
+        let currentAccountRole = null;
         let currentProfileData = {};
         let profileCollection;
         let internshipDocuments = [];
@@ -2641,6 +2643,29 @@
             }
         }
 
+        function canCurrentUserSaveInternships() {
+            const user = firebase.auth().currentUser;
+            return !user || currentAccountRole === 'pasante' || currentAccountRole === 'estudiante';
+        }
+
+        function syncPublicInternshipSaveVisibility() {
+            const hidden = !canCurrentUserSaveInternships();
+            document.querySelectorAll('[data-save-public-internship], [data-save-dialog-internship]')
+                .forEach(button => button.classList.toggle('role-action-hidden', hidden));
+        }
+
+        async function updateCurrentAccountRole(user) {
+            currentAccountRole = null;
+            if (user) {
+                try {
+                    currentAccountRole = (await findProfile(user)).role;
+                } catch (error) {
+                    console.warn('No se pudo determinar el rol de la cuenta actual:', error);
+                }
+            }
+            syncPublicInternshipSaveVisibility();
+        }
+
         async function loadPublicInternships(companyUid, profile) {
             const section = get('publicInternships');
             const grid = get('publicInternshipsGrid');
@@ -2673,7 +2698,8 @@
                     const image = String(images.find(value => /^https?:\/\/|^\.\.?\/|^[\w-]+\//i.test(String(value || '').trim())) || data.image || '').trim();
                     const imageMarkup = image ? `<img src="${escapeHtml(image)}" alt="${escapeHtml(title)}" loading="lazy">` : '';
                     const meta = [duration, schedule, location].filter(Boolean).join(' · ');
-                    return `<article class="public-internship-card" role="button" tabindex="0" data-open-public-internship="${escapeHtml(id)}" aria-label="Ver detalles de ${escapeHtml(title)}"><button class="public-internship-save" type="button" data-save-public-internship="${escapeHtml(id)}" aria-label="Guardar pasantía" title="Guardar pasantía"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4.75A1.75 1.75 0 0 1 7.75 3h8.5A1.75 1.75 0 0 1 18 4.75V21l-6-4-6 4z"></path></svg></button>${imageMarkup}<div class="public-internship-copy"><h3>${escapeHtml(title)}</h3>${meta ? `<p><strong>${escapeHtml(meta)}</strong></p>` : ''}${description ? `<p>${escapeHtml(description)}</p>` : ''}</div></article>`;
+                    const saveButton = `<button class="public-internship-save${canCurrentUserSaveInternships() ? '' : ' role-action-hidden'}" type="button" data-save-public-internship="${escapeHtml(id)}" aria-label="Guardar pasantía" title="Guardar pasantía"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4.75A1.75 1.75 0 0 1 7.75 3h8.5A1.75 1.75 0 0 1 18 4.75V21l-6-4-6 4z"></path></svg></button>`;
+                    return `<article class="public-internship-card" role="button" tabindex="0" data-open-public-internship="${escapeHtml(id)}" aria-label="Ver detalles de ${escapeHtml(title)}">${saveButton}${imageMarkup}<div class="public-internship-copy"><h3>${escapeHtml(title)}</h3>${meta ? `<p><strong>${escapeHtml(meta)}</strong></p>` : ''}${description ? `<p>${escapeHtml(description)}</p>` : ''}</div></article>`;
                 }).join('');
                 hydrateSavedPublicInternships();
                 await loadCompanyReviews(companyUid, internships);
@@ -2709,6 +2735,7 @@
                 get('publicProfileLinkStatus').textContent = 'Iniciá sesión para guardar pasantías.';
                 return;
             }
+            if (!canCurrentUserSaveInternships()) return;
             const reference = firebase.firestore().collection('pasantes').doc(user.uid).collection('guardadas').doc(id);
             try {
                 const snapshot = await reference.get();
@@ -2726,7 +2753,7 @@
 
         async function hydrateSavedPublicInternships() {
             const user = firebase.auth().currentUser;
-            if (!user) return;
+            if (!user || !canCurrentUserSaveInternships()) return;
             const buttons = [...document.querySelectorAll('[data-save-public-internship]')];
             await Promise.all(buttons.map(async button => {
                 try {
@@ -2764,6 +2791,7 @@
             ].filter(Boolean);
 
             const internshipUrl = `${window.location.origin}${window.location.pathname}${window.location.search}#pasantia=${encodeURIComponent(id)}`;
+            const dialogSaveClass = canCurrentUserSaveInternships() ? '' : ' role-action-hidden';
             get('publicInternshipDialogContent').innerHTML = `
                 <button class="public-internship-close" type="button" data-close-public-internship aria-label="Cerrar detalles">&times;</button>
                 <div class="public-internship-actions">
@@ -2773,7 +2801,7 @@
                         <button class="public-internship-menu-action" type="button" role="menuitem" data-copy-public-internship="${escapeHtml(internshipUrl)}">Copiar enlace</button>
                     </div>
                 </div>
-                <button class="public-internship-save-dialog" type="button" data-save-dialog-internship="${escapeHtml(id)}" aria-label="Guardar pasantía" title="Guardar pasantía">${bookmarkIconMarkup()}</button>
+                <button class="public-internship-save-dialog${dialogSaveClass}" type="button" data-save-dialog-internship="${escapeHtml(id)}" aria-label="Guardar pasantía" title="Guardar pasantía">${bookmarkIconMarkup()}</button>
                 <div class="public-internship-detail">
                     <div class="public-internship-gallery${images.length <= 1 ? ' single-image' : ''}">${gallery}</div>
                     <div class="public-internship-detail-copy">
@@ -2882,6 +2910,7 @@
             };
 
             if (publicType && publicUid && publicCollections[publicType]) {
+                firebase.auth().onAuthStateChanged(updateCurrentAccountRole);
                 try {
                     const snapshot = await firebase.firestore().collection(publicCollections[publicType]).doc(publicUid).get();
                     if (!snapshot.exists) {
@@ -2908,6 +2937,8 @@
             const auth = firebase.auth();
             auth.onAuthStateChanged(async user => {
                 if (!user) {
+                    currentAccountRole = null;
+                    syncPublicInternshipSaveVisibility();
                     get('loginNotice').classList.remove('hidden');
                     get('profileContent').classList.add('hidden');
                     get('welcome').textContent = 'Actualizá tus datos y mantené tu perfil listo para nuevas oportunidades.';
@@ -2918,6 +2949,8 @@
                 try {
                     const profile = await findProfile(user);
                     currentRole = profile.role;
+                    currentAccountRole = profile.role;
+                    syncPublicInternshipSaveVisibility();
                     currentProfileData = profile.data || {};
                     profileCollection = profile.collection;
                     get('profileContent').classList.remove('hidden');
