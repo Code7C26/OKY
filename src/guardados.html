@@ -47,6 +47,7 @@
         .saved-card-content { padding: 18px; }
         .saved-card h2 { color: var(--blue); font-family: 'TwCenMTCondensedExtraBold', Arial, sans-serif; font-size: 25px; margin: 0 0 8px; }
         .saved-card p { color: var(--muted); font-size: 14px; line-height: 1.5; margin: 7px 0; }
+        .saved-card-description { white-space: pre-wrap; }
         .saved-card strong { color: var(--ink); }
         button, a { font: inherit; }
         button { background: #f87575; border: 0; border-radius: 8px; color: white; cursor: pointer; font-weight: 700; margin-top: 12px; padding: 10px 14px; }
@@ -315,7 +316,7 @@
                             <p>Duración: ${escapeHtml(data.duration || data.duracion || 'No especificada')}</p>
                             <p>Horario: ${escapeHtml(data.schedule || data.horario || 'No especificado')}</p>
                             <p>Remuneración: ${escapeHtml(pay)}</p>
-                            <p>${escapeHtml(data.detailedDescription || data.descripcionDetallada || data.description || 'Sin descripción')}</p>
+                            <p class="saved-card-description">${escapeHtml(data.detailedDescription || data.descripcionDetallada || data.description || 'Sin descripción')}</p>
                             <button type="button" data-remove-saved="${escapeHtml(id)}">Quitar de guardados</button>
                         </div>
                     </article>
@@ -402,7 +403,7 @@
                         <h2>${escapeHtml(data.title || 'Sin título')}</h2>
                         <p><strong>${escapeHtml(data.company || 'Empresa no especificada')}</strong> · ${escapeHtml(formatLocation(data.location))}</p>
                         <p>Duración: ${escapeHtml(data.duration || data.duracion || 'No especificada')}</p>
-                        <p>${escapeHtml(data.detailedDescription || data.descripcionDetallada || data.description || 'Sin descripción')}</p>
+                        <p class="saved-card-description">${escapeHtml(data.detailedDescription || data.descripcionDetallada || data.description || 'Sin descripción')}</p>
                         <button type="button" data-contact-company="${escapeHtml(data.company || '')}" data-company-id="${escapeHtml(data.empresaId || data.ownerId || data.companyId || '')}" data-email="${escapeHtml(data.email || data.correo || '')}" data-phone="${escapeHtml(data.telefono || data.phone || '')}" data-web="${escapeHtml(data.web || data.sitioWeb || '')}" data-linktree="${escapeHtml(data.linktree || '')}">Contactar a la empresa</button>
                     </div>
                 </article>`;

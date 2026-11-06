@@ -117,15 +117,22 @@
         .public-internship-card:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; }
         .public-internship-dialog { background: var(--card); border: 1px solid var(--line); border-radius: 18px; color: var(--ink); height: min(92vh, 820px); max-height: 92vh; max-width: min(1400px, calc(100vw - 100px)); overflow: hidden; padding: 0; width: min(1400px, calc(100vw - 100px)); }
         .public-internship-dialog::backdrop { background: rgba(12,24,54,.72); }
-        .public-internship-detail { display: grid; gap: 22px; grid-template-columns: minmax(0, 1.05fr) minmax(320px, .95fr); height: 100%; padding: 24px; }
-        .public-internship-gallery { display: grid; gap: 12px; max-height: 100%; overflow-y: auto; }
-        .public-internship-gallery img { background: var(--paper); border-radius: 12px; max-height: 360px; object-fit: contain; width: 100%; }
-        .public-internship-detail-copy { overflow-y: auto; padding: 30px 28px 20px 0; }
+        .public-internship-detail { align-items: stretch; display: grid; gap: 22px; grid-template-columns: minmax(0, 1.05fr) minmax(320px, .95fr); grid-template-rows: minmax(0, 1fr); height: 100%; min-height: 0; padding: 24px; }
+        .public-internship-gallery { align-content: start; align-self: stretch; box-sizing: border-box; display: grid; gap: 12px; height: 100%; min-height: 0; min-width: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; }
+        .public-internship-gallery.single-image { align-content: center; }
+        .public-internship-gallery img { background: var(--paper); border-radius: 12px; height: auto; max-height: none; object-fit: contain; width: 100%; }
+        .public-internship-detail-copy { align-self: stretch; box-sizing: border-box; height: 100%; min-height: 0; min-width: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; padding: 30px 28px; }
+        .public-internship-dialog,
+        .public-internship-gallery,
+        .public-internship-detail-copy { scrollbar-width: none; }
+        .public-internship-dialog::-webkit-scrollbar,
+        .public-internship-gallery::-webkit-scrollbar,
+        .public-internship-detail-copy::-webkit-scrollbar { display: none; }
         .public-internship-detail-copy h2 { color: var(--blue); margin: 0 0 18px; }
         .public-internship-facts { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); display: grid; gap: 12px 18px; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 16px 0; padding: 16px 0; }
         .public-internship-fact { display: grid; gap: 4px; }
         .public-internship-fact span { color: var(--muted); font-size: 12px; font-weight: 700; text-transform: uppercase; }
-        .public-internship-description { color: var(--muted); line-height: 1.65; }
+        .public-internship-description { color: var(--muted); line-height: 1.65; white-space: pre-wrap; }
         .public-internship-close { background: rgba(12,24,54,.78); border: 0; border-radius: 50%; color: white; cursor: pointer; font-size: 28px; height: 38px; line-height: 38px; padding: 0; position: absolute; left: 14px; top: 14px; width: 38px; z-index: 3; }
         .public-internship-save-dialog { align-items: center; background: #EAF2F5; border: none; border-radius: 10px; color: #2A53B9; cursor: pointer; display: grid; height: 42px; padding: 0; place-items: center; position: absolute; right: 22px; top: 18px; width: 42px; z-index: 3; }
         .public-internship-save-dialog svg { height: 23px; stroke-width: 2; width: 23px; }
@@ -153,10 +160,10 @@
             .public-profile-menu { min-width: 190px; }
             .public-internships-grid { grid-template-columns: 1fr; }
             .public-internship-dialog { height: 94vh; max-width: calc(100vw - 24px); width: calc(100vw - 24px); }
-            .public-internship-detail { display: block; height: auto; max-height: 94vh; overflow-y: auto; padding: 16px; }
-            .public-internship-gallery { max-height: none; overflow: visible; }
-            .public-internship-gallery img { max-height: 260px; }
-            .public-internship-detail-copy { overflow: visible; padding-top: 18px; }
+            .public-internship-dialog { overflow-y: auto; }
+            .public-internship-detail { display: block; height: auto; max-height: 94vh; overflow: visible; padding: 16px; }
+            .public-internship-gallery { height: auto; max-height: none; overflow: visible; }
+            .public-internship-detail-copy { height: auto; overflow: visible; padding-top: 18px; }
         }
         body {
             margin: 0;
@@ -474,6 +481,7 @@
         .teacher-source-badge { background: #fff0d5; border: 1px solid #e4b45d; border-radius: 999px; color: #7a5200; display: inline-flex; font-size: 12px; font-weight: 700; margin: 0 0 10px; padding: 5px 9px; }
         html.theme-dark .teacher-source-badge { background: #4a3a20; border-color: #9d7942; color: #ffd98a; }
         .internship p { color: var(--muted); font-size: 14px; line-height: 1.45; margin: 5px 0; }
+        .internship .internship-description-text { white-space: pre-wrap; }
         .internship-actions { display: flex; gap: 8px; margin-top: 13px; }
         .internship-actions button { font-size: 12px; padding: 8px 11px; }
         .internship-image-preview { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); margin-top: 12px; }
@@ -1770,7 +1778,7 @@
                     ${data.source === 'profesor' ? `<p><strong>Empresa u organización:</strong> ${escapeHtml(data.company || data.empresa || 'No especificada')}</p><p><strong>Pasantes que suelen tomar:</strong> ${escapeHtml(data.vacancies || data.cantidadPasantes || 'No especificado')}</p><p><strong>Contacto:</strong> ${escapeHtml(data.contact || data.contacto || 'No especificado')}</p>${data.website || data.sitioWeb || data.web ? `<p><strong>Web:</strong> ${escapeHtml(data.website || data.sitioWeb || data.web)}</p>` : ''}` : ''}
                     <p><strong>${escapeHtml(data.duration || data.duracion || 'Sin duración')}</strong> · ${escapeHtml(data.schedule || data.horario || 'Sin horario')} · ${escapeHtml(data.location || 'Sin ubicación')}</p>
                     <p>${escapeHtml(data.remuneracion || 'Remuneración no especificada')}</p>
-                    <p>${escapeHtml(data.detailedDescription || data.description || 'Sin descripción')}</p>
+                    <p class="internship-description-text">${escapeHtml(data.detailedDescription || data.description || 'Sin descripción')}</p>
                     <div class="internship-actions"><button class="secondary" type="button" data-edit="${escapeHtml(id)}">Editar</button>${data.source === 'profesor' ? '' : `<button class="secondary" type="button" data-notify-open-spots="${escapeHtml(id)}">Avisar nuevos lugares</button>`}<button class="danger" type="button" data-delete="${escapeHtml(id)}">Eliminar</button></div>
                 </article>
             `).join('');
@@ -2767,7 +2775,7 @@
                 </div>
                 <button class="public-internship-save-dialog" type="button" data-save-dialog-internship="${escapeHtml(id)}" aria-label="Guardar pasantía" title="Guardar pasantía">${bookmarkIconMarkup()}</button>
                 <div class="public-internship-detail">
-                    <div class="public-internship-gallery">${gallery}</div>
+                    <div class="public-internship-gallery${images.length <= 1 ? ' single-image' : ''}">${gallery}</div>
                     <div class="public-internship-detail-copy">
                         <h2 id="publicInternshipDialogTitle">${escapeHtml(title)}</h2>
                         ${facts.length ? `<div class="public-internship-facts">${facts.map(([label, value]) => `<div class="public-internship-fact"><span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong></div>`).join('')}</div>` : ''}

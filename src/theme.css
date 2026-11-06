@@ -272,11 +272,24 @@ html.theme-dark .company-card {
 }
 
 html.theme-dark .product-card.expanded,
-html.theme-dark .public-internship-dialog,
 html.theme-dark .application-dialog {
     background: var(--card) !important;
     border-color: var(--line) !important;
     color: var(--ink) !important;
+}
+
+html.theme-dark .product-card.expanded .product-content,
+html.theme-dark .internship-modal-card {
+    background: var(--card) !important;
+}
+
+html.theme-dark .internship-modal-card .product-content {
+    background: var(--card) !important;
+}
+
+html.theme-dark .public-internship-dialog {
+    background: var(--card) !important;
+    border-color: var(--line) !important;
 }
 
 html.theme-dark .product-title,

@@ -249,7 +249,9 @@
         .teacher-internships-section { margin-top: 34px; }
         .teacher-internships-note { color: #617386; font-size: 14px; margin: -8px 0 18px; }
         html.theme-dark .teacher-internships-note { color: #b5c7cb; }
-        .teacher-source-badge { background: #fff0d5; border: 1px solid #e4b45d; border-radius: 999px; color: #7a5200; display: inline-flex; font-size: 12px; font-weight: 700; margin-bottom: 10px; padding: 5px 9px; }
+        .product-title-row { align-items: flex-start; display: flex; gap: 12px; justify-content: space-between; }
+        .product-title-row .product-title { flex: 1 1 auto; min-width: 0; }
+        .teacher-source-badge { background: #fff0d5; border: 1px solid #e4b45d; border-radius: 999px; color: #7a5200; display: inline-flex; flex: 0 0 auto; font-size: 12px; font-weight: 700; margin: 4px 0 0; padding: 5px 9px; white-space: nowrap; }
         html.theme-dark .teacher-source-badge { background: #4a3a20; border-color: #9d7942; color: #ffd98a; }
 
         .carousel img {
@@ -315,12 +317,13 @@
             width: auto;
             height: 92vh;
             max-height: 92vh;
-            overflow-y: auto;
+            overflow: hidden;
             overscroll-behavior: contain;
             scrollbar-width: none;
-            box-shadow: 0px 18px 45px rgba(0,0,0,0.35);
             display: grid;
             grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
+            grid-template-rows: minmax(0, 1fr);
+            align-items: stretch;
             gap: 18px;
             padding: 24px 30px;
             border-radius: 22px;
@@ -328,6 +331,16 @@
         }
 
         .product-card.expanded::-webkit-scrollbar {
+            display: none;
+        }
+
+        .product-card.expanded .product-media,
+        .product-card.expanded .product-content {
+            scrollbar-width: none;
+        }
+
+        .product-card.expanded .product-media::-webkit-scrollbar,
+        .product-card.expanded .product-content::-webkit-scrollbar {
             display: none;
         }
 
@@ -362,12 +375,20 @@
             display: grid;
             gap: 14px;
             grid-template-columns: minmax(0, 1fr);
+            height: auto;
             margin: 0;
+        }
+
+        .product-card.expanded .product-gallery.single-image {
+            align-content: center;
+            height: 100%;
         }
 
         .gallery-photo {
             background: #EAF2F5;
             border-radius: 8px;
+            display: block;
+            min-height: 0;
             overflow: hidden;
             width: 100%;
         }
@@ -376,8 +397,8 @@
             aspect-ratio: 16 / 10;
             display: block;
             height: auto;
-            max-height: 340px;
-            object-fit: contain;
+            max-height: none;
+            object-fit: cover;
             width: 100%;
         }
 
@@ -401,15 +422,30 @@
         }
 
         .product-card.expanded .product-content {
-            align-self: start;
+            align-self: stretch;
+            box-sizing: border-box;
+            display: block;
+            height: 100%;
+            min-height: 0;
+            min-width: 0;
+            overflow-x: hidden;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            overflow-wrap: anywhere;
             padding: 30px 28px;
         }
 
         .product-card.expanded .product-media {
             position: static;
-            height: auto;
+            box-sizing: border-box;
+            height: 100%;
             min-height: 0;
-            align-self: start;
+            min-width: 0;
+            align-self: stretch;
+            display: block;
+            overflow-x: hidden;
+            overflow-y: auto;
+            overscroll-behavior: contain;
             padding: 0;
             background: transparent;
         }
@@ -417,11 +453,15 @@
         .product-card.expanded .product-title {
             color: #0C189B;
             font-size: 32px;
-            margin: 0 0 22px;
+            margin: 0;
         }
 
         .product-card.expanded .company-avatar { display: flex; }
         .product-card.expanded .company-heading { align-items: center; display: flex; gap: 12px; padding: 4px 0 4px 14px; }
+
+        .company-avatar-static {
+            cursor: default;
+        }
 
         .company-heading {
             border-left: 4px solid #429EA6;
@@ -463,10 +503,10 @@
             text-align: left;
         }
 
-        .profile-link:hover,
-        .profile-link:focus-visible {
-            color: #2A53B9;
-            text-decoration: underline;
+        .product-card .profile-link:hover,
+        .product-card .profile-link:focus-visible {
+            color: inherit !important;
+            text-decoration: none !important;
         }
 
         .profile-link.company-avatar,
@@ -478,6 +518,73 @@
             color: #617386;
             font-size: 14px;
             margin-top: 5px;
+        }
+
+        .teacher-uploader {
+            border-top: 1px solid #EAF2F5;
+            margin-top: 18px;
+            padding-top: 16px;
+        }
+
+        .teacher-uploader-label {
+            color: #617386;
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: .08em;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .teacher-uploader-profile {
+            align-items: center;
+            display: flex;
+            gap: 12px;
+        }
+
+        .teacher-uploader-avatar {
+            background: #EAF2F5;
+            border: 1px solid #dce7e6;
+            border-radius: 50%;
+            color: #2A53B9;
+            display: grid;
+            flex: 0 0 48px;
+            height: 48px;
+            place-items: center;
+            overflow: hidden;
+            width: 48px;
+        }
+
+        .teacher-uploader-avatar img {
+            display: block;
+            height: 100%;
+            object-fit: cover;
+            width: 100%;
+        }
+
+        .teacher-uploader-copy {
+            min-width: 0;
+        }
+
+        .teacher-uploader-name {
+            color: #17324d;
+            display: inline-block;
+            font-size: 15px;
+            font-weight: 700;
+            max-width: 100%;
+            overflow-wrap: anywhere;
+        }
+
+        .teacher-uploader-username,
+        .teacher-uploader-school {
+            color: #617386;
+            font-size: 13px;
+            line-height: 1.45;
+            overflow-wrap: anywhere;
+        }
+
+        .teacher-uploader-school {
+            color: #355d92;
         }
 
         .internship-section {
@@ -528,6 +635,7 @@
             font-size: 15px;
             line-height: 1.65;
             margin: 7px 0 0;
+            white-space: pre-wrap;
         }
 
         .internship-reviews {
@@ -679,8 +787,8 @@
                 right: 12px;
                 transform: none;
                 width: auto;
-                height: 92vh;
-                max-height: 92vh;
+                height: 96vh;
+                max-height: 96vh;
                 display: block;
                 overflow-y: auto;
                 padding: 14px;
@@ -693,7 +801,12 @@
 
             .product-card.expanded .product-media {
                 height: auto;
+                overflow: visible;
                 padding: 0 0 10px;
+            }
+
+            .product-card.expanded .product-gallery.single-image {
+                height: auto;
             }
 
             .product-card.expanded .product-media::before {
@@ -701,12 +814,12 @@
             }
 
             .product-card.expanded .product-content {
-                padding: 20px 8px;
+                height: auto;
+                overflow: visible;
+                padding: 20px 16px;
             }
 
-            .product-card.expanded .product-title {
-                font-size: 27px;
-            }
+            .product-card.expanded .product-title { font-size: 27px; }
 
             .internship-facts {
                 grid-template-columns: 1fr;
@@ -1073,6 +1186,7 @@
                     const snapshot = await firebase.firestore().collection('pasantias').get();
                     allInternships = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
                     await loadCompanyProfilePhotos(allInternships);
+                    await hydrateTeacherInternshipProfiles(allInternships);
                     
                     // Aplicar orden de recomendación por áreas de interés
                     allInternships = sortInternshipsByInterest(allInternships);
@@ -1090,7 +1204,10 @@
                 const data = await res.json();
                 await loadSavedInternshipIds();
                 allInternships = data.map((item, index) => ({ ...item, id: String(item.id ?? `pasantia-${index + 1}`) }));
-                if (firebase && typeof firebase.firestore === 'function') await loadCompanyProfilePhotos(allInternships);
+                if (firebase && typeof firebase.firestore === 'function') {
+                    await loadCompanyProfilePhotos(allInternships);
+                    await hydrateTeacherInternshipProfiles(allInternships);
+                }
                 
                 allInternships = sortInternshipsByInterest(allInternships);
                 renderPasantias(allInternships);
@@ -1320,6 +1437,46 @@
             window.location.href = `Mi_perfil.html?tipo=${encodeURIComponent(profileType)}&uid=${encodeURIComponent(profileUid)}`;
         }
 
+        function getTeacherUploaderInfo(pasanta) {
+            const teacherProfile = pasanta?.profesorData || {};
+            const teacherId = String(pasanta?.profesorUid || pasanta?.ownerId || pasanta?.profesorId || '').trim();
+            const name = String(teacherProfile.nombre || teacherProfile.name || pasanta?.profesorNombre || pasanta?.uploaderName || pasanta?.profesor || 'Profesor').trim() || 'Profesor';
+            const username = String(teacherProfile.usuario || teacherProfile.username || teacherProfile.user || pasanta?.profesorUsuario || pasanta?.usuario || '').trim();
+            const school = String(teacherProfile.colegio || teacherProfile.school || pasanta?.colegioNombre || pasanta?.colegio || '').trim();
+            const photo = normalizeImageUrl(teacherProfile.fotoPerfilUrl || teacherProfile.foto || pasanta?.profesorFoto || pasanta?.fotoPerfilUrl || pasanta?.foto || '');
+            return {
+                id: teacherId,
+                name,
+                username: username ? `@${username.replace(/^@/, '')}` : '',
+                school,
+                photo
+            };
+        }
+
+        async function hydrateTeacherInternshipProfiles(internships) {
+            const professorIds = [...new Set(internships
+                .filter(item => item.source === 'profesor' || item.tipoPublicacion === 'profesor')
+                .map(item => String(item.profesorUid || item.ownerId || item.profesorId || '').trim())
+                .filter(Boolean))];
+            if (!professorIds.length || !firebase || typeof firebase.firestore !== 'function') return;
+            const database = firebase.firestore();
+            const results = await Promise.all(professorIds.map(async professorId => {
+                try {
+                    const document = await database.collection('profesores').doc(professorId).get();
+                    return [professorId, document.exists ? document.data() || {} : {}];
+                } catch (error) {
+                    console.warn(`No se pudo cargar el perfil del profesor ${professorId}:`, error);
+                    return [professorId, {}];
+                }
+            }));
+            const profilesByProfessorId = new Map(results);
+            internships.forEach(internship => {
+                if (internship.source !== 'profesor' && internship.tipoPublicacion !== 'profesor') return;
+                const professorId = String(internship.profesorUid || internship.ownerId || internship.profesorId || '').trim();
+                internship.profesorData = profilesByProfessorId.get(professorId) || {};
+            });
+        }
+
         function populatePrincipalLocations() {
             const select = document.getElementById('principalLocationFilter');
             if (!select || !Array.isArray(allInternships)) return;
@@ -1415,11 +1572,29 @@
                     : (p.paid === false || p.remunerada === false || p.remuneracion === 'No paga' ? 'No paga' : 'No especificada');
                 const detailedDescription = p.detailedDescription || p.descripcionDetallada || p.description || 'No disponible';
                 const companyName = p.company || 'Empresa no especificada';
-                const companyPhotoUrl = normalizeImageUrl(p.companyPhotoUrl);
+                    const teacherUploaderInfo = (p.source === 'profesor' || p.tipoPublicacion === 'profesor') ? getTeacherUploaderInfo(p) : null;
+                    const companyPhotoUrl = normalizeImageUrl(p.companyPhotoUrl);
 
-                const internshipShareUrl = `${window.location.origin}${window.location.pathname}#pasantia=${encodeURIComponent(p.id)}`;
-                card.innerHTML = `
-                    <button class="detail-close" type="button" aria-label="Cerrar detalles">&times;</button>
+                    const internshipShareUrl = `${window.location.origin}${window.location.pathname}#pasantia=${encodeURIComponent(p.id)}`;
+                    const uploaderMarkup = teacherUploaderInfo ? `
+                        <div class="teacher-uploader">
+                            <span class="teacher-uploader-label">Subido por</span>
+                            <div class="teacher-uploader-profile">
+                                <button class="profile-link teacher-uploader-avatar" type="button" data-profile-type="profesor" data-profile-id="${escapeHtml(teacherUploaderInfo.id || '')}" aria-label="Ver perfil de ${escapeHtml(teacherUploaderInfo.name)}">
+                                    ${teacherUploaderInfo.photo
+                                        ? `<img src="${escapeHtml(teacherUploaderInfo.photo)}" alt="Foto de perfil de ${escapeHtml(teacherUploaderInfo.name)}">`
+                                        : `<span aria-hidden="true">${escapeHtml(teacherUploaderInfo.name.charAt(0).toUpperCase() || 'P')}</span>`}
+                                </button>
+                                <div class="teacher-uploader-copy">
+                                    <button class="profile-link teacher-uploader-name" type="button" data-profile-type="profesor" data-profile-id="${escapeHtml(teacherUploaderInfo.id || '')}" aria-label="Ver perfil de ${escapeHtml(teacherUploaderInfo.name)}">${escapeHtml(teacherUploaderInfo.name)}</button>
+                                    ${teacherUploaderInfo.username ? `<div class="teacher-uploader-username">${escapeHtml(teacherUploaderInfo.username)}</div>` : ''}
+                                    ${teacherUploaderInfo.school ? `<div class="teacher-uploader-school">${escapeHtml(teacherUploaderInfo.school)}</div>` : ''}
+                                </div>
+                            </div>
+                        </div>
+                    ` : '';
+                    card.innerHTML = `
+                        <button class="detail-close" type="button" aria-label="Cerrar detalles">&times;</button>
                     <div class="internship-card-actions">
                         <button class="internship-card-menu-button" type="button" data-internship-menu-button aria-label="Más opciones de la pasantía" aria-expanded="false">
                             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2"></circle><circle cx="12" cy="12" r="2"></circle><circle cx="19" cy="12" r="2"></circle></svg>
@@ -1431,20 +1606,26 @@
                     </div>
                     <div class="product-media">
                         <img class="product-img${hasNoInternshipImage ? ' internship-image-placeholder' : ''}" src="${escapeHtml(imageSource)}" alt="${escapeHtml(p.title || 'Foto de pasantía')}">
-                        <div class="product-gallery" aria-label="Fotos de la pasantía">${imageGallery}</div>
+                        <div class="product-gallery${imageUrls.length === 1 || hasNoInternshipImage ? ' single-image' : ''}" aria-label="Fotos de la pasantía">${imageGallery}</div>
                         <button class="save-btn${savedInternshipIds.has(String(p.id)) ? ' saved' : ''}" type="button" aria-label="${savedInternshipIds.has(String(p.id)) ? 'Quitar de guardadas' : 'Guardar pasantía'}" title="${savedInternshipIds.has(String(p.id)) ? 'Quitar de guardadas' : 'Guardar pasantía'}"><i data-lucide="bookmark"></i></button>
                     </div>
                     <div class="product-content">
-                        ${(p.source === 'profesor' || p.tipoPublicacion === 'profesor') ? '<div class="teacher-source-badge">Subida por profesor</div>' : ''}
-                        <div class="product-title">${escapeHtml(p.title || 'Sin título')}</div>
+                        <div class="product-title-row">
+                            <div class="product-title">${escapeHtml(p.title || 'Sin título')}</div>
+                            ${(p.source === 'profesor' || p.tipoPublicacion === 'profesor') ? '<div class="teacher-source-badge">Subida por profesor</div>' : ''}
+                        </div>
                         <div class="company-heading">
-                            <button class="profile-link company-avatar" type="button" data-profile-type="${(p.source === 'profesor' || p.tipoPublicacion === 'profesor') ? 'profesor' : 'empresa'}" data-profile-id="${escapeHtml((p.source === 'profesor' || p.tipoPublicacion === 'profesor') ? p.profesorUid || p.ownerId || '' : p.empresaId || p.ownerId || '')}" aria-label="Ver perfil de ${escapeHtml(companyName)}">
-                                ${companyPhotoUrl
+                            ${(p.source === 'profesor' || p.tipoPublicacion === 'profesor')
+                                ? `<div class="company-avatar company-avatar-static" aria-hidden="true">${companyPhotoUrl
+                                    ? `<img src="${escapeHtml(companyPhotoUrl)}" alt="">`
+                                    : '<i data-lucide="building-2" aria-hidden="true"></i>'}</div>`
+                                : `<button class="profile-link company-avatar" type="button" data-profile-type="empresa" data-profile-id="${escapeHtml(p.empresaId || p.ownerId || '')}" aria-label="Ver perfil de ${escapeHtml(companyName)}">${companyPhotoUrl
                                     ? `<img src="${escapeHtml(companyPhotoUrl)}" alt="Foto de perfil de ${escapeHtml(companyName)}">`
-                                    : '<i data-lucide="building-2" aria-hidden="true"></i>'}
-                            </button>
+                                    : '<i data-lucide="building-2" aria-hidden="true"></i>'}</button>`}
                             <div class="company-heading-copy">
-                                <button class="profile-link company-name" type="button" data-profile-type="${(p.source === 'profesor' || p.tipoPublicacion === 'profesor') ? 'profesor' : 'empresa'}" data-profile-id="${escapeHtml((p.source === 'profesor' || p.tipoPublicacion === 'profesor') ? p.profesorUid || p.ownerId || '' : p.empresaId || p.ownerId || '')}">${escapeHtml(companyName)}</button>
+                                ${(p.source === 'profesor' || p.tipoPublicacion === 'profesor')
+                                    ? `<div class="company-name">${escapeHtml(companyName)}</div>`
+                                    : `<button class="profile-link company-name" type="button" data-profile-type="empresa" data-profile-id="${escapeHtml(p.empresaId || p.ownerId || '')}">${escapeHtml(companyName)}</button>`}
                                 <div class="company-location">${escapeHtml(locationText || 'Ubicación no especificada')}</div>
                             </div>
                         </div>
@@ -1462,6 +1643,7 @@
                                     <span class="internship-description-label">Descripción</span>
                                     <p>${escapeHtml(detailedDescription)}</p>
                                 </div>
+                                ${uploaderMarkup}
                                 ${(p.source === 'profesor' || p.tipoPublicacion === 'profesor') ? '' : `<section class="internship-reviews" aria-label="Reseñas de pasantes">
                                     <h3 class="internship-reviews-title">Reseñas de pasantes</h3>
                                     <div class="internship-reviews-list"></div>
