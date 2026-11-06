@@ -319,12 +319,21 @@ service cloud.firestore {
 
     match /pasantias/{internshipId} {
       allow read: if true;
-      allow create: if isVerifiedUser() && request.resource.data.empresaId == request.auth.uid;
+      allow create: if isVerifiedUser() && (
+        request.resource.data.empresaId == request.auth.uid ||
+        (
+          exists(/databases/$(database)/documents/profesores/$(request.auth.uid)) &&
+          request.resource.data.source == 'profesor' &&
+          request.resource.data.tipoPublicacion == 'profesor' &&
+          request.resource.data.profesorUid == request.auth.uid &&
+          request.resource.data.ownerId == request.auth.uid
+        )
+      );
       allow update: if (isVerifiedUser() &&
-        (resource.data.empresaId == request.auth.uid || resource.data.ownerId == request.auth.uid)) ||
+        (resource.data.empresaId == request.auth.uid || resource.data.ownerId == request.auth.uid || resource.data.profesorUid == request.auth.uid)) ||
         isValidInternshipRating(internshipId);
       allow delete: if isVerifiedUser() &&
-        (resource.data.empresaId == request.auth.uid || resource.data.ownerId == request.auth.uid);
+        (resource.data.empresaId == request.auth.uid || resource.data.ownerId == request.auth.uid || resource.data.profesorUid == request.auth.uid);
     }
 
     match /pasantes/{userId}/guardadas/{internshipId} {

@@ -741,15 +741,17 @@
                 card.dataset.internshipId = p.id;
                 
                 let locationText = (p.location && typeof p.location === 'object') ? `${p.location.latitude || p.location.lat}, ${p.location.longitude || p.location.lng}` : (p.location || 'A convenir');
-                const imageSource = String(p.image || 'IMG/img1.jpg').replace(/["\\)]/g, '');
+                const paperTextureUrl = 'IMG/paper-crumpled.png';
+                const imageSource = String(p.image || '').trim().replace(/["\\)]/g, '') || paperTextureUrl;
+                const hasNoInternshipImage = !String(p.image || '').trim();
                 const companyPhoto = normalizeImageUrl(p.companyPhotoUrl);
 
                 card.innerHTML = `
                     <button class="detail-close" type="button">&times;</button>
                     <div class="product-media">
-                        <img class="product-img" src="${imageSource}" alt="${p.title || 'Pasantía'}" onerror="this.src='IMG/img1.jpg';">
+                        <img class="product-img${hasNoInternshipImage ? ' internship-image-placeholder' : ''}" src="${imageSource}" alt="${p.title || 'Pasantía'}">
                         <div class="product-gallery">
-                            <div class="gallery-photo"><img src="${imageSource}" alt="${p.title || 'Pasantía'}" onerror="this.src='IMG/img1.jpg';"></div>
+                            <div class="gallery-photo"><img class="${hasNoInternshipImage ? 'internship-image-placeholder' : ''}" src="${imageSource}" alt="${p.title || 'Pasantía'}"></div>
                         </div>
                         <button class="save-btn${savedInternshipIds.has(String(p.id)) ? ' saved' : ''}" type="button"><i data-lucide="bookmark"></i></button>
                     </div>

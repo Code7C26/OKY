@@ -639,13 +639,15 @@
                 locationText = p.location || '';
             }
 
-            const imageSource = String(p.image || 'IMG/img1.jpg').replace(/["\\)]/g, '');
+            const paperTextureUrl = 'IMG/paper-crumpled.png';
+            const imageSource = String(p.image || '').trim().replace(/["\\)]/g, '') || paperTextureUrl;
+            const hasNoInternshipImage = !String(p.image || '').trim();
 
             modalOverlay.innerHTML = `
                 <div class="internship-modal-card">
                     <button class="detail-close" id="closeInternshipModal" type="button" aria-label="Cerrar detalles">&times;</button>
                     <div class="product-media">
-                        <img class="product-img" src="${imageSource}" alt="${p.title || 'Pasantía'}" onerror="this.src='IMG/img1.jpg';">
+                        <img class="product-img${hasNoInternshipImage ? ' internship-image-placeholder' : ''}" src="${imageSource}" alt="${p.title || 'Pasantía'}">
                         <button class="save-btn${savedInternshipIds.has(String(p.id)) ? ' saved' : ''}" id="modalSaveBtn" type="button">
                             <i data-lucide="bookmark"></i>
                         </button>

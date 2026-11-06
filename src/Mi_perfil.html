@@ -50,7 +50,7 @@
         .profile-read-only .custom-multiselect { pointer-events: none; }
         .public-profile { max-width: 1180px; margin: 0 auto; }
         .public-profile[hidden] { display: none; }
-        .public-profile-hero { align-items: end; background: linear-gradient(180deg, rgba(66,158,166,.32), var(--card) 58%, var(--card)); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 4px 16px rgba(23,50,77,.045); display: grid; grid-template-columns: minmax(0, 1fr); min-height: 320px; overflow: visible; padding: 205px 54px 34px 218px; position: relative; }
+        .public-profile-hero { align-items: end; background: linear-gradient(135deg, rgba(var(--profile-gradient-rgb, 66, 158, 166), .28), var(--card) 78%); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 4px 16px rgba(23,50,77,.045); display: grid; grid-template-columns: minmax(0, 1fr); min-height: 320px; overflow: hidden; padding: 205px 54px 34px 218px; position: relative; z-index: 1; }
         .public-profile-cover { background: linear-gradient(135deg, #dce7e6, #edf4f3); background-position: center; background-size: cover; border-radius: 15px 15px 0 0; height: 180px; left: 0; overflow: hidden; position: absolute; right: 0; top: 0; }
         .public-profile-photo { background: #e9eff0 center / cover no-repeat; border: 5px solid var(--card); border-radius: 50%; box-shadow: 0 7px 20px rgba(23,50,77,.18); height: 150px; left: 42px; position: absolute; top: 104px; width: 150px; z-index: 4; }
         .public-profile-kicker { color: var(--teal); font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
@@ -82,7 +82,8 @@
         .public-section-header h2 { margin: 0; }
         .company-rating-summary { color: #d68b00; font-size: 15px; font-weight: 700; }
         .public-reviews-grid, .public-related-grid { display: grid; gap: 12px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-        .public-review-card, .public-related-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+        .public-review-card, .public-related-card { background: linear-gradient(180deg, rgba(var(--profile-gradient-rgb, 66, 158, 166), .16), var(--card) 72%) !important; border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+        .public-profile-extra { background: linear-gradient(180deg, rgba(var(--profile-gradient-rgb, 66, 158, 166), .08), transparent 100%); border-radius: 14px; padding-top: 2px; }
         .public-review-card { color: var(--muted); line-height: 1.55; }
         .public-review-head { align-items: center; display: flex; gap: 10px; margin-bottom: 8px; }
         .public-review-avatar { border-radius: 50%; height: 38px; object-fit: cover; width: 38px; }
@@ -196,7 +197,9 @@
         h1 { color: var(--ink); font-size: clamp(36px, 5vw, 46px); }
         h2 { font-size: 23px; }
         .intro p { color: var(--muted); font-size: 15px; line-height: 1.6; margin: 7px 0 0; max-width: 660px; }
-        .layout { align-items: start; display: grid; gap: 20px; grid-template-columns: minmax(0, 1.45fr) minmax(270px, .85fr); }
+        .layout { align-items: start; display: grid; gap: 20px; grid-template-columns: minmax(0, 1.45fr) minmax(270px, .85fr); isolation: isolate; position: relative; }
+        .public-profile { isolation: isolate; position: relative; }
+        .public-profile-extra, .public-profile > dialog { position: relative; z-index: 1; }
         .panel { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 24px; box-shadow: 0 4px 16px rgba(23, 50, 77, .045); }
         #loginNotice { align-items: center; display: grid; gap: 20px; grid-template-columns: 56px minmax(0, 1fr); margin: 0; padding: clamp(22px, 4vw, 32px); }
         .login-notice-icon { align-items: center; background: rgba(66, 158, 166, .1); border-radius: 15px; color: var(--teal); display: flex; height: 56px; justify-content: center; width: 56px; }
@@ -214,7 +217,8 @@
         .role-badge { background: rgba(66, 158, 166, .12); border-radius: 999px; color: var(--teal); font-size: 12px; font-weight: 700; padding: 7px 11px; white-space: nowrap; }
         .profile-form { display: contents; }
         .profile-hero { align-items: center; display: grid; gap: 26px; grid-column: 1 / -1; grid-template-columns: 138px minmax(0, 1fr) auto; }
-        .profile-panel.profile-hero { background: linear-gradient(180deg, rgba(66,158,166,.32), var(--card) 58%, var(--card)); min-height: 260px; overflow: visible; padding-top: 188px; position: relative; }
+        .profile-panel.profile-hero { background: linear-gradient(135deg, rgba(var(--profile-gradient-rgb, 66, 158, 166), .28), var(--card) 78%); min-height: 260px; overflow: hidden; padding-top: 188px; position: relative; z-index: 1; }
+        .profile-details-panel { background: linear-gradient(180deg, rgba(var(--profile-gradient-rgb, 66, 158, 166), .16), var(--card) 72%) !important; }
         .own-profile-cover { background: linear-gradient(135deg, #dce7e6, #edf4f3) center / cover no-repeat; border-radius: 12px 12px 0 0; height: 150px; left: 0; overflow: visible; position: absolute; right: 0; top: 0; }
         .banner-upload-trigger { align-items: center; background: rgba(255,255,255,.92); border: 1px solid rgba(23,50,77,.12); border-radius: 9px; bottom: 12px; color: #17324d; cursor: pointer; display: flex; font-size: 13px; font-weight: 700; gap: 7px; padding: 8px 10px; position: absolute; right: 12px; }
         .banner-upload-trigger svg { height: 16px; width: 16px; }
@@ -467,6 +471,8 @@
         .saved-panel, #companyPanel, #notificationsPanel, #rejectedPanel, #finishedPanel { grid-column: 1 / -1; }
         .internship { border: 1px solid var(--line); border-left: 4px solid var(--teal); border-radius: 8px; padding: 16px; }
         .internship h3 { font-family: 'TwCenMTCondensedExtraBold', Arial, sans-serif; margin: 0 0 5px; font-weight: 700; }
+        .teacher-source-badge { background: #fff0d5; border: 1px solid #e4b45d; border-radius: 999px; color: #7a5200; display: inline-flex; font-size: 12px; font-weight: 700; margin: 0 0 10px; padding: 5px 9px; }
+        html.theme-dark .teacher-source-badge { background: #4a3a20; border-color: #9d7942; color: #ffd98a; }
         .internship p { color: var(--muted); font-size: 14px; line-height: 1.45; margin: 5px 0; }
         .internship-actions { display: flex; gap: 8px; margin-top: 13px; }
         .internship-actions button { font-size: 12px; padding: 8px 11px; }
@@ -790,6 +796,10 @@
                     <input id="internshipId" type="hidden">
                     <div class="form-grid">
                         <div class="field full"><label for="internshipTitle">Título</label><input id="internshipTitle" required></div>
+                        <div class="field full"><label for="internshipCompany">Empresa u organización</label><input id="internshipCompany" placeholder="Ej: Empresa, institución o organización"></div>
+                        <div class="field"><label for="internshipVacancies">Pasantes que suelen tomar</label><select id="internshipVacancies"><option value="">No especificado</option><option>1 a 2</option><option>3 a 5</option><option>Más de 5</option><option>A confirmar</option></select></div>
+                        <div class="field"><label for="internshipContact">Contacto directo</label><input id="internshipContact" type="text" placeholder="Correo, teléfono o responsable"></div>
+                        <div class="field full"><label for="internshipWebsite">Página web de la empresa</label><input id="internshipWebsite" type="url" placeholder="https://..."></div>
                         <div class="field"><label for="internshipDuration">Duración de la pasantía</label><select id="internshipDuration" required><option value="">Seleccioná una duración</option><option>1 semana</option><option>2 semanas</option><option>3 semanas</option><option>1 mes</option><option>2 meses</option><option>3 meses</option><option>4 meses</option><option>5 meses</option><option>6 meses</option></select></div>
                         <div class="field"><label for="internshipSchedule">Horario</label><input id="internshipSchedule" placeholder="Ej: Lun a vie, 9 a 13 h" required></div>
                         <div class="field"><label for="internshipLocation">Ubicación</label><input id="internshipLocation" required></div>
@@ -1541,16 +1551,18 @@
         function applyProfileGradient(heroElement, coverElement, banner, accountId) {
             const fallback = getAccountBrandColor(accountId);
             const rgb = hexToRgb(fallback);
-            heroElement.style.backgroundImage = `linear-gradient(180deg, rgba(${rgb.r},${rgb.g},${rgb.b},.38) 0%, var(--card) 58%, var(--card) 100%)`;
+            const gradientContainer = heroElement?.closest('.layout, .public-profile');
+            if (gradientContainer) gradientContainer.style.setProperty('--profile-gradient-rgb', `${rgb.r}, ${rgb.g}, ${rgb.b}`);
             coverElement.style.backgroundImage = banner
-                ? `linear-gradient(180deg, rgba(${rgb.r},${rgb.g},${rgb.b},.12), rgba(${rgb.r},${rgb.g},${rgb.b},.82)), url("${banner}")`
+                ? `url("${banner}")`
                 : `linear-gradient(135deg, ${fallback}, var(--paper))`;
 
             extractBannerDominantColor(banner, fallback).then(color => {
                 const dominantRgb = hexToRgb(color);
-                heroElement.style.backgroundImage = `linear-gradient(180deg, rgba(${dominantRgb.r},${dominantRgb.g},${dominantRgb.b},.42) 0%, rgba(${dominantRgb.r},${dominantRgb.g},${dominantRgb.b},.16) 34%, var(--card) 58%, var(--card) 100%)`;
+                const gradientContainer = heroElement?.closest('.layout, .public-profile');
+                if (gradientContainer) gradientContainer.style.setProperty('--profile-gradient-rgb', `${dominantRgb.r}, ${dominantRgb.g}, ${dominantRgb.b}`);
                 coverElement.style.backgroundImage = banner
-                    ? `linear-gradient(180deg, rgba(${dominantRgb.r},${dominantRgb.g},${dominantRgb.b},.08), rgba(${dominantRgb.r},${dominantRgb.g},${dominantRgb.b},.78)), url("${banner}")`
+                    ? `url("${banner}")`
                     : `linear-gradient(135deg, ${color}, var(--paper))`;
             });
         }
@@ -1731,6 +1743,11 @@
 
         function resetInternshipForm() {
             get('internshipForm').reset();
+            ['internshipCompany', 'internshipVacancies', 'internshipContact', 'internshipWebsite'].forEach(id => {
+                const field = get(id)?.closest('.field');
+                if (field) field.classList.toggle('hidden', currentRole !== 'profesor');
+            });
+            get('internshipCompany').required = currentRole === 'profesor';
             get('internshipId').value = '';
             get('internshipMessage').textContent = '';
             get('internshipImagesMessage').textContent = '';
@@ -1748,11 +1765,13 @@
             }
             list.innerHTML = internshipDocuments.map(({ id, data }) => `
                 <article class="internship">
+                    ${data.source === 'profesor' ? '<p class="teacher-source-badge">Subida por profesor</p>' : ''}
                     <h3>${escapeHtml(data.title || 'Sin título')}</h3>
+                    ${data.source === 'profesor' ? `<p><strong>Empresa u organización:</strong> ${escapeHtml(data.company || data.empresa || 'No especificada')}</p><p><strong>Pasantes que suelen tomar:</strong> ${escapeHtml(data.vacancies || data.cantidadPasantes || 'No especificado')}</p><p><strong>Contacto:</strong> ${escapeHtml(data.contact || data.contacto || 'No especificado')}</p>${data.website || data.sitioWeb || data.web ? `<p><strong>Web:</strong> ${escapeHtml(data.website || data.sitioWeb || data.web)}</p>` : ''}` : ''}
                     <p><strong>${escapeHtml(data.duration || data.duracion || 'Sin duración')}</strong> · ${escapeHtml(data.schedule || data.horario || 'Sin horario')} · ${escapeHtml(data.location || 'Sin ubicación')}</p>
                     <p>${escapeHtml(data.remuneracion || 'Remuneración no especificada')}</p>
                     <p>${escapeHtml(data.detailedDescription || data.description || 'Sin descripción')}</p>
-                    <div class="internship-actions"><button class="secondary" type="button" data-edit="${escapeHtml(id)}">Editar</button><button class="secondary" type="button" data-notify-open-spots="${escapeHtml(id)}">Avisar nuevos lugares</button><button class="danger" type="button" data-delete="${escapeHtml(id)}">Eliminar</button></div>
+                    <div class="internship-actions"><button class="secondary" type="button" data-edit="${escapeHtml(id)}">Editar</button>${data.source === 'profesor' ? '' : `<button class="secondary" type="button" data-notify-open-spots="${escapeHtml(id)}">Avisar nuevos lugares</button>`}<button class="danger" type="button" data-delete="${escapeHtml(id)}">Eliminar</button></div>
                 </article>
             `).join('');
         }
@@ -1798,7 +1817,9 @@
             const snapshot = await firebase.firestore().collection('pasantias').get();
             internshipDocuments = snapshot.docs
                 .map(document => ({ id: document.id, data: document.data() }))
-                .filter(({ data }) => data.empresaId === currentUser.uid || data.ownerId === currentUser.uid);
+                .filter(({ data }) => currentRole === 'profesor'
+                    ? data.profesorUid === currentUser.uid || data.source === 'profesor' && data.ownerId === currentUser.uid
+                    : data.empresaId === currentUser.uid || data.ownerId === currentUser.uid);
             renderInternships();
         }
 
@@ -2320,6 +2341,10 @@
             pendingInternshipImages = [];
             get('internshipId').value = id;
             get('internshipTitle').value = data.title || '';
+            get('internshipCompany').value = data.company || data.empresa || (currentRole === 'profesor' ? '' : get('profile-nombre').value);
+            get('internshipVacancies').value = data.vacancies || data.cantidadPasantes || '';
+            get('internshipContact').value = data.contact || data.contacto || '';
+            get('internshipWebsite').value = data.website || data.sitioWeb || data.web || '';
             get('internshipDuration').value = data.duration || data.duracion || '';
             get('internshipSchedule').value = data.schedule || data.horario || '';
             get('internshipLocation').value = data.location || '';
@@ -2336,14 +2361,26 @@
             event.preventDefault();
             const data = {
                 title: valueOf('internshipTitle'),
-                company: get('profile-nombre').value.trim(),
+                company: (currentRole === 'profesor' ? valueOf('internshipCompany') : get('profile-nombre').value.trim()) || (currentRole === 'profesor' ? 'Organización no especificada' : get('profile-nombre').value.trim()),
+                vacancies: valueOf('internshipVacancies'),
+                contact: valueOf('internshipContact'),
+                website: valueOf('internshipWebsite'),
                 duration: valueOf('internshipDuration'),
                 schedule: valueOf('internshipSchedule'),
                 location: valueOf('internshipLocation'),
                 remuneracion: get('internshipPaid').value,
                 detailedDescription: valueOf('internshipDescription'),
                 description: valueOf('internshipDescription'),
-                empresaId: currentUser.uid
+                source: currentRole === 'profesor' ? 'profesor' : 'empresa',
+                tipoPublicacion: currentRole === 'profesor' ? 'profesor' : 'empresa',
+                ...(currentRole === 'profesor' ? {
+                    ownerId: currentUser.uid,
+                    profesorUid: currentUser.uid,
+                    profesorNombre: currentProfileData.nombre || currentProfileData.username || currentUser.email || 'Profesor'
+                } : {
+                    empresaId: currentUser.uid,
+                    ownerId: currentUser.uid
+                })
             };
             const saveButton = get('saveInternshipButton');
             try {
@@ -2359,12 +2396,13 @@
                     fechaInicio: firebase.firestore.FieldValue.delete(),
                     fechaFin: firebase.firestore.FieldValue.delete()
                 });
-                else await collection.add({ ...data, fechaCreacion: new Date() });
+                else await collection.add({ ...data, fechaCreacion: new Date(), createdAt: firebase.firestore.FieldValue.serverTimestamp() });
                 showMessage(get('internshipMessage'), 'Pasantía guardada correctamente.', 'success');
                 resetInternshipForm();
                 await loadInternships();
             } catch (error) {
-                showMessage(get('internshipMessage'), 'No se pudo guardar la pasantía.', 'error');
+                const detail = error && error.code ? ` (${error.code})` : '';
+                showMessage(get('internshipMessage'), `No se pudo guardar la pasantía.${detail}`, 'error');
                 console.error(error);
             } finally {
                 saveButton.disabled = false;
@@ -2373,7 +2411,7 @@
 
         async function deleteInternship(id) {
             const item = internshipDocuments.find(document => document.id === id);
-            if (!item || (item.data.empresaId !== currentUser.uid && item.data.ownerId !== currentUser.uid)) return;
+            if (!item || (item.data.empresaId !== currentUser.uid && item.data.ownerId !== currentUser.uid && item.data.profesorUid !== currentUser.uid)) return;
             if (!window.confirm('¿Querés eliminar esta pasantía?')) return;
             try {
                 await firebase.firestore().collection('pasantias').doc(id).delete();
@@ -2706,9 +2744,10 @@
                 ...(Array.isArray(data.images) ? data.images : []),
                 data.image
             ].map(value => String(value || '').trim()).filter(value => /^https?:\/\/|^\.\.?\/|^[\w-]+\//i.test(value)))];
+            const paperTextureUrl = 'IMG/paper-crumpled.png';
             const gallery = images.length
                 ? images.map((url, index) => `<img src="${escapeHtml(url)}" alt="${escapeHtml(title)}, foto ${index + 1}" loading="lazy">`).join('')
-                : '';
+                : `<img class="internship-image-placeholder" src="${paperTextureUrl}" alt="${escapeHtml(title)}, textura de papel" loading="lazy">`;
             const facts = [
                 duration ? ['Duración', duration] : null,
                 schedule ? ['Horario', schedule] : null,
@@ -2889,6 +2928,10 @@
                     get('profileDetailsPanel').classList.toggle('full-width', currentRole === 'profesor' || currentRole === 'empresa');
                     get('profileSideContent').classList.toggle('hidden', currentRole === 'profesor' || currentRole === 'empresa');
                     if (currentRole === 'empresa') {
+                        ['internshipCompany', 'internshipVacancies', 'internshipContact', 'internshipWebsite'].forEach(id => {
+                            const field = get(id)?.closest('.field');
+                            if (field) field.classList.add('hidden');
+                        });
                         get('companyPanel').classList.remove('hidden');
                         get('notificationsPanel').classList.remove('hidden');
                         get('rejectedPanel').classList.remove('hidden');
@@ -2904,7 +2947,15 @@
                         get('reviewsPanel').classList.remove('hidden');
                         await loadPasanteApplications();
                     } else if (currentRole === 'profesor') {
+                        ['internshipCompany', 'internshipVacancies', 'internshipContact', 'internshipWebsite'].forEach(id => {
+                            const field = get(id)?.closest('.field');
+                            if (field) field.classList.remove('hidden');
+                        });
+                        get('internshipCompany').required = true;
+                        get('companyPanel').classList.remove('hidden');
+                        get('internshipList').classList.remove('hidden');
                         get('teacherAgreementPanel').classList.remove('hidden');
+                        await loadInternships();
                         await loadAgreementOptions();
                         await loadTeacherAgreements();
                     }

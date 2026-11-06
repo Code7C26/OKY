@@ -248,3 +248,168 @@ textarea {
         transition-duration: .01ms !important;
     }
 }
+
+/* Dark-theme contrast for shared cards, expanded details and menus. */
+html.theme-dark {
+    --ink: #edf5f5;
+    --muted: #b5c7cb;
+    --paper: #12191f;
+    --card: #1d282f;
+    --teal: #67c8c1;
+    --blue: #76a7ff;
+    --line: #35464e;
+}
+
+html.theme-dark .product-card,
+html.theme-dark .public-internship-card,
+html.theme-dark .public-review-card,
+html.theme-dark .public-related-card,
+html.theme-dark .saved-card,
+html.theme-dark .company-card {
+    background: var(--card) !important;
+    border-color: var(--line) !important;
+    color: var(--ink) !important;
+}
+
+html.theme-dark .product-card.expanded,
+html.theme-dark .public-internship-dialog,
+html.theme-dark .application-dialog {
+    background: var(--card) !important;
+    border-color: var(--line) !important;
+    color: var(--ink) !important;
+}
+
+html.theme-dark .product-title,
+html.theme-dark .product-card.expanded .product-title,
+html.theme-dark .recommendations-title,
+html.theme-dark .internship-section-title,
+html.theme-dark .internship-reviews-title,
+html.theme-dark .public-internship-detail-copy h2,
+html.theme-dark .public-section-header h2,
+html.theme-dark .public-internship-copy h3,
+html.theme-dark .public-related-card h3 {
+    color: #82aaff !important;
+}
+
+html.theme-dark .company-name,
+html.theme-dark .internship-fact strong,
+html.theme-dark .internship-review-name,
+html.theme-dark .product-details strong,
+html.theme-dark .public-review-author,
+html.theme-dark .public-profile-bio {
+    color: var(--ink) !important;
+}
+
+html.theme-dark .company-location,
+html.theme-dark .internship-fact span,
+html.theme-dark .internship-description-label,
+html.theme-dark .internship-description p,
+html.theme-dark .internship-review-text,
+html.theme-dark .internship-reviews-status,
+html.theme-dark .product-details,
+html.theme-dark .public-profile-location,
+html.theme-dark .public-profile-description,
+html.theme-dark .public-internship-description,
+html.theme-dark .public-internship-copy p,
+html.theme-dark .public-related-card p,
+html.theme-dark .saved-card p,
+html.theme-dark .product-desc {
+    color: var(--muted) !important;
+}
+
+html.theme-dark .company-heading,
+html.theme-dark .internship-section,
+html.theme-dark .internship-fact,
+html.theme-dark .internship-review,
+html.theme-dark .product-details,
+html.theme-dark .public-internship-facts,
+html.theme-dark .public-review-card,
+html.theme-dark .public-related-card,
+html.theme-dark .saved-card {
+    border-color: var(--line) !important;
+}
+
+html.theme-dark .company-avatar,
+html.theme-dark .internship-review-avatar,
+html.theme-dark .save-btn,
+html.theme-dark .public-internship-save,
+html.theme-dark .public-internship-save-dialog {
+    background: #24343b !important;
+    border-color: var(--line) !important;
+    color: #b8eee8 !important;
+}
+
+html.theme-dark .save-btn.saved,
+html.theme-dark .public-internship-save.saved,
+html.theme-dark .public-internship-save-dialog.saved {
+    background: #2a53b9 !important;
+    color: #fff !important;
+}
+
+html.theme-dark .internship-card-menu,
+html.theme-dark .public-internship-menu,
+html.theme-dark .public-profile-menu,
+html.theme-dark .profile-menu,
+html.theme-dark .notification-menu {
+    background: var(--card) !important;
+    border-color: var(--line) !important;
+}
+
+html.theme-dark .internship-card-menu-button,
+html.theme-dark .internship-card-menu-action,
+html.theme-dark .public-internship-menu-button,
+html.theme-dark .public-internship-menu-action,
+html.theme-dark .public-profile-menu-button,
+html.theme-dark .public-profile-action,
+html.theme-dark .profile-link {
+    color: var(--ink) !important;
+}
+
+html.theme-dark .internship-card-menu-action:hover,
+html.theme-dark .public-internship-menu-action:hover,
+html.theme-dark .public-profile-action:hover,
+html.theme-dark .public-profile-action.saved {
+    background: #24343b !important;
+    color: var(--teal) !important;
+}
+
+html.theme-dark .product-media,
+html.theme-dark .gallery-photo,
+html.theme-dark .public-internship-gallery img,
+html.theme-dark .saved-card img {
+    background: #243139 !important;
+}
+
+.internship-image-placeholder {
+    background-color: #e8e2d4;
+    object-fit: cover !important;
+    image-rendering: auto;
+}
+
+html.theme-dark .internship-image-placeholder {
+    background-color: #d8d0bf;
+    filter: brightness(.82) contrast(1.08);
+}
+
+html.theme-dark .profile-link:hover,
+html.theme-dark .profile-link:focus-visible {
+    color: var(--teal) !important;
+}
+
+html.theme-dark .rating-summary,
+html.theme-dark .internship-review-rating,
+html.theme-dark .company-rating-summary,
+html.theme-dark .public-review-rating {
+    color: #ffc04a !important;
+}
+
+html.theme-dark .apply-form,
+html.theme-dark .apply-form input,
+html.theme-dark .apply-form textarea,
+html.theme-dark .apply-form select {
+    border-color: var(--line) !important;
+}
+
+html.theme-dark ::placeholder {
+    color: #91a8ae;
+}

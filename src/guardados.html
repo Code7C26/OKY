@@ -299,7 +299,8 @@
             savedStatus.hidden = true;
             savedGrid.hidden = false;
             savedGrid.innerHTML = savedInternships.map(({ id, data }) => {
-                const image = normalizeImageUrl((Array.isArray(data.images) && data.images[0]) || data.image) || 'IMG/img1.jpg';
+                const normalizedImage = normalizeImageUrl((Array.isArray(data.images) && data.images[0]) || data.image);
+                const image = normalizedImage || 'IMG/paper-crumpled.png';
                 const pay = data.paid === true || data.remunerada === true || data.remuneracion === 'Paga'
                     ? 'Paga'
                     : (data.paid === false || data.remunerada === false || data.remuneracion === 'No paga'
@@ -307,7 +308,7 @@
                         : (data.remuneracion || 'No especificada'));
                 return `
                     <article class="saved-card">
-                        <img src="${escapeHtml(image)}" alt="${escapeHtml(data.title || 'Foto de pasantía')}" loading="lazy">
+                        <img class="${normalizeImageUrl((Array.isArray(data.images) && data.images[0]) || data.image) ? '' : 'internship-image-placeholder'}" src="${escapeHtml(image)}" alt="${escapeHtml(data.title || 'Foto de pasantía')}" loading="lazy">
                         <div class="saved-card-content">
                             <h2>${escapeHtml(data.title || 'Sin título')}</h2>
                             <p><strong>${escapeHtml(data.company || 'Empresa no especificada')}</strong> · ${escapeHtml(formatLocation(data.location))}</p>
@@ -393,9 +394,10 @@
         function renderStudentSavedCard(student) {
             if (!student.saved || !student.saved.length) return '<p class="list-count">Todavía no guardó pasantías.</p>';
             return `<div class="student-saved-grid">${student.saved.map(({ data }) => {
-                const image = normalizeImageUrl((Array.isArray(data.images) && data.images[0]) || data.image) || 'IMG/img1.jpg';
+                const normalizedImage = normalizeImageUrl((Array.isArray(data.images) && data.images[0]) || data.image);
+                const image = normalizedImage || 'IMG/paper-crumpled.png';
                 return `<article class="saved-card">
-                    <img src="${escapeHtml(image)}" alt="${escapeHtml(data.title || 'Foto de pasantía')}" loading="lazy">
+                    <img class="${normalizedImage ? '' : 'internship-image-placeholder'}" src="${escapeHtml(image)}" alt="${escapeHtml(data.title || 'Foto de pasantía')}" loading="lazy">
                     <div class="saved-card-content">
                         <h2>${escapeHtml(data.title || 'Sin título')}</h2>
                         <p><strong>${escapeHtml(data.company || 'Empresa no especificada')}</strong> · ${escapeHtml(formatLocation(data.location))}</p>
