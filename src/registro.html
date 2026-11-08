@@ -668,6 +668,31 @@
                 >
             </div>
 
+            <section class="form-group" aria-labelledby="empresaConvenioHeading">
+                <h3 id="empresaConvenioHeading">Datos necesarios para crear convenios</h3>
+                <p class="password-requirements">Estos datos son privados y no se mostrarán públicamente. Se usarán únicamente para completar convenios de pasantía.</p>
+            </section>
+
+            <div class="form-group">
+                <label for="empresaCuit">CUIT de la empresa *</label>
+                <input type="text" id="empresaCuit" required maxlength="13" placeholder="Ej: 30-12345678-9" autocomplete="off">
+            </div>
+
+            <div class="form-group">
+                <label for="empresaDomicilioLegal">Domicilio legal de la empresa *</label>
+                <input type="text" id="empresaDomicilioLegal" required maxlength="200" placeholder="Calle, número, localidad y provincia">
+            </div>
+
+            <div class="form-group">
+                <label for="empresaRepresentanteDni">DNI del representante legal *</label>
+                <input type="text" id="empresaRepresentanteDni" required maxlength="20" placeholder="Número de documento" inputmode="numeric">
+            </div>
+
+            <div class="form-group">
+                <label for="empresaRepresentanteCargo">Cargo del representante legal *</label>
+                <input type="text" id="empresaRepresentanteCargo" required maxlength="120" placeholder="Ej: Apoderado/a">
+            </div>
+
             <div class="form-group">
                 <label for="empresaEmail">Email de Contacto *</label>
                 <input 
@@ -1271,10 +1296,15 @@
             const actividad = document.getElementById('empresaActividad').value.trim();
             const ubicacion = document.getElementById('empresaUbicacion').value.trim();
             const personaJuridica = document.getElementById('empresaPersonaJuridica').value.trim();
+            const cuit = document.getElementById('empresaCuit').value.trim();
+            const domicilioLegal = document.getElementById('empresaDomicilioLegal').value.trim();
+            const representanteDni = document.getElementById('empresaRepresentanteDni').value.trim();
+            const representanteCargo = document.getElementById('empresaRepresentanteCargo').value.trim();
             const email = document.getElementById('empresaEmail').value.trim();
             const messageDiv = document.getElementById('messageEmpresa');
 
-            if (!nombre || !password || !actividad || !ubicacion || !personaJuridica || !email) {
+            if (!nombre || !password || !actividad || !ubicacion || !personaJuridica || !cuit ||
+                !domicilioLegal || !representanteDni || !representanteCargo || !email) {
                 messageDiv.className = 'message error';
                 messageDiv.textContent = 'Por favor completa todos los campos.';
                 return;
@@ -1317,7 +1347,9 @@
                 const database = firebase.firestore();
 
                 try {
-                    await database.collection('empresas').doc(userCredential.user.uid).set({
+                    const companyRef = database.collection('empresas').doc(userCredential.user.uid);
+                    const batch = database.batch();
+                    batch.set(companyRef, {
                         uid: userCredential.user.uid,
                         nombre,
                         campos: selectedCampos, // Guardado como array
@@ -1329,6 +1361,14 @@
                         fechaRegistro: firebase.firestore.FieldValue.serverTimestamp(),
                         tipo: 'empresa'
                     });
+                    batch.set(companyRef.collection('datosConvenios').doc('empresa'), {
+                        cuit,
+                        domicilioLegal,
+                        representanteDni,
+                        representanteCargo,
+                        fechaActualizacion: firebase.firestore.FieldValue.serverTimestamp()
+                    });
+                    await batch.commit();
                 } catch (profileError) {
                     await userCredential.user.delete().catch(() => {});
                     throw profileError;

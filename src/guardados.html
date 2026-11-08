@@ -67,6 +67,12 @@
         .student-saved-header { align-items: center; display: flex; justify-content: space-between; margin-bottom: 10px; }
         .student-saved-header h3 { font-size: 18px; margin: 0; }
         .student-saved-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+        .student-agreement-list { display: grid; gap: 12px; }
+        .student-agreement-card { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--teal); border-radius: 10px; padding: 14px; }
+        .student-agreement-card h4 { color: var(--blue); font-size: 17px; margin: 8px 0; }
+        .student-agreement-card p { color: var(--muted); font-size: 14px; line-height: 1.5; margin: 5px 0; }
+        .student-agreement-status { background: var(--paper); border-radius: 999px; color: var(--ink); display: inline-block; font-size: 12px; font-weight: 700; padding: 5px 9px; }
+        .student-agreement-link { color: var(--blue); display: inline-block; font-weight: 700; margin-top: 8px; }
         .teacher-list-cards { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
         .teacher-list-card { align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 14px; cursor: pointer; display: flex; gap: 14px; justify-content: space-between; padding: 18px; transition: border-color .18s, box-shadow .18s, transform .18s; }
         .teacher-list-card:hover, .teacher-list-card:focus-visible { border-color: var(--teal); box-shadow: 0 10px 24px rgba(12,24,54,.08); outline: none; transform: translateY(-2px); }
@@ -122,22 +128,6 @@
         </a>
         <a href="Mi_perfil.html" aria-label="Mi perfil" title="Mi perfil">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M5 21a7 7 0 0 1 14 0"></path></svg><span class="sr-only">Mi perfil</span>
-        </a>
-        <a class="menu-item" href="Pasantías.html" aria-label="Pasantías" title="Pasantías">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
-                <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg><span 
-                class="sr-only">Pasantías</span>
-        </a>
-        <a class="menu-item" href="Empresas.html" aria-label="Empresas" title="Empresas">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="4" y="2" width="16" height="20" rx="2" ry="2"></rect>
-                <path d="M9 22v-4h6v4"></path>
-                <path d="M8 6h.01"></path><path d="M16 6h.01"></path><path d="M12 6h.01"></path>
-                <path d="M12 10h.01"></path><path d="M12 14h.01"></path>
-                <path d="M16 10h.01"></path><path d="M16 14h.01"></path>
-                <path d="M8 10h.01"></path><path d="M8 14h.01"></path>
-            </svg><span class="sr-only">Empresas</span>
         </a>
         <a href="guardados.html" aria-label="Pasantías guardadas" title="Pasantías guardadas" aria-current="page">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4.75A1.75 1.75 0 0 1 7.75 3h8.5A1.75 1.75 0 0 1 18 4.75V21l-6-4-6 4z"></path></svg><span class="sr-only">Pasantías guardadas</span>
@@ -474,15 +464,65 @@
             const avatar = student.photo
                 ? `<img class="student-picker-avatar" src="${escapeHtml(student.photo)}" alt="${escapeHtml(student.name)}" loading="lazy">`
                 : `<span class="student-picker-avatar">${escapeHtml((student.name || 'A').charAt(0).toUpperCase())}</span>`;
-            teacherLists.innerHTML = `<div class="list-view-header"><button class="back-list-button" type="button" data-back-students>← Volver a los alumnos</button></div><div class="selected-student-header">${avatar}<h2>${escapeHtml(student.name)}</h2></div><p class="status">Cargando pasantías guardadas...</p>`;
-            try {
-                const snapshot = await firebase.firestore().collection('pasantes').doc(student.id).collection('guardadas').get();
-                student.saved = snapshot.docs.map(document => ({ id: document.id, data: document.data() }));
-            } catch (error) {
-                console.error(`No se pudieron cargar las guardadas de ${student.id}:`, error);
-                student.saved = [];
+            const studentHeader = `<div class="list-view-header"><button class="back-list-button" type="button" data-back-students>← Volver a los alumnos</button></div><div class="selected-student-header">${avatar}<h2>${escapeHtml(student.name)}</h2></div>`;
+            teacherLists.innerHTML = `${studentHeader}<p class="status">Cargando convenios y pasantías guardadas...</p>`;
+            const [agreementsResult, savedResult] = await Promise.allSettled([
+                firebase.firestore().collection('convenios').where('profesorUid', '==', currentUser.uid).get(),
+                firebase.firestore().collection('pasantes').doc(student.id).collection('guardadas').get()
+            ]);
+            if (agreementsResult.status === 'fulfilled') {
+                student.agreements = agreementsResult.value.docs
+                    .map(document => ({ id: document.id, data: document.data() || {} }))
+                    .filter(({ data }) => Array.isArray(data.studentIds) && data.studentIds.includes(student.id))
+                    .sort((left, right) => (right.data.fechaCreacion?.toMillis?.() || 0) - (left.data.fechaCreacion?.toMillis?.() || 0));
+                student.agreementLoadError = '';
+            } else {
+                console.error(`No se pudieron cargar los convenios de ${student.id}:`, agreementsResult.reason);
+                student.agreements = [];
+                student.agreementLoadError = 'No se pudieron cargar los convenios de este alumno.';
             }
-            teacherLists.innerHTML = `<div class="list-view-header"><button class="back-list-button" type="button" data-back-students>← Volver a los alumnos</button></div><div class="selected-student-header">${avatar}<h2>${escapeHtml(student.name)}</h2></div>${renderStudentSavedCard(student)}`;
+            if (savedResult.status === 'fulfilled') {
+                student.saved = savedResult.value.docs.map(document => ({ id: document.id, data: document.data() }));
+                student.savedLoadError = '';
+            } else {
+                console.error(`No se pudieron cargar las guardadas de ${student.id}:`, savedResult.reason);
+                student.saved = [];
+                student.savedLoadError = 'No se pudieron cargar las pasantías guardadas de este alumno.';
+            }
+            teacherLists.innerHTML = `${studentHeader}${renderStudentAgreements(student)}${renderStudentSavedSection(student)}`;
+        }
+
+        function renderStudentAgreements(student) {
+            const agreements = student.agreements || [];
+            const statusLabels = {
+                borrador: 'Borrador',
+                pendiente_empresa: 'Pendiente de la empresa',
+                pendiente_colegio: 'Pendiente del colegio',
+                activo: 'Activo',
+                rechazado: 'Rechazado',
+                vencido: 'Vencido'
+            };
+            const content = student.agreementLoadError
+                ? `<p class="status">${escapeHtml(student.agreementLoadError)}</p>`
+                : agreements.length
+                    ? `<div class="student-agreement-list">${agreements.map(({ data }) => `
+                        <article class="student-agreement-card">
+                            <span class="student-agreement-status">${escapeHtml(statusLabels[data.estado] || data.estado || 'Sin estado')}</span>
+                            <h4>${escapeHtml(data.empresaNombre || 'Empresa')}</h4>
+                            <p><strong>Colegio:</strong> ${escapeHtml(data.colegioNombre || 'No especificado')}</p>
+                            <p><strong>Vigencia:</strong> ${escapeHtml(data.fechaInicio || 'Sin fecha')} al ${escapeHtml(data.fechaFin || 'Sin fecha')}</p>
+                            ${data.documentUrl ? `<a class="student-agreement-link" href="${escapeHtml(data.documentUrl)}" target="_blank" rel="noopener noreferrer">Ver convenio</a>` : ''}
+                        </article>
+                    `).join('')}</div>`
+                    : '<p class="list-count">Todavía no hay convenios creados para este alumno.</p>';
+            return `<section class="student-saved-group" aria-labelledby="studentAgreementsHeading"><div class="student-saved-header"><h3 id="studentAgreementsHeading">Convenios creados</h3><span class="list-count">${agreements.length}</span></div>${content}</section>`;
+        }
+
+        function renderStudentSavedSection(student) {
+            const content = student.savedLoadError
+                ? `<p class="status">${escapeHtml(student.savedLoadError)}</p>`
+                : renderStudentSavedCard(student);
+            return `<section class="student-saved-group" aria-labelledby="studentSavedHeading"><div class="student-saved-header"><h3 id="studentSavedHeading">Pasantías guardadas</h3><span class="list-count">${student.saved?.length || 0}</span></div>${content}</section>`;
         }
 
         function openListDialog(listId = '') {

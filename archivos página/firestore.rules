@@ -21,7 +21,7 @@ service cloud.firestore {
 
     function isValidCompanyProfile() {
       return request.resource.data.keys().hasOnly([
-          'uid', 'nombre', 'actividad', 'ubicacion', 'personaJuridica', 'email', 'fechaRegistro', 'tipo'
+          'uid', 'nombre', 'campos', 'campo', 'actividad', 'ubicacion', 'personaJuridica', 'email', 'fechaRegistro', 'tipo'
         ]) &&
         request.resource.data.keys().hasAll([
           'uid', 'nombre', 'actividad', 'ubicacion', 'personaJuridica', 'email', 'fechaRegistro', 'tipo'
@@ -294,6 +294,38 @@ service cloud.firestore {
         request.resource.data.uid == request.auth.uid &&
         request.resource.data.tipo == 'empresa') ||
         canUpdateCompanyProfilePhoto(userId);
+    }
+
+    match /empresas/{userId}/datosConvenios/{documentId} {
+      allow read: if request.auth != null && (
+        request.auth.uid == userId ||
+        exists(/databases/$(database)/documents/profesores/$(request.auth.uid))
+      );
+      allow create, update: if request.auth != null &&
+        request.auth.uid == userId &&
+        request.resource.data.keys().hasOnly([
+          'cuit', 'domicilioLegal', 'representanteDni', 'representanteCargo', 'fechaActualizacion'
+        ]) &&
+        request.resource.data.cuit is string &&
+        request.resource.data.cuit.size() > 0 &&
+        request.resource.data.cuit.size() <= 13 &&
+        request.resource.data.domicilioLegal is string &&
+        request.resource.data.domicilioLegal.size() > 0 &&
+        request.resource.data.domicilioLegal.size() <= 200 &&
+        request.resource.data.representanteDni is string &&
+        request.resource.data.representanteDni.size() > 0 &&
+        request.resource.data.representanteDni.size() <= 20 &&
+        request.resource.data.representanteCargo is string &&
+        request.resource.data.representanteCargo.size() > 0 &&
+        request.resource.data.representanteCargo.size() <= 120;
+      allow delete: if false;
+    }
+
+    match /convenios/{convenioId} {
+      allow read: if request.auth != null && (
+        resource.data.profesorUid == request.auth.uid ||
+        resource.data.empresaId == request.auth.uid
+      );
     }
 
     match /profesores/{userId}/notificaciones/{notificationId} {
