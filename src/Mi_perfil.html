@@ -105,6 +105,34 @@
         @media (max-width: 900px) { .public-reviews-grid, .public-related-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
         @media (max-width: 700px) { .public-reviews-grid, .public-related-grid { grid-template-columns: 1fr; } }
         .public-profile-view .intro { display: none; }
+        html.public-profile-route .intro { display: none; }
+        #profileLoading {
+            align-items: center;
+            color: var(--muted);
+            display: none;
+            justify-content: center;
+            min-height: 55vh;
+        }
+        html.public-profile-route #profileLoading { display: flex; }
+        html.public-profile-loaded #profileLoading { display: none; }
+        #profileLoading.is-error { display: block; padding-top: 20vh; text-align: center; }
+        .profile-loading-dots { display: inline-flex; gap: 7px; }
+        .profile-loading-dots span {
+            animation: profile-loading-bounce .9s ease-in-out infinite;
+            background: var(--teal);
+            border-radius: 50%;
+            height: 10px;
+            width: 10px;
+        }
+        .profile-loading-dots span:nth-child(2) { animation-delay: .15s; }
+        .profile-loading-dots span:nth-child(3) { animation-delay: .3s; }
+        @keyframes profile-loading-bounce {
+            0%, 60%, 100% { opacity: .4; transform: translateY(0); }
+            30% { opacity: 1; transform: translateY(-7px); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .profile-loading-dots span { animation: none; }
+        }
         .public-internships { margin-top: 20px; }
         .public-internships[hidden] { display: none; }
         .public-internships-header { align-items: center; display: flex; justify-content: space-between; margin-bottom: 14px; }
@@ -570,6 +598,14 @@
     </style>
     <link rel="stylesheet" href="theme.css">
     <link rel="stylesheet" href="sidebar.css">
+    <script>
+        const profileParams = new URLSearchParams(window.location.search);
+        const publicProfileTypes = ['empresa', 'pasante', 'profesor', 'estudiante'];
+        if (publicProfileTypes.includes(profileParams.get('tipo')) && profileParams.get('uid')) {
+            document.documentElement.classList.add('public-profile-route');
+            document.title = `Perfil de ${profileParams.get('tipo')} - Dromos`;
+        }
+    </script>
 </head>
 <body class="page-with-sidebar">
     <nav class="global-sidebar" aria-label="Navegación principal">
@@ -597,6 +633,9 @@
         </section>
     </nav>
     <main>
+        <div id="profileLoading" role="status" aria-live="polite" aria-label="Cargando perfil">
+            <span class="profile-loading-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+        </div>
         <section class="intro">
             <h1>Mi perfil</h1>
             <span id="roleBadge" class="role-badge" hidden>Pasante</span>
@@ -2935,6 +2974,7 @@
                 : role === 'profesor' ? 'Profesor'
                 : role === 'estudiante' ? 'Estudiante' : 'Pasante';
             get('publicProfileName').textContent = name || (role === 'empresa' ? 'Empresa' : 'Cuenta');
+            document.title = `${name || 'Perfil'} - Dromos`;
 
             const locationElement = get('publicProfileLocation');
             locationElement.hidden = !location;
@@ -3006,7 +3046,11 @@
                 try {
                     const snapshot = await firebase.firestore().collection(publicCollections[publicType]).doc(publicUid).get();
                     if (!snapshot.exists) {
-                        get('welcome').textContent = 'No se encontró el perfil solicitado.';
+                        const loader = get('profileLoading');
+                        loader.classList.add('is-error');
+                        loader.setAttribute('aria-label', 'Perfil no encontrado');
+                        loader.textContent = 'No se encontró el perfil solicitado.';
+                        document.title = 'Perfil no encontrado - Dromos';
                         return;
                     }
                     const profileData = snapshot.data() || {};
@@ -3016,11 +3060,16 @@
                     profileCollection = publicCollections[publicType];
                     get('roleBadge').hidden = true;
                     renderPublicProfile(profileData, publicType, publicUid);
+                    document.documentElement.classList.add('public-profile-loaded');
                     enableReadOnlyProfileMode(publicType);
                     await setupPublicProfileActions(publicType, publicUid, profileData.nombre || profileData.username || '');
                     if (publicType === 'empresa') await loadPublicInternships(publicUid, profileData);
                 } catch (error) {
-                    get('welcome').textContent = 'No se pudo cargar el perfil solicitado.';
+                    const loader = get('profileLoading');
+                    loader.classList.add('is-error');
+                    loader.setAttribute('aria-label', 'Error al cargar el perfil');
+                    loader.textContent = 'No se pudo cargar el perfil solicitado.';
+                    document.title = 'Perfil - Dromos';
                     console.error(error);
                 }
                 return;
