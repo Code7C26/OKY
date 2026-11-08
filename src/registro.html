@@ -100,7 +100,6 @@
         }
 
         .type-card.selected p {
-            
             color: white;
         }
 
@@ -171,13 +170,144 @@
             box-shadow: 0 0 5px rgba(42, 83, 185, 0.3);
         }
 
+        .password-field {
+            position: relative;
+        }
+
+        .password-field input[type="password"],
+        .password-field input[type="text"] {
+            width: 100%;
+            padding-right: 52px;
+        }
+
+        .toggle-password {
+            align-items: center;
+            background: transparent;
+            border: 0;
+            color: #2A53B9;
+            cursor: pointer;
+            display: flex;
+            height: 36px;
+            justify-content: center;
+            padding: 0;
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 36px;
+        }
+
+        .toggle-password svg {
+            display: block;
+            height: 20px;
+            pointer-events: none;
+            width: 20px;
+        }
+
+        .toggle-password:focus-visible {
+            border-radius: 6px;
+            outline: 2px solid #F87575;
+            outline-offset: 1px;
+        }
+
         .form-group textarea {
             resize: vertical;
             min-height: 80px;
         }
 
-        .form-group.hidden {
+        /* MULTISELECT PERSONALIZADO CON SCROLL */
+        .custom-multiselect {
+            position: relative;
+            width: 100%;
+        }
+
+        .multiselect-header {
+            padding: 12px;
+            border: 2px solid #429EA6;
+            border-radius: 8px;
+            background-color: white;
+            font-size: 14px;
+            color: #2A53B9;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            user-select: none;
+            transition: border-color 0.3s ease;
+        }
+
+        .multiselect-header:hover {
+            border-color: #2A53B9;
+        }
+
+        .multiselect-header .arrow {
+            font-size: 12px;
+            transition: transform 0.3s ease;
+        }
+
+        .custom-multiselect.open .multiselect-header .arrow {
+            transform: rotate(180deg);
+        }
+
+        .multiselect-dropdown {
+            position: absolute;
+            top: calc(100% + 5px);
+            left: 0;
+            width: 100%;
+            background: white;
+            border: 2px solid #2A53B9;
+            border-radius: 8px;
+            box-shadow: 0px 4px 15px rgba(0,0,0,0.15);
             display: none;
+            z-index: 1000;
+            overflow: hidden;
+        }
+
+        .custom-multiselect.open .multiselect-dropdown {
+            display: block;
+        }
+
+        .multiselect-search {
+            padding: 10px;
+            border-bottom: 1px solid #EAF2F5;
+            background-color: #EAF2F5;
+        }
+
+        .multiselect-search input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #429EA6;
+            border-radius: 6px;
+            font-size: 13px;
+            outline: none;
+        }
+
+        .multiselect-options {
+            max-height: 200px;
+            overflow-y: auto;
+            padding: 5px 0;
+        }
+
+        .multiselect-option {
+            padding: 10px 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            font-size: 14px;
+            color: #333;
+            transition: background-color 0.2s ease;
+        }
+
+        .multiselect-option:hover {
+            background-color: #EAF2F5;
+        }
+
+        .multiselect-option input[type="checkbox"] {
+            accent-color: #2A53B9;
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
         }
 
         .password-requirements {
@@ -185,18 +315,6 @@
             color: #429EA6;
             margin-top: 5px;
             line-height: 1.4;
-        }
-
-        /* GRUPO DE CAMPOS */
-        .field-group {
-            display: flex;
-            gap: 15px;
-            margin-bottom: 20px;
-        }
-
-        .field-group .form-group {
-            flex: 1;
-            margin-bottom: 0;
         }
 
         /* BOTONES */
@@ -227,18 +345,6 @@
             background-color: #E05555;
             transform: translateY(-2px);
             box-shadow: 0px 4px 10px rgba(248, 117, 117, 0.3);
-        }
-
-        .btn-secondary {
-            background-color: #EAF2F5;
-            color: #2A53B9;
-            border: 2px solid #2A53B9;
-            flex: 1;
-        }
-
-        .btn-secondary:hover {
-            background-color: #2A53B9;
-            color: white;
         }
 
         .login-link {
@@ -300,12 +406,7 @@
                 padding: 25px;
                 max-width: 100%;
             }
-
-            .field-group {
-                flex-direction: column;
-            }
         }
-
     </style>
     <link rel="stylesheet" href="theme.css">
 </head>
@@ -322,6 +423,10 @@
         <div class="type-card" onclick="selectType('pasante')">
             <h3> Pasante</h3>
             <p>Busca oportunidades de pasantía en las áreas que te interesan</p>
+        </div>
+        <div class="type-card" onclick="selectType('profesor')">
+            <h3> Profesor</h3>
+            <p>Acompañá a tus alumnos y conocé sus pasantías guardadas</p>
         </div>
         <div class="type-card" onclick="selectType('empresa')">
             <h3> Empresa</h3>
@@ -358,6 +463,18 @@
             </div>
 
             <div class="form-group">
+                <label for="pasanteEmail">Correo electrónico *</label>
+                <input type="email" id="pasanteEmail" name="email" required placeholder="Ej: juan@correo.com">
+                <div class="password-requirements">Se aceptan correos de cualquier proveedor. Te enviaremos un enlace de confirmación.</div>
+            </div>
+
+            <div class="form-group">
+                <label for="pasanteProfesorId">ID de profesor (opcional)</label>
+                <input type="text" id="pasanteProfesorId" name="profesorId" placeholder="Ej: PROF-AB12CD34" maxlength="20" autocomplete="off">
+                <div class="password-requirements">Ingresalo para vincular tu cuenta con tu profesor.</div>
+            </div>
+
+            <div class="form-group">
                 <label for="pasantePassword">Contraseña *</label>
                 <input 
                     type="password" 
@@ -382,11 +499,23 @@
                 >
             </div>
 
+            <!-- CAMPO DE INTERÉS MULTISELECT PASANTE -->
             <div class="form-group">
-                <label for="pasanteCampo">Campo de Interés (opcional)</label>
-                <select id="pasanteCampo" name="campo">
-                    <option value="">-- Cargando opciones --</option>
-                </select>
+                <label>Campo(s) de Interés (opcional)</label>
+                <div class="custom-multiselect" id="multiselectPasante">
+                    <div class="multiselect-header" onclick="toggleMultiselect('multiselectPasante', event)">
+                        <span id="multiselectPlaceholderPasante">-- Selecciona campos --</span>
+                        <span class="arrow">▼</span>
+                    </div>
+                    <div class="multiselect-dropdown">
+                        <div class="multiselect-search">
+                            <input type="text" id="multiselectSearchInputPasante" placeholder="Buscar campo..." oninput="filterCampos('multiselectSearchInputPasante', 'multiselectOptionsPasante')">
+                        </div>
+                        <div class="multiselect-options" id="multiselectOptionsPasante">
+                            <!-- Opciones cargadas dinámicamente -->
+                        </div>
+                    </div>
+                </div>
             </div>
 
             <div class="form-buttons">
@@ -397,6 +526,52 @@
         <div class="login-link">
             ¿Ya tienes cuenta? <a href="iniciosesion.html">Inicia sesión aquí</a>
         </div>
+    </div>
+
+    <!-- FORMULARIO PROFESOR -->
+    <div class="form-container" id="formProfesor">
+        <h2>Registro de Profesor</h2>
+        <div class="message" id="messageProfesor"></div>
+        <form id="profesorForm">
+            <div class="form-group">
+                <label for="profesorNombre">Nombre Completo *</label>
+                <input type="text" id="profesorNombre" required placeholder="Ej: María González">
+            </div>
+            <div class="form-group">
+                <label for="profesorUsername">Nombre de Usuario *</label>
+                <input type="text" id="profesorUsername" required placeholder="Ej: mariaprofesora">
+            </div>
+            <div class="form-group">
+                <label for="profesorEmail">Correo Gmail *</label>
+                <input type="email" id="profesorEmail" required placeholder="Ej: maria@gmail.com">
+                <div class="password-requirements">Ingresá una cuenta Gmail. Te enviaremos un enlace de confirmación.</div>
+            </div>
+            <div class="form-group">
+                <label for="profesorPassword">Contraseña *</label>
+                <input type="password" id="profesorPassword" required placeholder="Mínimo 8 caracteres">
+                <div class="password-requirements">Debe tener al menos 8 caracteres, incluir mayúsculas, minúsculas y números</div>
+            </div>
+            <div class="form-group">
+                <label for="profesorConfirmPassword">Confirmar Contraseña *</label>
+                <input type="password" id="profesorConfirmPassword" required placeholder="Repite tu contraseña">
+            </div>
+            <div class="form-group">
+                <label for="profesorColegio">Colegio *</label>
+                <input type="text" id="profesorColegio" required placeholder="Ej: Instituto San Martín">
+            </div>
+            <div class="form-group">
+                <label for="profesorUbicacion">Ubicación del colegio *</label>
+                <input type="text" id="profesorUbicacion" required placeholder="Ej: Rosario, Santa Fe">
+            </div>
+            <div class="form-group">
+                <label for="profesorEspecialidad">Especialidad en la que da clases *</label>
+                <input type="text" id="profesorEspecialidad" required placeholder="Ej: Informática">
+            </div>
+            <div class="form-buttons">
+                <button type="submit" class="btn btn-primary">Registrarse como profesor</button>
+            </div>
+        </form>
+        <div class="login-link">¿Ya tienes cuenta? <a href="iniciosesion.html">Inicia sesión aquí</a></div>
     </div>
 
     <!-- FORMULARIO EMPRESA -->
@@ -414,8 +589,7 @@
                     required 
                     placeholder="Ej: Empresa ABC S.A."
                 >
-                <div class="password-requirements">
-                    Este será tu nombre de usuario</div>
+                <div class="password-requirements">Este será tu nombre de usuario</div>
             </div>
 
             <div class="form-group">
@@ -441,6 +615,25 @@
                     required 
                     placeholder="Repite tu contraseña"
                 >
+            </div>
+
+            <!-- CAMPO DE INTERÉS MULTISELECT EMPRESA (OBLIGATORIO) -->
+            <div class="form-group">
+                <label>Campo(s) de Actividad / Interés *</label>
+                <div class="custom-multiselect" id="multiselectEmpresa">
+                    <div class="multiselect-header" onclick="toggleMultiselect('multiselectEmpresa', event)">
+                        <span id="multiselectPlaceholderEmpresa">-- Selecciona campos --</span>
+                        <span class="arrow">▼</span>
+                    </div>
+                    <div class="multiselect-dropdown">
+                        <div class="multiselect-search">
+                            <input type="text" id="multiselectSearchInputEmpresa" placeholder="Buscar campo..." oninput="filterCampos('multiselectSearchInputEmpresa', 'multiselectOptionsEmpresa')">
+                        </div>
+                        <div class="multiselect-options" id="multiselectOptionsEmpresa">
+                            <!-- Opciones cargadas dinámicamente -->
+                        </div>
+                    </div>
+                </div>
             </div>
 
             <div class="form-group">
@@ -506,36 +699,168 @@
     <script>
         let selectedType = null;
 
-        // Cargar campos de especialidad desde Firestore para pasantes
-        async function loadCampos() {
-            try {
-                const db = firebase.firestore();
-                const snapshot = await db.collection('campos').orderBy('nombre').get();
-                const select = document.getElementById('pasanteCampo');
-                
-                // Limpiar opciones excepto la primera
-                const firstOption = select.querySelector('option:first-child');
-                select.innerHTML = '';
-                select.appendChild(firstOption);
-                
-                if (snapshot.empty) {
-                    firstOption.textContent = '-- Sin opciones disponibles --';
-                    firstOption.value = '';
-                    return;
-                }
+        // Lista estática de campos de interés
+        const camposList = [
+            "Administración de Empresas",
+            "Agronomía",
+            "Antropología",
+            "Arquitectura",
+            "Arqueología",
+            "Artes Visuales",
+            "Astronomía",
+            "Bioingeniería",
+            "Biología",
+            "Biotecnología",
+            "Ciencia de Datos",
+            "Ciencias Ambientales",
+            "Ciencias Políticas",
+            "Ciencias de la Salud",
+            "Cine y Producción Audiovisual",
+            "Comercio Internacional",
+            "Comunicación Social",
+            "Contaduría Pública",
+            "Criminología",
+            "Derecho",
+            "Diseño de Interiores",
+            "Diseño de Modas",
+            "Diseño Gráfico",
+            "Diseño Industrial",
+            "Ecología",
+            "Economía",
+            "Educación / Pedagogía",
+            "Enfermería",
+            "Estadística",
+            "Farmacia",
+            "Filosofía",
+            "Física",
+            "Fisioterapia",
+            "Fonoaudiología / Logopedia",
+            "Gastronomía",
+            "Geografía",
+            "Geología",
+            "Historia",
+            "Hotelería y Turismo",
+            "Ingeniería Aeroespacial",
+            "Ingeniería Ambiental",
+            "Ingeniería Biomédica",
+            "Ingeniería Eléctrica",
+            "Ingeniería Electrónica",
+            "Ingeniería Industrial",
+            "Ingeniería Informática / Computación",
+            "Ingeniería Mecánica",
+            "Ingeniería Mecatrónica",
+            "Ingeniería Química",
+            "Kinesiología",
+            "Lenguas Extranjeras / Traducción",
+            "Literatura",
+            "Matemáticas",
+            "Medicina",
+            "Mercadotecnia / Marketing",
+            "Microbiología",
+            "Música",
+            "Nanotecnología",
+            "Neurociencia",
+            "Nutrición",
+            "Obstetricia",
+            "Oceanografía",
+            "Odontología",
+            "Optometría",
+            "Periodismo",
+            "Podología",
+            "Psicología",
+            "Publicidad",
+            "Química",
+            "Relaciones Internacionales",
+            "Relaciones Públicas",
+            "Sociología",
+            "Teatro y Artes Escénicas",
+            "Teología",
+            "Trabajo Social",
+            "Urbanismo",
+            "Veterinaria"
+        ];
 
-                firstOption.textContent = '-- Selecciona un campo --';
+        // Abrir / Cerrar dropdown multiselect genérico
+        function toggleMultiselect(containerId, event) {
+            event.stopPropagation();
+            const container = document.getElementById(containerId);
+            container.classList.toggle('open');
+        }
+
+        // Cerrar el dropdown al hacer clic fuera de él
+        window.addEventListener('click', (e) => {
+            document.querySelectorAll('.custom-multiselect').forEach(container => {
+                if (!container.contains(e.target)) {
+                    container.classList.remove('open');
+                }
+            });
+        });
+
+        // Cargar campos estáticos en ambos selectores
+        function loadCampos() {
+            populateMultiselect('multiselectOptionsPasante', 'multiselectPlaceholderPasante', updatePasanteHeader);
+            populateMultiselect('multiselectOptionsEmpresa', 'multiselectPlaceholderEmpresa', updateEmpresaHeader);
+        }
+
+        function populateMultiselect(optionsContainerId, placeholderId, updateHeaderCallback) {
+            const optionsContainer = document.getElementById(optionsContainerId);
+            const placeholder = document.getElementById(placeholderId);
+            
+            optionsContainer.innerHTML = '';
+            placeholder.textContent = '-- Selecciona campos --';
+            
+            camposList.sort().forEach(nombreCampo => {
+                const optionLabel = document.createElement('label');
+                optionLabel.className = 'multiselect-option';
                 
-                snapshot.forEach(doc => {
-                    const data = doc.data();
-                    const option = document.createElement('option');
-                    option.value = data.nombre;
-                    option.textContent = data.nombre;
-                    select.appendChild(option);
-                });
-            } catch (error) {
-                console.error('Error cargando campos:', error);
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.value = nombreCampo;
+                checkbox.addEventListener('change', updateHeaderCallback);
+                
+                const span = document.createElement('span');
+                span.textContent = nombreCampo;
+                
+                optionLabel.appendChild(checkbox);
+                optionLabel.appendChild(span);
+                optionsContainer.appendChild(optionLabel);
+            });
+        }
+
+        // Actualizar textos de cabecera
+        function updatePasanteHeader() {
+            updateHeader('multiselectOptionsPasante', 'multiselectPlaceholderPasante');
+        }
+        function updateEmpresaHeader() {
+            updateHeader('multiselectOptionsEmpresa', 'multiselectPlaceholderEmpresa');
+        }
+
+        function updateHeader(optionsContainerId, placeholderId) {
+            const checkedBoxes = document.querySelectorAll(`#${optionsContainerId} input[type="checkbox"]:checked`);
+            const placeholder = document.getElementById(placeholderId);
+            
+            if (checkedBoxes.length === 0) {
+                placeholder.textContent = '-- Selecciona campos --';
+            } else if (checkedBoxes.length === 1) {
+                placeholder.textContent = checkedBoxes[0].value;
+            } else {
+                placeholder.textContent = `${checkedBoxes.length} campos seleccionados`;
             }
+        }
+
+        // Filtrar opciones al escribir en la barra de búsqueda
+        function filterCampos(searchInputId, optionsContainerId) {
+            const term = document.getElementById(searchInputId).value.toLowerCase();
+            const options = document.querySelectorAll(`#${optionsContainerId} .multiselect-option`);
+            
+            options.forEach(option => {
+                const text = option.textContent.toLowerCase();
+                if (text.includes(term)) {
+                    option.style.display = 'flex';
+                } else {
+                    option.style.display = 'none';
+                }
+            });
         }
 
         // Validar que un username de pasante sea único
@@ -555,6 +880,21 @@
             }
         }
 
+        // Validar que el nombre de usuario de profesor sea único
+        async function validarUsernameProfesor(username) {
+            try {
+                const snapshot = await firebase.firestore().collection('profesores')
+                    .where('username', '==', username)
+                    .get();
+                return snapshot.empty;
+            } catch (error) {
+                if (error.code === 'permission-denied') {
+                    throw new Error('No tenemos permisos para comprobar el usuario. Intentá nuevamente más tarde.');
+                }
+                throw error;
+            }
+        }
+
         // Validar que un nombre de empresa sea único
         async function validarNombreEmpresa(nombre) {
             try {
@@ -569,26 +909,69 @@
             }
         }
 
+        function setupPasswordToggles() {
+            const openIcon = `
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M2.5 12s3.5-5 9.5-5 9.5 5 9.5 5-3.5 5-9.5 5-9.5-5-9.5-5Z"></path>
+                    <circle cx="12" cy="12" r="2.5"></circle>
+                </svg>`;
+            const closedIcon = `
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 12c2.5 2.5 5.5 3.8 9 3.8s6.5-1.3 9-3.8"></path>
+                    <path d="M6.5 14.5 5 17"></path><path d="M10 16l-.5 2.5"></path>
+                    <path d="M17.5 14.5 19 17"></path><path d="M14 16l.5 2.5"></path>
+                </svg>`;
+
+            document.querySelectorAll('.form-group input[type="password"]').forEach(input => {
+                const wrapper = document.createElement('div');
+                wrapper.className = 'password-field';
+                input.before(wrapper);
+                wrapper.appendChild(input);
+
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'toggle-password';
+                button.setAttribute('aria-label', 'Mostrar contraseña');
+                button.title = 'Mostrar contraseña';
+                button.innerHTML = openIcon;
+                wrapper.appendChild(button);
+
+                button.addEventListener('mousedown', event => event.preventDefault());
+                button.addEventListener('click', () => {
+                    const selectionStart = input.selectionStart;
+                    const selectionEnd = input.selectionEnd;
+                    const willShow = input.type === 'password';
+                    input.type = willShow ? 'text' : 'password';
+                    button.innerHTML = willShow ? closedIcon : openIcon;
+                    button.setAttribute('aria-label', willShow ? 'Ocultar contraseña' : 'Mostrar contraseña');
+                    button.title = willShow ? 'Ocultar contraseña' : 'Mostrar contraseña';
+                    input.focus({ preventScroll: true });
+                    if (selectionStart !== null && selectionEnd !== null) input.setSelectionRange(selectionStart, selectionEnd);
+                });
+            });
+        }
+
         // Cargar campos cuando la página se carga
         window.addEventListener('DOMContentLoaded', loadCampos);
+        window.addEventListener('DOMContentLoaded', setupPasswordToggles);
 
         // Seleccionar tipo de usuario
         function selectType(type) {
             selectedType = type;
             
-            // Actualizar visual de tarjetas
             document.querySelectorAll('.type-card').forEach(card => {
                 card.classList.remove('selected');
             });
             event.target.closest('.type-card').classList.add('selected');
 
-            // Mostrar formulario correspondiente
             document.querySelectorAll('.form-container').forEach(form => {
                 form.classList.remove('active');
             });
             
             if (type === 'pasante') {
                 document.getElementById('formPasante').classList.add('active');
+            } else if (type === 'profesor') {
+                document.getElementById('formProfesor').classList.add('active');
             } else if (type === 'empresa') {
                 document.getElementById('formEmpresa').classList.add('active');
             }
@@ -605,22 +988,26 @@
         }
 
         function isOrganizationEmail(email) {
-            return true;
-    // Permite cualquier correo para pruebas  
+            return true; // Permite cualquier correo para pruebas  
         }
+
         // Manejar registro de pasante
         document.getElementById('pasanteForm').addEventListener('submit', async (e) => {
             e.preventDefault();
 
             const nombre = document.getElementById('pasanteNombre').value.trim();
             const username = document.getElementById('pasanteUsername').value.trim();
+            const email = document.getElementById('pasanteEmail').value.trim().toLowerCase();
             const password = document.getElementById('pasantePassword').value;
             const confirmPassword = document.getElementById('pasanteConfirmPassword').value;
-            const campo = document.getElementById('pasanteCampo').value;
+            const profesorId = document.getElementById('pasanteProfesorId').value.trim().toUpperCase();
+            
+            const selectedCampos = Array.from(document.querySelectorAll('#multiselectOptionsPasante input[type="checkbox"]:checked'))
+                .map(cb => cb.value);
+
             const messageDiv = document.getElementById('messagePasante');
 
-            // Validaciones
-            if (!nombre || !username || !password) {
+            if (!nombre || !username || !email || !password) {
                 messageDiv.className = 'message error';
                 messageDiv.textContent = 'Por favor completa todos los campos.';
                 return;
@@ -638,7 +1025,6 @@
                 return;
             }
 
-            // Validar que el username sea único
             let usernameDisponible;
             try {
                 usernameDisponible = await validarUsernamePasante(username);
@@ -653,32 +1039,62 @@
                 return;
             }
 
-            try {
-                // Crear usuario en Firebase Auth
-                const auth = firebase.auth();
-                const userCredential = await auth.createUserWithEmailAndPassword(
-                    `${username}@dromos-pasante.local`,
-                    password
-                );
+            let profesorDocument = null;
+            if (profesorId) {
+                const profesores = await firebase.firestore().collection('profesores')
+                    .where('codigo', '==', profesorId).limit(1).get();
+                if (profesores.empty) {
+                    messageDiv.className = 'message error';
+                    messageDiv.textContent = 'El ID de profesor no existe. Revisalo o dejá el campo vacío.';
+                    return;
+                }
+                profesorDocument = profesores.docs[0];
+            }
 
-                // Guardar datos en Firestore
+            try {
+                const auth = firebase.auth();
+                const userCredential = await auth.createUserWithEmailAndPassword(email, password);
+
                 const db = firebase.firestore();
-                await db.collection('pasantes').doc(userCredential.user.uid).set({
-                    uid: userCredential.user.uid,
-                    nombre: nombre,
-                    username: username,
-                    campo: campo,
-                    email: `${username}@dromos-pasante.local`,
-                    fechaRegistro: new Date(),
-                    tipo: 'pasante'
+                await db.runTransaction(async transaction => {
+                    transaction.set(db.collection('pasantes').doc(userCredential.user.uid), {
+                        uid: userCredential.user.uid,
+                        nombre: nombre,
+                        username: username,
+                        campos: selectedCampos,
+                        campo: selectedCampos.join(', '),
+                        profesorId: profesorId || '',
+                        profesorUid: profesorDocument ? profesorDocument.id : '',
+                        fechaVinculacion: profesorDocument ? firebase.firestore.FieldValue.serverTimestamp() : null,
+                        email,
+                        fechaRegistro: new Date(),
+                        tipo: 'pasante'
+                    });
+                    if (profesorDocument) {
+                        transaction.set(db.collection('profesores').doc(profesorDocument.id)
+                            .collection('notificaciones').doc(), {
+                            tipo: 'alumno_vinculado',
+                            alumnoId: userCredential.user.uid,
+                            alumnoNombre: nombre,
+                            alumnoFotoUrl: '',
+                            profesorId: profesorDocument.id,
+                            profesorUid: profesorDocument.id,
+                            mensaje: `${nombre} se ha vinculado a tu cuenta`,
+                            fecha: firebase.firestore.FieldValue.serverTimestamp(),
+                            leida: false
+                        });
+                    }
                 });
 
+                await userCredential.user.sendEmailVerification();
+                await auth.signOut();
+
                 messageDiv.className = 'message success';
-                messageDiv.textContent = '¡Registro exitoso! Redirigiendo...';
+                messageDiv.textContent = 'Cuenta creada. Te enviamos un correo de confirmación; verificá tu dirección antes de iniciar sesión.';
                 
                 setTimeout(() => {
-                    window.location.href = 'principal.html';
-                }, 2000);
+                    window.location.href = 'iniciosesion.html';
+                }, 3000);
 
             } catch (error) {
                 messageDiv.className = 'message error';
@@ -691,6 +1107,155 @@
             }
         });
 
+        // Manejar registro de profesor
+        document.getElementById('profesorForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const nombre = document.getElementById('profesorNombre').value.trim();
+            const username = document.getElementById('profesorUsername').value.trim();
+            const email = document.getElementById('profesorEmail').value.trim().toLowerCase();
+            const password = document.getElementById('profesorPassword').value;
+            const confirmPassword = document.getElementById('profesorConfirmPassword').value;
+            const colegio = document.getElementById('profesorColegio').value.trim();
+            const ubicacion = document.getElementById('profesorUbicacion').value.trim();
+            const especialidad = document.getElementById('profesorEspecialidad').value.trim();
+            const messageDiv = document.getElementById('messageProfesor');
+
+            if (!nombre || !username || !email || !password || !colegio || !ubicacion || !especialidad) {
+                messageDiv.className = 'message error';
+                messageDiv.textContent = 'Por favor completa todos los campos.';
+                return;
+            }
+            if (!/^[a-z0-9._%+-]+@(gmail\.com|googlemail\.com)$/i.test(email)) {
+                messageDiv.className = 'message error';
+                messageDiv.textContent = 'Los profesores deben registrar una cuenta Gmail válida.';
+                return;
+            }
+            if (password !== confirmPassword) {
+                messageDiv.className = 'message error';
+                messageDiv.textContent = 'Las contraseñas no coinciden.';
+                return;
+            }
+            if (!validatePassword(password)) {
+                messageDiv.className = 'message error';
+                messageDiv.textContent = 'La contraseña debe tener al menos 8 caracteres, incluir mayúsculas, minúsculas y números.';
+                return;
+            }
+
+            try {
+                const usernameDisponible = await validarUsernameProfesor(username);
+                if (!usernameDisponible) {
+                    const sameEmailProfiles = await firebase.firestore().collection('profesores')
+                        .where('username', '==', username)
+                        .where('email', '==', email)
+                        .limit(1)
+                        .get();
+                    if (sameEmailProfiles.empty) {
+                        messageDiv.className = 'message error';
+                        messageDiv.textContent = 'Ese nombre de usuario ya está registrado. Elegí otro.';
+                        return;
+                    }
+                }
+            } catch (error) {
+                messageDiv.className = 'message error';
+                messageDiv.textContent = error.message;
+                return;
+            }
+
+            let auth = null;
+            let userCredential = null;
+            try {
+                auth = firebase.auth();
+                userCredential = await auth.createUserWithEmailAndPassword(email, password);
+                const database = firebase.firestore();
+                const random = Array.from(window.crypto.getRandomValues(new Uint8Array(4)), byte => byte.toString(16).padStart(2, '0')).join('').toUpperCase();
+                const codigo = `PROF-${random}`;
+
+                await database.collection('profesores').doc(userCredential.user.uid).set({
+                    uid: userCredential.user.uid,
+                    nombre,
+                    username,
+                    colegio,
+                    ubicacion,
+                    especialidad,
+                    codigo,
+                    email,
+                    fechaRegistro: firebase.firestore.FieldValue.serverTimestamp(),
+                    tipo: 'profesor'
+                });
+
+                let verificationSent = true;
+                try {
+                    await userCredential.user.sendEmailVerification();
+                } catch (verificationError) {
+                    console.error('No se pudo enviar la confirmación al profesor:', verificationError);
+                    verificationSent = false;
+                }
+                await auth.signOut().catch(() => {});
+
+                messageDiv.className = verificationSent ? 'message success' : 'message error';
+                messageDiv.textContent = verificationSent
+                    ? `Cuenta creada. Te enviamos una confirmación a Gmail. Tu ID único es ${codigo}. Verificá el correo antes de iniciar sesión.`
+                    : `La cuenta se creó, pero no se pudo enviar el correo de confirmación. Iniciá sesión para reenviarlo. Tu ID único es ${codigo}.`;
+                setTimeout(() => { window.location.href = 'iniciosesion.html'; }, 3000);
+            } catch (error) {
+                if (userCredential) {
+                    await userCredential.user.delete().catch(() => {});
+                    await auth.signOut().catch(() => {});
+                }
+                messageDiv.className = 'message error';
+                if (error.code === 'auth/email-already-in-use') {
+                    try {
+                        auth = firebase.auth();
+                        const recoveryCredential = await auth.signInWithEmailAndPassword(email, password);
+                        const randomRecovery = Array.from(window.crypto.getRandomValues(new Uint8Array(4)), byte => byte.toString(16).padStart(2, '0')).join('').toUpperCase();
+                        const recoveryCode = `PROF-${randomRecovery}`;
+                        const existingProfile = await firebase.firestore().collection('profesores').doc(recoveryCredential.user.uid).get();
+                        const codigoFinal = existingProfile.exists && existingProfile.data().codigo
+                            ? existingProfile.data().codigo
+                            : recoveryCode;
+                        await firebase.firestore().collection('profesores').doc(recoveryCredential.user.uid).set({
+                            uid: recoveryCredential.user.uid,
+                            nombre,
+                            username,
+                            colegio,
+                            ubicacion,
+                            especialidad,
+                            codigo: codigoFinal,
+                            email,
+                            fechaRegistro: existingProfile.exists
+                                ? (existingProfile.data().fechaRegistro || firebase.firestore.FieldValue.serverTimestamp())
+                                : firebase.firestore.FieldValue.serverTimestamp(),
+                            tipo: 'profesor'
+                        }, { merge: true });
+
+                        if (!recoveryCredential.user.emailVerified) {
+                            await recoveryCredential.user.sendEmailVerification();
+                            await auth.signOut();
+                            messageDiv.className = 'message error';
+                            messageDiv.textContent = `El perfil de profesor fue recuperado. Confirmá el correo Gmail para ingresar. ID: ${codigoFinal}`;
+                            return;
+                        }
+
+                        await auth.signOut();
+                        messageDiv.className = 'message success';
+                        messageDiv.textContent = `El perfil de profesor fue recuperado correctamente. Ya podés iniciar sesión. ID: ${codigoFinal}`;
+                        setTimeout(() => { window.location.href = 'iniciosesion.html'; }, 2000);
+                    } catch (recoveryError) {
+                        if (recoveryError.code === 'auth/wrong-password') {
+                            messageDiv.textContent = 'Ese correo Gmail ya está registrado con otra contraseña. Iniciá sesión con la contraseña original.';
+                        } else {
+                            messageDiv.textContent = `El correo ya existe, pero no se pudo recuperar el perfil: ${recoveryError.message}`;
+                        }
+                        messageDiv.className = 'message error';
+                    }
+                } else if (error.code === 'permission-denied') {
+                    messageDiv.textContent = 'No se pudo guardar la cuenta porque faltan permisos de Firestore.';
+                } else {
+                    messageDiv.textContent = `Error en el registro: ${error.message}`;
+                }
+            }
+        });
+
         // Manejar registro de empresa
         document.getElementById('empresaForm').addEventListener('submit', async (e) => {
             e.preventDefault();
@@ -698,16 +1263,26 @@
             const nombre = document.getElementById('empresaNombre').value.trim();
             const password = document.getElementById('empresaPassword').value;
             const confirmPassword = document.getElementById('empresaConfirmPassword').value;
+            
+            // Obtener los campos seleccionados para la empresa (obligatorio)
+            const selectedCampos = Array.from(document.querySelectorAll('#multiselectOptionsEmpresa input[type="checkbox"]:checked'))
+                .map(cb => cb.value);
+
             const actividad = document.getElementById('empresaActividad').value.trim();
             const ubicacion = document.getElementById('empresaUbicacion').value.trim();
             const personaJuridica = document.getElementById('empresaPersonaJuridica').value.trim();
             const email = document.getElementById('empresaEmail').value.trim();
             const messageDiv = document.getElementById('messageEmpresa');
 
-            // Validaciones
             if (!nombre || !password || !actividad || !ubicacion || !personaJuridica || !email) {
                 messageDiv.className = 'message error';
                 messageDiv.textContent = 'Por favor completa todos los campos.';
+                return;
+            }
+
+            if (selectedCampos.length === 0) {
+                messageDiv.className = 'message error';
+                messageDiv.textContent = 'Por favor selecciona al menos un campo de actividad.';
                 return;
             }
 
@@ -729,7 +1304,6 @@
                 return;
             }
 
-            // Validar que el nombre de empresa sea único
             const nombreDisponible = await validarNombreEmpresa(nombre);
             if (!nombreDisponible) {
                 messageDiv.className = 'message error';
@@ -746,6 +1320,8 @@
                     await database.collection('empresas').doc(userCredential.user.uid).set({
                         uid: userCredential.user.uid,
                         nombre,
+                        campos: selectedCampos, // Guardado como array
+                        campo: selectedCampos.join(', '), // String combinado
                         actividad,
                         ubicacion,
                         personaJuridica,
@@ -789,7 +1365,6 @@
             }
         });
     </script>
-
 </body>
 <script src="theme.js"></script>
 </html>

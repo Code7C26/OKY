@@ -13,6 +13,7 @@
     let unsubscribeNotifications = null;
     let unsubscribeProposals = null;
     let authGeneration = 0;
+    let teacherProfile = null;
 
     const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, character => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -39,7 +40,17 @@
             id,
             data,
             sortDate: data.fecha?.toDate?.().getTime?.() || 0,
-            html: `
+            html: data.tipo === 'alumno_vinculado' ? `
+                <button class="notification-entry notification-student-link${data.leida === true ? '' : ' unread'}" type="button" data-notification-id="${escapeHtml(id)}">
+                    ${data.alumnoFotoUrl
+                        ? `<img class="notification-avatar" src="${escapeHtml(data.alumnoFotoUrl)}" alt="Foto de ${escapeHtml(data.alumnoNombre || 'alumno')}">`
+                        : `<span class="notification-avatar notification-avatar-fallback" aria-hidden="true">${escapeHtml((data.alumnoNombre || 'A').charAt(0).toUpperCase())}</span>`}
+                    <span class="notification-copy">
+                        <p>${escapeHtml(data.mensaje || `${data.alumnoNombre || 'Un alumno'} se ha vinculado a tu cuenta`)}</p>
+                        ${formatDate(data.fecha) ? `<time>${escapeHtml(formatDate(data.fecha))}</time>` : ''}
+                    </span>
+                </button>
+            ` : `
                 <button class="notification-entry${data.leida === true ? '' : ' unread'}" type="button" data-notification-id="${escapeHtml(id)}">
                     <p>${escapeHtml(data.mensaje || 'Tenés una actualización nueva.')}</p>
                     ${formatDate(data.fecha) ? `<time>${escapeHtml(formatDate(data.fecha))}</time>` : ''}
@@ -77,7 +88,19 @@
         }
         const empresa = await database.collection('empresas').doc(user.uid).get();
         if (generation !== authGeneration) return;
-        currentRole = empresa.exists ? 'empresa' : '';
+        if (empresa.exists) {
+            currentRole = 'empresa';
+            return;
+        }
+        const profesor = await database.collection('profesores').doc(user.uid).get();
+        if (generation !== authGeneration) return;
+        if (profesor.exists) {
+            currentRole = 'profesor';
+            teacherProfile = profesor.data() || {};
+        } else {
+            teacherProfile = null;
+            currentRole = '';
+        }
     }
 
     function stopListeners() {
@@ -87,8 +110,50 @@
         unsubscribeProposals = null;
     }
 
+    async function mergeExistingStudentLinks(user, generation) {
+        if (currentRole !== 'profesor' || !teacherProfile) return;
+        const teacherUid = user.uid;
+        const teacherId = String(teacherProfile.codigo || teacherProfile.idProfesor || teacherProfile.id || '').trim().toUpperCase();
+        try {
+            const snapshot = await firebase.firestore().collection('pasantes').get();
+            if (generation !== authGeneration) return;
+            const virtualNotifications = snapshot.docs
+                .map(document => ({ id: document.id, data: document.data() }))
+                .filter(({ data }) => String(data.profesorUid || '') === teacherUid || (teacherId && String(data.profesorId || '').trim().toUpperCase() === teacherId))
+                .map(({ id, data }) => {
+                    const studentName = data.nombre || data.username || 'Un alumno';
+                    const linkDate = data.fechaVinculacion || data.fechaRegistro || null;
+                    return {
+                        id: `vinculo_${id}`,
+                        data: {
+                            tipo: 'alumno_vinculado',
+                            alumnoId: id,
+                            alumnoNombre: studentName,
+                            alumnoFotoUrl: data.fotoPerfilUrl || data.fotoPerfil || data.foto || data.photoURL || '',
+                            profesorId: teacherUid,
+                            profesorUid: teacherUid,
+                            mensaje: `${studentName} se ha vinculado a tu cuenta`,
+                            fecha: linkDate,
+                            leida: false
+                        }
+                    };
+                });
+
+            const realStudentIds = new Set(notifications
+                .filter(({ data }) => data.tipo === 'alumno_vinculado')
+                .map(({ data }) => data.alumnoId));
+            notifications = [
+                ...notifications,
+                ...virtualNotifications.filter(({ data }) => !realStudentIds.has(data.alumnoId))
+            ];
+            render();
+        } catch (error) {
+            console.error('No se pudieron recuperar los vínculos existentes:', error);
+        }
+    }
+
     function listenForNotifications(user, generation) {
-        const collection = currentRole === 'empresa' ? 'empresas' : 'pasantes';
+        const collection = currentRole === 'empresa' ? 'empresas' : (currentRole === 'profesor' ? 'profesores' : 'pasantes');
         list.innerHTML = '<p class="notification-loading">Cargando notificaciones...</p>';
         unsubscribeNotifications = firebase.firestore().collection(collection).doc(user.uid)
             .collection('notificaciones').onSnapshot(snapshot => {
@@ -97,7 +162,8 @@
                     .map(document => ({ id: document.id, data: document.data() }))
                     .filter(({ data }) => data.tipo !== 'propuesta_pasantia')
                     .sort((left, right) => (right.data.fecha?.toDate?.().getTime?.() || 0) - (left.data.fecha?.toDate?.().getTime?.() || 0));
-                render();
+                if (currentRole === 'profesor') mergeExistingStudentLinks(user, generation);
+                else render();
             }, error => {
                 if (generation !== authGeneration) return;
                 console.error('No se pudieron cargar las notificaciones:', error);
@@ -195,7 +261,8 @@
         if (!notificationButton || !currentUser || !currentRole) return;
         const notification = notifications.find(item => item.id === notificationButton.dataset.notificationId);
         if (!notification || notification.data.leida === true) return;
-        const collection = currentRole === 'empresa' ? 'empresas' : 'pasantes';
+        if (notification.id.startsWith('vinculo_')) return;
+        const collection = currentRole === 'empresa' ? 'empresas' : (currentRole === 'profesor' ? 'profesores' : 'pasantes');
         try {
             await firebase.firestore().collection(collection).doc(currentUser.uid)
                 .collection('notificaciones').doc(notification.id).update({ leida: true });
@@ -217,6 +284,7 @@
         stopListeners();
         currentUser = user;
         currentRole = '';
+        teacherProfile = null;
         notifications = [];
         proposals = [];
         badge.hidden = true;
