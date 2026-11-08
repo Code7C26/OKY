@@ -95,8 +95,10 @@
         .public-internship-save.saved { background: #2A53B9; color: white; }
         .public-internship-save.saved svg { fill: currentColor; }
         .public-review-service { color: var(--teal); font-size: 12px; font-weight: 700; }
-        .public-related-card { cursor: pointer; text-decoration: none; }
+        .public-related-card { align-items: center; cursor: pointer; display: flex; gap: 12px; min-height: 92px; text-decoration: none; }
         .public-related-card:hover { border-color: var(--teal); }
+        .public-related-company-avatar { align-items: center; background: var(--paper); border: 1px solid var(--line); border-radius: 50%; color: var(--teal); display: grid; flex: 0 0 54px; font-size: 18px; font-weight: 700; height: 54px; object-fit: cover; place-items: center; width: 54px; }
+        .public-related-company-copy { min-width: 0; }
         .public-related-card h3 { color: var(--ink); font-size: 18px; margin: 0 0 6px; }
         .public-related-card p { color: var(--muted); font-size: 13px; line-height: 1.45; margin: 0; }
         .public-empty-state { background: var(--card); border: 1px dashed var(--line); border-radius: 12px; color: var(--muted); grid-column: 1 / -1; padding: 24px; text-align: center; }
@@ -107,14 +109,16 @@
         .public-internships[hidden] { display: none; }
         .public-internships-header { align-items: center; display: flex; justify-content: space-between; margin-bottom: 14px; }
         .public-internships-header h2 { margin: 0; }
-        .public-internships-grid { display: grid; gap: 16px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-        .public-internship-card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
-        .public-internship-card img { aspect-ratio: 16 / 8; background: var(--paper); display: block; height: auto; object-fit: cover; width: 100%; }
-        .public-internship-copy { padding: 18px; }
-        .public-internship-copy h3 { color: var(--ink); font-size: 20px; margin: 0 0 8px; }
-        .public-internship-copy p { color: var(--muted); font-size: 14px; line-height: 1.55; margin: 5px 0 0; }
-        .public-internship-card { cursor: pointer; position: relative; transition: transform .18s ease, box-shadow .18s ease; }
-        .public-internship-card:hover { box-shadow: 0 8px 24px rgba(23,50,77,.14); transform: translateY(-3px); }
+        .public-internships-grid { display: grid; gap: 25px; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+        .public-internship-card { background: #fff; border: 0; border-radius: 15px; box-shadow: 0 4px 10px rgba(0,0,0,.1); cursor: pointer; overflow: hidden; padding: 20px; position: relative; transition: .3s; }
+        .public-internship-card > img { aspect-ratio: 1 / 1; background: #EAF2F5; border-radius: 12px; display: block; height: auto; margin-bottom: 15px; object-fit: cover; width: 100%; }
+        .public-internship-copy { padding: 0; }
+        .public-internship-copy h3 { color: #0C189B; font-family: 'Tw Cen MT Condensed', 'TwCenMTCondensedExtraBold', sans-serif; font-size: 24px; margin: 0 0 10px; }
+        .public-internship-copy p { color: #2A53B9; font-size: 16px; line-height: 1.5; margin: 7px 0; }
+        .public-internship-company { border-left: 4px solid #429EA6; margin-bottom: 22px; padding: 2px 0 2px 14px; }
+        .public-internship-company-name { color: #17324d; font-size: 19px; font-weight: 700; }
+        .public-internship-location { color: #617386; font-size: 14px; margin-top: 5px; }
+        .public-internship-card:hover { box-shadow: 0 6px 14px rgba(0,0,0,.15); transform: translateY(-5px); }
         .public-internship-card:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; }
         .public-internship-dialog { background: var(--card); border: 1px solid var(--line); border-radius: 18px; color: var(--ink); height: min(92vh, 820px); max-height: 92vh; max-width: min(1400px, calc(100vw - 100px)); overflow: hidden; padding: 0; width: min(1400px, calc(100vw - 100px)); }
         .public-internship-dialog::backdrop { background: rgba(12,24,54,.72); }
@@ -575,22 +579,6 @@
         <a href="Mi_perfil.html" aria-label="Mi perfil" title="Mi perfil" aria-current="page">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M5 21a7 7 0 0 1 14 0"></path></svg><span class="sr-only">Mi perfil</span>
         </a>
-        <a class="menu-item" href="Pasantías.html" aria-label="Pasantías" title="Pasantías">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
-                <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg><span 
-                class="sr-only">Pasantías</span>
-        </a>
-        <a class="menu-item" href="Empresas.html" aria-label="Empresas" title="Empresas">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="4" y="2" width="16" height="20" rx="2" ry="2"></rect>
-                <path d="M9 22v-4h6v4"></path>
-                <path d="M8 6h.01"></path><path d="M16 6h.01"></path><path d="M12 6h.01"></path>
-                <path d="M12 10h.01"></path><path d="M12 14h.01"></path>
-                <path d="M16 10h.01"></path><path d="M16 14h.01"></path>
-                <path d="M8 10h.01"></path><path d="M8 14h.01"></path>
-            </svg><span class="sr-only">Empresas</span>
-        </a>
         <a href="guardados.html" aria-label="Pasantías guardadas" title="Pasantías guardadas">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4.75A1.75 1.75 0 0 1 7.75 3h8.5A1.75 1.75 0 0 1 18 4.75V21l-6-4-6 4z"></path></svg><span class="sr-only">Pasantías guardadas</span>
         </a>
@@ -885,6 +873,7 @@
         let currentRole;
         let currentAccountRole = null;
         let currentProfileData = {};
+        let currentCompanyAgreementData = {};
         let profileCollection;
         let internshipDocuments = [];
         let publicInternshipDocuments = [];
@@ -1366,6 +1355,15 @@
             const detailsContainer = get('profileDetailsFields');
             detailsContainer.innerHTML = `
                 ${detailsFields.map(renderField).join('')}
+                ${isEmpresa ? `
+                <section class="field full" aria-labelledby="companyAgreementDataHeading">
+                    <h3 id="companyAgreementDataHeading">Datos necesarios para crear convenios</h3>
+                    <p class="field-hint">Estos datos son privados y no se mostrarán públicamente. Se usarán únicamente para completar convenios de pasantía.</p>
+                </section>
+                <div class="field"><label for="companyAgreementCuit">CUIT de la empresa</label><input id="companyAgreementCuit" type="text" maxlength="13" value="${escapeHtml(currentCompanyAgreementData.cuit || '')}" required></div>
+                <div class="field full"><label for="companyAgreementAddress">Domicilio legal de la empresa</label><input id="companyAgreementAddress" type="text" maxlength="200" value="${escapeHtml(currentCompanyAgreementData.domicilioLegal || '')}" required></div>
+                <div class="field"><label for="companyAgreementRepresentativeDni">DNI del representante legal</label><input id="companyAgreementRepresentativeDni" type="text" maxlength="20" value="${escapeHtml(currentCompanyAgreementData.representanteDni || '')}" required></div>
+                <div class="field"><label for="companyAgreementRepresentativeRole">Cargo del representante legal</label><input id="companyAgreementRepresentativeRole" type="text" maxlength="120" value="${escapeHtml(currentCompanyAgreementData.representanteCargo || '')}" required></div>` : ''}
                 ${isProfesor ? '' : `
                 <div class="field" id="campoInteresContainer">
                     <label>Áreas de interés</label>
@@ -1739,10 +1737,31 @@
             }
 
             try {
+                if (currentRole === 'empresa') {
+                    currentCompanyAgreementData = {
+                        cuit: get('companyAgreementCuit').value.trim(),
+                        domicilioLegal: get('companyAgreementAddress').value.trim(),
+                        representanteDni: get('companyAgreementRepresentativeDni').value.trim(),
+                        representanteCargo: get('companyAgreementRepresentativeRole').value.trim()
+                    };
+                    if (Object.values(currentCompanyAgreementData).some(value => !value)) {
+                        showMessage(get('profileMessage'), 'Completá todos los datos necesarios para crear convenios.', 'error');
+                        return;
+                    }
+                }
                 if (!profileCollection) {
                     profileCollection = currentRole === 'profesor' ? 'profesores' : (currentRole === 'empresa' ? 'empresas' : 'pasantes');
                 }
-                await firebase.firestore().collection(profileCollection).doc(currentUser.uid).set(profile, { merge: true });
+                const batch = firebase.firestore().batch();
+                batch.set(firebase.firestore().collection(profileCollection).doc(currentUser.uid), profile, { merge: true });
+                if (currentRole === 'empresa') {
+                    batch.set(firebase.firestore().collection('empresas').doc(currentUser.uid)
+                        .collection('datosConvenios').doc('empresa'), {
+                            ...currentCompanyAgreementData,
+                            fechaActualizacion: firebase.firestore.FieldValue.serverTimestamp()
+                        }, { merge: true });
+                }
+                await batch.commit();
                 showMessage(get('profileMessage'), 'Perfil actualizado correctamente.', 'success');
                 get('welcome').textContent = `Hola, ${profile.nombre || 'bienvenido/a'}.`;
             } catch (error) {
@@ -2614,31 +2633,104 @@
             }
         }
 
+        function getPublicSectorValues(data) {
+            const values = [
+                ...(Array.isArray(data.campos) ? data.campos : []),
+                ...(Array.isArray(data.areas) ? data.areas : []),
+                data.campo,
+                data.rubro,
+                data.sector,
+                data.categoria || data.categoría,
+                data.field,
+                data.actividad,
+                data.especialidad
+            ];
+            return [...new Set(values.flatMap(value => String(value || '').split(','))
+                .map(value => value.trim())
+                .filter(Boolean))];
+        }
+
+        function normalizePublicSector(value) {
+            return String(value || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+                .replace(/[^a-z0-9]+/g, ' ').trim();
+        }
+
+        function arePublicSectorsSimilar(first, second) {
+            const firstNormalized = normalizePublicSector(first);
+            const secondNormalized = normalizePublicSector(second);
+            if (!firstNormalized || !secondNormalized) return false;
+            if (firstNormalized === secondNormalized) return true;
+            if (firstNormalized.length >= 5 && secondNormalized.includes(firstNormalized)) return true;
+            if (secondNormalized.length >= 5 && firstNormalized.includes(secondNormalized)) return true;
+
+            const ignoredWords = new Set(['para', 'con', 'por', 'del', 'las', 'los', 'una', 'uno', 'servicio', 'servicios', 'empresa', 'empresas']);
+            const firstWords = new Set(firstNormalized.split(' ').filter(word => word.length > 3 && !ignoredWords.has(word)));
+            const secondWords = new Set(secondNormalized.split(' ').filter(word => word.length > 3 && !ignoredWords.has(word)));
+            const overlap = [...firstWords].filter(word => secondWords.has(word)).length;
+            return overlap > 0 && overlap / Math.min(firstWords.size, secondWords.size) >= 0.5;
+        }
+
         async function loadRelatedInternships(currentCompanyUid, profile, internships) {
             const grid = get('publicRelatedGrid');
-            const keywords = [...new Set([
-                ...(Array.isArray(profile.campos) ? profile.campos : []),
-                ...(typeof profile.campo === 'string' ? profile.campo.split(',') : []),
-                profile.actividad, profile.especialidad
-            ].map(value => String(value || '').toLowerCase().trim()).filter(Boolean))];
             try {
-                const snapshot = await firebase.firestore().collection('pasantias').get();
-                const related = snapshot.docs.map(document => ({ id: document.id, data: document.data() || {} }))
-                    .filter(({ data }) => String(data.empresaId || data.ownerId || '') !== String(currentCompanyUid))
-                    .filter(({ data }) => {
-                        const status = String(data.estado || data.status || '').trim().toLowerCase();
-                        if (['cerrada','cerrado','finalizada','finalizado','eliminada','eliminado','inactiva','inactivo'].includes(status)) return false;
-                        const searchable = `${data.title || ''} ${data.description || ''} ${data.detailedDescription || ''} ${data.location || ''}`.toLowerCase();
-                        return !keywords.length || keywords.some(keyword => searchable.includes(keyword));
-                    }).slice(0, 6);
+                const [companiesSnapshot, internshipsSnapshot] = await Promise.all([
+                    firebase.firestore().collection('empresas').get(),
+                    firebase.firestore().collection('pasantias').get()
+                ]);
+                const sourceProfileSectors = getPublicSectorValues(profile);
+                const sourceInternshipSectors = internships.flatMap(({ data }) => getPublicSectorValues(data));
+                const sourceSectors = [...new Set([...sourceProfileSectors, ...sourceInternshipSectors])];
+                const activeStatuses = new Set(['cerrada', 'cerrado', 'finalizada', 'finalizado', 'eliminada', 'eliminado', 'inactiva', 'inactivo']);
+                const internshipSectorsByCompany = new Map();
+                internshipsSnapshot.docs.forEach(document => {
+                    const data = document.data() || {};
+                    const status = String(data.estado || data.status || '').trim().toLowerCase();
+                    const companyUid = String(data.empresaId || data.ownerId || '').trim();
+                    if (!companyUid || activeStatuses.has(status)) return;
+                    const sectors = getPublicSectorValues(data);
+                    if (!sectors.length) return;
+                    internshipSectorsByCompany.set(companyUid, [
+                        ...(internshipSectorsByCompany.get(companyUid) || []),
+                        ...sectors
+                    ]);
+                });
+
+                const related = companiesSnapshot.docs
+                    .filter(document => document.id !== String(currentCompanyUid))
+                    .map(document => {
+                        const data = document.data() || {};
+                        const companySectors = getPublicSectorValues(data);
+                        const companyInternshipSectors = internshipSectorsByCompany.get(document.id) || [];
+                        const sameCompanySector = companySectors.some(companySector =>
+                            sourceProfileSectors.some(sourceSector => arePublicSectorsSimilar(companySector, sourceSector)));
+                        const sectorMatch = [...companySectors, ...companyInternshipSectors].some(companySector =>
+                            sourceSectors.some(sourceSector => arePublicSectorsSimilar(companySector, sourceSector)));
+                        return {
+                            id: document.id,
+                            data,
+                            reason: sameCompanySector ? 'Mismo rubro' : 'Pasantías en rubros parecidos',
+                            matches: [...companySectors, ...companyInternshipSectors]
+                                .filter(companySector => sourceSectors.some(sourceSector => arePublicSectorsSimilar(companySector, sourceSector))).length,
+                            sectorMatch
+                        };
+                    })
+                    .filter(company => company.sectorMatch)
+                    .sort((first, second) => second.matches - first.matches)
+                    .slice(0, 6);
+
                 grid.innerHTML = related.length
-                    ? related.map(({ data }) => {
-                        const companyUid = String(data.empresaId || data.ownerId || '').trim();
-                        const title = String(data.title || data.titulo || 'Pasantía');
-                        return `<a class="public-related-card" href="principal.html"><h3>${escapeHtml(title)}</h3><p>${escapeHtml(String(data.location || data.ubicacion || '').trim() || 'Ver pasantía')}</p></a>`;
+                    ? related.map(({ id, data, reason }) => {
+                        const name = String(data.nombre || data.razonSocial || data.nombreEmpresa || data.username || 'Empresa').trim();
+                        const photo = String(data.fotoPerfilUrl || data.foto || data.logo || '').trim();
+                        const safePhoto = photo && !/["'<>\\]/.test(photo) && /^(https?:\/\/|\/|\.\/|\.\.\/|[\w-]+\/)/i.test(photo);
+                        const avatar = safePhoto
+                            ? `<img class="public-related-company-avatar" src="${escapeHtml(photo)}" alt="" loading="lazy">`
+                            : `<span class="public-related-company-avatar" aria-hidden="true">${escapeHtml(name.charAt(0).toUpperCase())}</span>`;
+                        return `<a class="public-related-card" href="Mi_perfil.html?tipo=empresa&uid=${encodeURIComponent(id)}">${avatar}<div class="public-related-company-copy"><h3>${escapeHtml(name)}</h3><p>${escapeHtml(reason)}</p></div></a>`;
                     }).join('')
-                    : '<div class="public-empty-state">Todavía no encontramos pasantías relacionadas.</div>';
-            } catch (_) {
+                    : '<div class="public-empty-state">Todavía no encontramos empresas de rubros relacionados.</div>';
+            } catch (error) {
+                console.error('No se pudieron cargar las empresas relacionadas:', error);
                 grid.innerHTML = '<div class="public-empty-state">No se pudieron cargar sugerencias relacionadas.</div>';
             }
         }
@@ -2684,6 +2776,7 @@
                     section.hidden = false;
                     grid.innerHTML = '<div class="public-empty-state">Esta empresa todavía no publicó pasantías.</div>';
                     await loadCompanyReviews(companyUid, []);
+                    await loadRelatedInternships(companyUid, profile, []);
                     return;
                 }
 
@@ -2691,15 +2784,14 @@
                 grid.innerHTML = internships.map(({ id, data }) => {
                     const title = String(data.title || data.titulo || 'Pasantía').trim();
                     const location = String(data.location || data.ubicacion || '').trim();
-                    const duration = String(data.duration || data.duracion || '').trim();
-                    const schedule = String(data.schedule || data.horario || '').trim();
-                    const description = String(data.detailedDescription || data.descripcionDetallada || data.description || data.descripcion || '').trim();
                     const images = Array.isArray(data.images) ? data.images : [];
-                    const image = String(images.find(value => /^https?:\/\/|^\.\.?\/|^[\w-]+\//i.test(String(value || '').trim())) || data.image || '').trim();
-                    const imageMarkup = image ? `<img src="${escapeHtml(image)}" alt="${escapeHtml(title)}" loading="lazy">` : '';
-                    const meta = [duration, schedule, location].filter(Boolean).join(' · ');
-                    const saveButton = `<button class="public-internship-save${canCurrentUserSaveInternships() ? '' : ' role-action-hidden'}" type="button" data-save-public-internship="${escapeHtml(id)}" aria-label="Guardar pasantía" title="Guardar pasantía"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4.75A1.75 1.75 0 0 1 7.75 3h8.5A1.75 1.75 0 0 1 18 4.75V21l-6-4-6 4z"></path></svg></button>`;
-                    return `<article class="public-internship-card" role="button" tabindex="0" data-open-public-internship="${escapeHtml(id)}" aria-label="Ver detalles de ${escapeHtml(title)}">${saveButton}${imageMarkup}<div class="public-internship-copy"><h3>${escapeHtml(title)}</h3>${meta ? `<p><strong>${escapeHtml(meta)}</strong></p>` : ''}${description ? `<p>${escapeHtml(description)}</p>` : ''}</div></article>`;
+                    const image = [...images, data.image]
+                        .map(value => String(value || '').trim())
+                        .find(value => value && !/["'<>\\]/.test(value) && /^(https?:\/\/|\/|\.\/|\.\.\/|[\w-]+\/)/i.test(value)) || '';
+                    const imageMarkup = `<img src="${escapeHtml(image || 'IMG/paper-crumpled.png')}" alt="${escapeHtml(title)}" loading="lazy">`;
+                    const companyName = String(profile.nombre || profile.username || 'Empresa').trim();
+                    const saveButtonClass = canCurrentUserSaveInternships() ? '' : ' role-action-hidden';
+                    return `<article class="public-internship-card" role="button" tabindex="0" data-open-public-internship="${escapeHtml(id)}" aria-label="Ver detalles de ${escapeHtml(title)}"><button class="public-internship-save${saveButtonClass}" type="button" data-save-public-internship="${escapeHtml(id)}" aria-label="Guardar pasantía" title="Guardar pasantía">${bookmarkIconMarkup()}</button>${imageMarkup}<div class="public-internship-copy"><h3>${escapeHtml(title)}</h3><div class="public-internship-company"><div class="public-internship-company-name">${escapeHtml(companyName)}</div><div class="public-internship-location">${escapeHtml(location || 'Ubicación no especificada')}</div></div></div></article>`;
                 }).join('');
                 hydrateSavedPublicInternships();
                 await loadCompanyReviews(companyUid, internships);
@@ -2953,6 +3045,12 @@
                     syncPublicInternshipSaveVisibility();
                     currentProfileData = profile.data || {};
                     profileCollection = profile.collection;
+                    currentCompanyAgreementData = {};
+                    if (currentRole === 'empresa') {
+                        const agreementData = await firebase.firestore().collection('empresas').doc(user.uid)
+                            .collection('datosConvenios').doc('empresa').get();
+                        currentCompanyAgreementData = agreementData.exists ? agreementData.data() || {} : {};
+                    }
                     get('profileContent').classList.remove('hidden');
                     get('roleBadge').textContent = currentRole;
                     get('roleBadge').hidden = false;
