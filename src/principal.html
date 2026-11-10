@@ -228,8 +228,16 @@
         .teacher-internships-section { margin-top: 34px; }
         .teacher-internships-note { color: #617386; font-size: 14px; margin: -8px 0 18px; }
         html.theme-dark .teacher-internships-note { color: #b5c7cb; }
-        .product-title-row { align-items: flex-start; display: flex; gap: 12px; justify-content: space-between; }
-        .product-title-row .product-title { flex: 1 1 auto; min-width: 0; }
+        .product-title-row { align-items: flex-start; display: flex; gap: 10px; justify-content: space-between; min-height: 58px; }
+        .product-title-row .product-title {
+            display: -webkit-box;
+            flex: 1 1 auto;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+            min-width: 0;
+            overflow: hidden;
+            overflow-wrap: anywhere;
+        }
         .teacher-source-badge { background: #fff0d5; border: 1px solid #e4b45d; border-radius: 999px; color: #7a5200; display: inline-flex; flex: 0 0 auto; font-size: 12px; font-weight: 700; margin: 4px 0 0; padding: 5px 9px; white-space: nowrap; }
         html.theme-dark .teacher-source-badge { background: #4a3a20; border-color: #9d7942; color: #ffd98a; }
 
@@ -535,16 +543,26 @@
             overflow: hidden;
             padding: 0 8px;
             position: relative;
+            touch-action: pan-y;
             z-index: 1;
         }
 
         .product-card.expanded .gallery-slide {
-            display: none;
+            display: block;
             height: 100%;
+            inset: 0;
+            opacity: 0;
+            position: absolute;
+            transform: translateX(12px) scale(.99);
+            transition: opacity .24s ease, transform .24s ease, visibility .24s;
+            visibility: hidden;
         }
 
         .product-card.expanded .gallery-slide.active {
-            display: block;
+            opacity: 1;
+            transform: translateX(0) scale(1);
+            visibility: visible;
+            z-index: 1;
         }
 
         .gallery-photo {
@@ -623,6 +641,12 @@
             border-radius: 50%;
             z-index: 5;
             transition: background 0.2s;
+        }
+
+        .product-card:not(.expanded) .gallery-btn,
+        .product-card:not(.expanded) .gallery-pagination,
+        .product-card:not(.expanded) .gallery-media-backdrop {
+            display: none !important;
         }
 
         .product-card.expanded .gallery-btn {
@@ -730,6 +754,10 @@
             color: #617386;
             font-size: 14px;
             margin-top: 5px;
+        }
+
+        .product-card:not(.expanded) .company-location {
+            display: none;
         }
 
         .teacher-uploader {
@@ -1108,6 +1136,26 @@
             padding: 0 20px;
         }
 
+        .product-card:not(.expanded) .company-heading {
+            align-items: flex-start;
+            margin-bottom: 0;
+            min-height: 48px;
+        }
+
+        .product-card:not(.expanded) .company-heading-copy {
+            min-width: 0;
+        }
+
+        .product-card:not(.expanded) .company-name {
+            display: -webkit-box;
+            font-size: 17px;
+            line-height: 1.25;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+            overflow: hidden;
+            overflow-wrap: anywhere;
+        }
+
         .product-title {
             font-family: 'Tw Cen MT Condensed', 'TwCenMTCondensedExtraBold', sans-serif;
             font-size: 24px;
@@ -1274,21 +1322,13 @@
 
         <section class="internship-section-home">
             <h2 class="recommendations-title">Recomendados</h2>
-            <div class="product-grid official-internships-grid">
-                <div class="internship-skeleton-card" aria-hidden="true"><div class="internship-skeleton-shape internship-skeleton-media"></div><div class="internship-skeleton-shape internship-skeleton-title"></div><div class="internship-skeleton-company"><div class="internship-skeleton-shape internship-skeleton-avatar"></div><div class="internship-skeleton-company-info"><div class="internship-skeleton-shape internship-skeleton-line"></div><div class="internship-skeleton-shape internship-skeleton-line"></div></div></div></div>
-                <div class="internship-skeleton-card" aria-hidden="true"><div class="internship-skeleton-shape internship-skeleton-media"></div><div class="internship-skeleton-shape internship-skeleton-title"></div><div class="internship-skeleton-company"><div class="internship-skeleton-shape internship-skeleton-avatar"></div><div class="internship-skeleton-company-info"><div class="internship-skeleton-shape internship-skeleton-line"></div><div class="internship-skeleton-shape internship-skeleton-line"></div></div></div></div>
-                <div class="internship-skeleton-card" aria-hidden="true"><div class="internship-skeleton-shape internship-skeleton-media"></div><div class="internship-skeleton-shape internship-skeleton-title"></div><div class="internship-skeleton-company"><div class="internship-skeleton-shape internship-skeleton-avatar"></div><div class="internship-skeleton-company-info"><div class="internship-skeleton-shape internship-skeleton-line"></div><div class="internship-skeleton-shape internship-skeleton-line"></div></div></div></div>
-            </div>
+            <div class="product-grid official-internships-grid"></div>
         </section>
 
         <section class="internship-section-home teacher-internships-section">
             <h2 class="recommendations-title">Pasantías no oficiales</h2>
             <p class="teacher-internships-note">Información subida por profesores que creemos que te sería útil.</p>
-            <div class="product-grid teacher-internships-grid">
-                <div class="internship-skeleton-card" aria-hidden="true"><div class="internship-skeleton-shape internship-skeleton-media"></div><div class="internship-skeleton-shape internship-skeleton-title"></div><div class="internship-skeleton-company"><div class="internship-skeleton-shape internship-skeleton-avatar"></div><div class="internship-skeleton-company-info"><div class="internship-skeleton-shape internship-skeleton-line"></div><div class="internship-skeleton-shape internship-skeleton-line"></div></div></div></div>
-                <div class="internship-skeleton-card" aria-hidden="true"><div class="internship-skeleton-shape internship-skeleton-media"></div><div class="internship-skeleton-shape internship-skeleton-title"></div><div class="internship-skeleton-company"><div class="internship-skeleton-shape internship-skeleton-avatar"></div><div class="internship-skeleton-company-info"><div class="internship-skeleton-shape internship-skeleton-line"></div><div class="internship-skeleton-shape internship-skeleton-line"></div></div></div></div>
-                <div class="internship-skeleton-card" aria-hidden="true"><div class="internship-skeleton-shape internship-skeleton-media"></div><div class="internship-skeleton-shape internship-skeleton-title"></div><div class="internship-skeleton-company"><div class="internship-skeleton-shape internship-skeleton-avatar"></div><div class="internship-skeleton-company-info"><div class="internship-skeleton-shape internship-skeleton-line"></div><div class="internship-skeleton-shape internship-skeleton-line"></div></div></div></div>
-            </div>
+            <div class="product-grid teacher-internships-grid"></div>
         </section>
 
     </div>
@@ -1308,6 +1348,38 @@
         let currentProfile = null;
         const savedInternshipIds = new Set();
         let allInternships = [];
+        let internshipSkeletonObserver = null;
+
+        function skeletonCardMarkup() {
+            return `
+                <div class="internship-skeleton-card" aria-hidden="true">
+                    <div class="internship-skeleton-shape internship-skeleton-media"></div>
+                    <div class="internship-skeleton-shape internship-skeleton-title"></div>
+                    <div class="internship-skeleton-company">
+                        <div class="internship-skeleton-shape internship-skeleton-avatar"></div>
+                        <div class="internship-skeleton-company-info">
+                            <div class="internship-skeleton-shape internship-skeleton-line"></div>
+                            <div class="internship-skeleton-shape internship-skeleton-line"></div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderInternshipSkeletons() {
+            document.querySelectorAll('.official-internships-grid, .teacher-internships-grid').forEach(grid => {
+                const columns = getComputedStyle(grid).gridTemplateColumns.trim().split(/\s+/);
+                const columnCount = Math.max(1, columns.length);
+                if (grid.querySelectorAll('.internship-skeleton-card').length === columnCount) return;
+                grid.innerHTML = skeletonCardMarkup().repeat(columnCount);
+            });
+        }
+
+        function stopInternshipSkeletons() {
+            internshipSkeletonObserver?.disconnect();
+            internshipSkeletonObserver = null;
+            window.removeEventListener('resize', renderInternshipSkeletons);
+        }
 
         async function loadCompanyProfilePhotos(internships) {
             const companyIds = [...new Set(internships
@@ -1365,21 +1437,7 @@
         }
 
         async function loadPasantias() {
-            document.querySelectorAll('.official-internships-grid, .teacher-internships-grid').forEach(grid => {
-                grid.innerHTML = Array.from({ length: 3 }, () => `
-                    <div class="internship-skeleton-card" aria-hidden="true">
-                        <div class="internship-skeleton-shape internship-skeleton-media"></div>
-                        <div class="internship-skeleton-shape internship-skeleton-title"></div>
-                        <div class="internship-skeleton-company">
-                            <div class="internship-skeleton-shape internship-skeleton-avatar"></div>
-                            <div class="internship-skeleton-company-info">
-                                <div class="internship-skeleton-shape internship-skeleton-line"></div>
-                                <div class="internship-skeleton-shape internship-skeleton-line"></div>
-                            </div>
-                        </div>
-                    </div>
-                `).join('');
-            });
+            renderInternshipSkeletons();
 
             if (firebase && typeof firebase.firestore === 'function') {
                 try {
@@ -1412,6 +1470,7 @@
                 renderPasantias(allInternships);
             } catch (err) {
                 console.error('Error cargando pasantías:', err);
+                stopInternshipSkeletons();
                 document.querySelectorAll('.official-internships-grid, .teacher-internships-grid').forEach(grid => {
                     grid.innerHTML = '<div class="loading">Error al cargar pasantías. Reintente más tarde.</div>';
                 });
@@ -1682,6 +1741,7 @@
         }
 
         function renderPasantias(list) {
+            stopInternshipSkeletons();
             const officialGrid = document.querySelector('.official-internships-grid');
             const teacherGrid = document.querySelector('.teacher-internships-grid');
             officialGrid.innerHTML = '';
@@ -1714,7 +1774,7 @@
                 const openSlotsLabel = positionClosed
                     ? 'Puesto cerrado'
                     : openSlots !== null
-                        ? `Quedan ${openSlots} puesto${openSlots === 1 ? '' : 's'}`
+                        ? `${openSlots === 1 ? 'Queda' : 'Quedan'} ${openSlots} puesto${openSlots === 1 ? '' : 's'}`
                         : 'Puesto abierto';
                 const card = document.createElement('div');
                 card.className = 'product-card';
@@ -1898,6 +1958,8 @@
                 const nextBtn = card.querySelector('.gallery-next');
                 const galleryBackdrop = card.querySelector('.gallery-media-backdrop');
                 const paginationDots = card.querySelectorAll('.gallery-pagination-dot');
+                const gallery = card.querySelector('.product-gallery');
+                let swipeStart = null;
 
                 const showSlide = index => {
                     slides[currentSlideIndex].classList.remove('active');
@@ -1928,6 +1990,24 @@
                         showSlide(Number.parseInt(dot.dataset.index, 10));
                     });
                 });
+                if (gallery && slides.length > 1) {
+                    gallery.addEventListener('pointerdown', event => {
+                        if (event.pointerType !== 'touch') return;
+                        swipeStart = { x: event.clientX, y: event.clientY };
+                    });
+                    gallery.addEventListener('pointerup', event => {
+                        if (!swipeStart) return;
+                        const deltaX = event.clientX - swipeStart.x;
+                        const deltaY = event.clientY - swipeStart.y;
+                        swipeStart = null;
+                        if (Math.abs(deltaX) < 45 || Math.abs(deltaX) <= Math.abs(deltaY)) return;
+                        event.stopPropagation();
+                        showSlide(currentSlideIndex + (deltaX < 0 ? 1 : -1));
+                    });
+                    gallery.addEventListener('pointercancel', () => {
+                        swipeStart = null;
+                    });
+                }
 
                 const closeDetails = () => {
                     card.classList.remove('expanded');
@@ -2040,6 +2120,14 @@
             const principalFilterPanel = document.getElementById('principalFilterPanel');
             const principalFilterButton = document.getElementById('principalFilterButton');
             DromosInternshipFilters.mount(principalFilterPanel, allInternships);
+            renderInternshipSkeletons();
+            if ('ResizeObserver' in window) {
+                internshipSkeletonObserver = new ResizeObserver(renderInternshipSkeletons);
+                document.querySelectorAll('.official-internships-grid, .teacher-internships-grid')
+                    .forEach(grid => internshipSkeletonObserver.observe(grid));
+            } else {
+                window.addEventListener('resize', renderInternshipSkeletons);
+            }
             firebase.auth().onAuthStateChanged(async user => {
                 currentUser = user;
                 currentProfile = null;
