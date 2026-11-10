@@ -143,12 +143,37 @@
         }
 
         .search-bar {
-            width: 60%;
+            flex: 1;
+            min-width: 0;
             padding: 12px;
             border-radius: 12px;
             border: 2px solid #429EA6;
             font-size: 18px;
         }
+
+        .internship-search-form {
+            align-items: center;
+            display: flex;
+            gap: 8px;
+            position: relative;
+            width: 60%;
+        }
+
+        .internship-search-action {
+            align-items: center;
+            background: #fff;
+            border: 1px solid #dce7e6;
+            border-radius: 10px;
+            color: #17324d;
+            cursor: pointer;
+            display: grid;
+            flex: 0 0 46px;
+            height: 46px;
+            place-items: center;
+        }
+
+        .internship-search-action svg { height: 20px; width: 20px; }
+        .internship-search-action:hover, .internship-search-action[aria-expanded="true"] { border-color: #429ea6; color: #258f91; }
 
         .header-title {
             font-family: 'TwCenMTCondensedExtraBold';
@@ -658,6 +683,9 @@
         .role-action-hidden { display: none !important; }
 
         @media (max-width: 700px) {
+            .header { align-items: stretch; flex-direction: column; gap: 14px; }
+            .internship-search-form { width: 100%; }
+            .internship-filter-panel { left: 0; right: auto; width: 100%; }
             .product-card.expanded {
                 top: 4vh;
                 left: calc(76px + 4vw);
@@ -688,6 +716,7 @@
     </style>
     <link rel="stylesheet" href="sidebar.css">
     <link rel="stylesheet" href="company-profile-modal.css">
+    <link rel="stylesheet" href="internship-filters.css">
 </head>
 
 <body class="page-with-sidebar">
@@ -722,7 +751,16 @@
     <div class="main" id="main">
         <div class="header">
             <div class="header-title">Pasantías</div>
-            <input class="search-bar" id="searchBar" type="search" placeholder="Buscar pasantías, empresas o ubicaciones...">
+            <form class="internship-search-form" id="searchForm" role="search">
+                <input class="search-bar" id="searchBar" name="q" type="search" placeholder="Buscar pasantías, empresas o ubicaciones..." autocomplete="off">
+                <button class="internship-search-action" id="filterToggle" type="button" aria-label="Abrir filtros" aria-expanded="false" aria-controls="filtersPanel" title="Filtros">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M7 12h10M10 19h4"></path></svg>
+                </button>
+                <button class="internship-search-action" type="submit" aria-label="Buscar" title="Buscar">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6"></circle><path d="m16 16 4 4"></path></svg>
+                </button>
+                <section id="filtersPanel" class="internship-filter-panel" aria-label="Filtros de búsqueda" hidden></section>
+            </form>
         </div>
 
         <h2 class="recommendations-title">Todas las Pasantías</h2>
@@ -739,6 +777,7 @@
     <script src="./firebase-config.js"></script>
     <script src="company-profile-modal.js"></script>
     <script src="sidebar-notifications.js"></script>
+    <script src="internship-filters.js"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
 
     <script>
@@ -843,7 +882,8 @@
                     const snapshot = await firebase.firestore().collection('pasantias').get();
                     allInternships = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
                     await loadCompanyProfilePhotos(allInternships);
-                    renderPasantias(allInternships);
+                    DromosInternshipFilters.mount(document.getElementById('filtersPanel'), allInternships);
+                    renderFilteredInternships();
                     return;
                 } catch (err) {
                     console.warn('Error leyendo Firestore:', err);
@@ -855,7 +895,8 @@
                 const data = await res.json();
                 await loadSavedInternshipIds();
                 allInternships = data.map((item, index) => ({ ...item, id: String(item.id ?? `pasantia-${index + 1}`) }));
-                renderPasantias(allInternships);
+                DromosInternshipFilters.mount(document.getElementById('filtersPanel'), allInternships);
+                renderFilteredInternships();
             } catch (err) {
                 grid.innerHTML = '<div>Error al cargar pasantías.</div>';
             }
@@ -898,6 +939,10 @@
                 message.textContent = 'Solo las cuentas de pasante pueden postularse.';
                 return;
             }
+            if (['cerrado', 'closed'].includes(String(pasanta.estadoPuesto || '').toLowerCase())) {
+                message.textContent = 'Este puesto está cerrado y ya no recibe postulaciones.';
+                return;
+            }
             const formData = new FormData(form);
             const cvUrl = String(formData.get('cvUrl') || '').trim();
             const reason = String(formData.get('reason') || '').trim();
@@ -926,8 +971,8 @@
         }
 
         function renderFilteredInternships() {
-            const query = document.getElementById('searchBar').value.trim().toLowerCase();
-            const filtered = allInternships.filter(p => [p.title, p.company, p.location, p.description].some(value => String(value || '').toLowerCase().includes(query)));
+            const query = document.getElementById('searchBar').value.trim();
+            const filtered = DromosInternshipFilters.filter(allInternships, query, document.getElementById('filtersPanel'));
             renderPasantias(filtered);
         }
 
@@ -953,6 +998,22 @@
                 const ratingAverage = Number(p.ratingAverage || 0);
                 const ratingStarCount = Math.max(0, Math.min(5, Math.round(ratingAverage)));
                 const canShowInternshipActions = !currentUser || currentProfile?.tipo === 'pasante';
+                const isTeacherPost = p.source === 'profesor' || p.tipoPublicacion === 'profesor';
+                const openSlotsMatch = isTeacherPost ? null : [
+                    p.slotsDisponibles,
+                    p.puestosDisponibles,
+                    p.cantidadPasantes,
+                    p.vacancies
+                ].map(value => String(value ?? '').trim().match(/^(\d+)(?:\s+puestos?)?$/i)).find(Boolean);
+                const openSlots = openSlotsMatch ? Number.parseInt(openSlotsMatch[1], 10) : null;
+                const positionClosed = !isTeacherPost && (
+                    ['cerrado', 'closed'].includes(String(p.estadoPuesto || '').toLowerCase()) || openSlots === 0
+                );
+                const openSlotsLabel = positionClosed
+                    ? 'Puesto cerrado'
+                    : openSlots !== null
+                        ? `Quedan ${openSlots} puesto${openSlots === 1 ? '' : 's'}`
+                        : 'Puesto abierto';
                 const imageGallery = imageUrls.map((url, imageIndex) => `
                     <div class="gallery-slide ${imageIndex === 0 ? 'active' : ''}" data-index="${imageIndex}">
                         <img src="${escapeHtml(url)}" alt="${escapeHtml(p.title || 'Pasantía')}, foto ${imageIndex + 1}" loading="lazy" onerror="this.onerror=null;this.src='IMG/textura_papel.jpg';">
@@ -982,7 +1043,7 @@
                                 <div class="company-location">${locationText}</div>
                             </div>
                         </div>
-                        <div class="product-title">${p.title || 'Sin título'}</div>
+                        <div class="product-title">${p.title || 'Sin título'} ${!isTeacherPost ? `<span class="internship-position-status ${positionClosed ? 'closed' : 'open'}">${openSlotsLabel}</span>` : ''}</div>
                         <div class="product-details">
                             <div class="rating-summary"><span role="img" aria-label="${ratingStarCount} de 5 estrellas">${'★'.repeat(ratingStarCount)}${'☆'.repeat(5 - ratingStarCount)}</span> ${ratingAverage.toFixed(1)}/5 (${p.ratingCount || 0} reseñas)</div>
                             <div class="internship-section">
@@ -1003,7 +1064,7 @@
                                 </section>
                             </div>
                         </div>
-                        <button class="apply-button${canShowInternshipActions ? '' : ' role-action-hidden'}" type="button">Postularme</button>
+                        ${positionClosed ? '<p class="apply-message">Este puesto está cerrado y ya no recibe postulaciones.</p>' : `<button class="apply-button${canShowInternshipActions ? '' : ' role-action-hidden'}" type="button">Postularme</button>
                         <form class="apply-form${canShowInternshipActions ? '' : ' role-action-hidden'}">
                             <label>Link a tu CV</label>
                             <input name="cvUrl" type="url" placeholder="https://..." required>
@@ -1013,7 +1074,7 @@
                             <input name="contact" type="text" placeholder="Teléfono o email" required>
                             <button class="apply-button" type="submit" style="display:inline-block;">Enviar postulación</button>
                             <div class="apply-message"></div>
-                        </form>
+                        </form>`}
                     </div>
                 `;
                 
@@ -1057,7 +1118,7 @@
                 const applyForm = card.querySelector('.apply-form');
                 const applyMsg = card.querySelector('.apply-message');
 
-                if (canShowInternshipActions) {
+                if (canShowInternshipActions && applyBtn && applyForm) {
                     applyBtn.addEventListener('click', () => {
                         if (!currentUser || !currentProfile || currentProfile.tipo !== 'pasante') {
                             applyMsg.textContent = 'Solo las cuentas de pasante pueden postularse.';
@@ -1078,6 +1139,57 @@
         }
 
         document.addEventListener('DOMContentLoaded', () => {
+            const searchForm = document.getElementById('searchForm');
+            const searchBar = document.getElementById('searchBar');
+            const filtersPanel = document.getElementById('filtersPanel');
+            const filterToggle = document.getElementById('filterToggle');
+            searchBar.value = new URLSearchParams(window.location.search).get('q') || '';
+            DromosInternshipFilters.mount(filtersPanel, allInternships);
+            const syncSearchUrl = () => {
+                const params = new URLSearchParams();
+                const query = searchBar.value.trim();
+                if (query) params.set('q', query);
+                DromosInternshipFilters.writeQuery(params, filtersPanel);
+                const queryString = params.toString();
+                history.replaceState({}, '', `${window.location.pathname}${queryString ? `?${queryString}` : ''}`);
+            };
+            filtersPanel.addEventListener('change', () => {
+                syncSearchUrl();
+                renderFilteredInternships();
+            });
+            filtersPanel.addEventListener('filtersreset', () => {
+                syncSearchUrl();
+                renderFilteredInternships();
+            });
+            searchBar.addEventListener('input', renderFilteredInternships);
+            filterToggle.addEventListener('click', event => {
+                event.preventDefault();
+                event.stopPropagation();
+                const willOpen = filtersPanel.hidden;
+                filtersPanel.hidden = !willOpen;
+                filterToggle.setAttribute('aria-expanded', String(willOpen));
+                filterToggle.setAttribute('aria-label', willOpen ? 'Cerrar filtros' : 'Abrir filtros');
+            });
+            document.addEventListener('click', event => {
+                if (!event.target.closest('.internship-search-form')) {
+                    filtersPanel.hidden = true;
+                    filterToggle.setAttribute('aria-expanded', 'false');
+                    filterToggle.setAttribute('aria-label', 'Abrir filtros');
+                }
+            });
+            searchForm.addEventListener('submit', event => {
+                event.preventDefault();
+                const query = searchBar.value.trim();
+                syncSearchUrl();
+                const filters = DromosInternshipFilters.read(filtersPanel);
+                if (filters.type === 'empresa') {
+                    const companyParams = new URLSearchParams();
+                    if (query) companyParams.set('q', query);
+                    window.location.href = `Empresas.html?${companyParams.toString()}`;
+                    return;
+                }
+                renderFilteredInternships();
+            });
             firebase.auth().onAuthStateChanged(async user => {
                 currentUser = user;
                 currentProfile = null;
@@ -1095,7 +1207,6 @@
                 }
                 await loadPasantias();
             });
-            document.getElementById('searchBar').addEventListener('input', renderFilteredInternships);
         });
     </script>
 </body>

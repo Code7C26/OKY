@@ -44,6 +44,11 @@
         .saved-card p { color: var(--muted); font-size: 14px; line-height: 1.5; margin: 7px 0; }
         .saved-card-description { white-space: pre-wrap; }
         .saved-card strong { color: var(--ink); }
+        .saved-position-status { border-radius: 999px; display: inline-flex; font-size: 11px; font-weight: 700; margin: 0 0 10px; padding: 5px 9px; }
+        .saved-position-status.open { background: #e3f5e9; color: #176b36; }
+        .saved-position-status.closed { background: #fce8e8; color: #9c2525; }
+        html.theme-dark .saved-position-status.open { background: #173a28; color: #9be0b2; }
+        html.theme-dark .saved-position-status.closed { background: #442323; color: #ffb0b0; }
         .saved-card-open { background: transparent; border: 0; border-radius: 0; color: inherit; display: block; font-weight: 400; margin: 0; padding: 0; text-align: left; width: 100%; }
         .saved-card-open:hover { background: transparent; }
         .saved-card > [data-remove-saved] { margin: 0 18px 18px; }
@@ -329,6 +334,8 @@
             savedGrid.innerHTML = savedInternships.map(({ id, data }) => {
                 const normalizedImage = normalizeImageUrl((Array.isArray(data.images) && data.images[0]) || data.image);
                 const image = normalizedImage || 'IMG/paper-crumpled.png';
+                const positionClosed = data.positionUnavailable === true ||
+                    ['cerrado', 'closed'].includes(String(data.estadoPuesto || '').toLowerCase());
                 const pay = data.paid === true || data.remunerada === true || data.remuneracion === 'Paga'
                     ? 'Paga'
                     : (data.paid === false || data.remunerada === false || data.remuneracion === 'No paga'
@@ -339,11 +346,13 @@
                         <img class="${normalizeImageUrl((Array.isArray(data.images) && data.images[0]) || data.image) ? '' : 'internship-image-placeholder'}" src="${escapeHtml(image)}" alt="${escapeHtml(data.title || 'Foto de pasantía')}" loading="lazy">
                         <div class="saved-card-content">
                             <h2>${escapeHtml(data.title || 'Sin título')}</h2>
+                            <span class="saved-position-status ${positionClosed ? 'closed' : 'open'}">${data.positionUnavailable ? 'Puesto no disponible' : positionClosed ? 'Puesto cerrado' : 'Puesto abierto'}</span>
                             <p><strong>${escapeHtml(data.company || 'Empresa no especificada')}</strong> · ${escapeHtml(formatLocation(data.location))}</p>
                             <p>Duración: ${escapeHtml(data.duration || data.duracion || 'No especificada')}</p>
                             <p>Horario: ${escapeHtml(data.schedule || data.horario || 'No especificado')}</p>
                             <p>Remuneración: ${escapeHtml(pay)}</p>
                             <p class="saved-card-description">${escapeHtml(data.detailedDescription || data.descripcionDetallada || data.description || 'Sin descripción')}</p>
+                            <button class="saved-card-open" type="button" data-open-saved="${escapeHtml(id)}">Ver detalles</button>
                             <button type="button" data-remove-saved="${escapeHtml(id)}">Quitar de guardados</button>
                         </div>
                     </article>
@@ -408,6 +417,11 @@
                 message.textContent = 'Solo las cuentas de pasante pueden postularse.';
                 return;
             }
+            const internshipId = String(pasanta.id || '');
+            if (!internshipId) {
+                message.textContent = 'No se pudo identificar esta pasantía.';
+                return;
+            }
             const formData = new FormData(form);
             const cvUrl = String(formData.get('cvUrl') || '').trim();
             const reason = String(formData.get('reason') || '').trim();
@@ -418,19 +432,35 @@
             }
 
             button.disabled = true;
+            let positionClosed = false;
             try {
+                const internshipSnapshot = await firebase.firestore().collection('pasantias').doc(internshipId).get();
+                const currentInternship = internshipSnapshot.exists ? internshipSnapshot.data() : null;
+                positionClosed = !currentInternship ||
+                    ['cerrado', 'closed'].includes(String(currentInternship.estadoPuesto || '').toLowerCase());
+                if (positionClosed) {
+                    message.textContent = currentInternship
+                        ? 'Este puesto está cerrado y ya no recibe postulaciones.'
+                        : 'Esta pasantía ya no está disponible.';
+                    const applyButton = savedDetailOverlay.querySelector('.saved-detail-apply-button');
+                    if (applyButton) {
+                        applyButton.disabled = true;
+                        applyButton.textContent = currentInternship ? 'Puesto cerrado' : 'Puesto no disponible';
+                    }
+                    return;
+                }
                 await firebase.firestore().collection('solicitudes').add({
-                    pasantiaId: String(pasanta.id),
-                    pasantiaTitulo: pasanta.title || pasanta.titulo || 'Pasantía',
-                    empresaId: pasanta.empresaId || pasanta.ownerId || pasanta.companyId || '',
-                    empresa: pasanta.company || pasanta.empresa || '',
+                    pasantiaId: internshipId,
+                    pasantiaTitulo: currentInternship.title || currentInternship.titulo || 'Pasantía',
+                    empresaId: currentInternship.empresaId || currentInternship.ownerId || currentInternship.companyId || '',
+                    empresa: currentInternship.company || currentInternship.empresa || '',
                     pasanteId: currentUser.uid,
                     pasanteNombre: currentProfile.nombre || '',
                     cvUrl,
                     motivo: reason,
                     contacto: contact,
-                    fechaInicio: pasanta.fechaInicio || '',
-                    fechaFin: pasanta.fechaFin || '',
+                    fechaInicio: currentInternship.fechaInicio || '',
+                    fechaFin: currentInternship.fechaFin || '',
                     estado: 'pendiente',
                     fecha: new Date()
                 });
@@ -440,7 +470,7 @@
                 console.error('No se pudo enviar la postulación:', error);
                 message.textContent = 'No se pudo enviar la postulación. Intentá nuevamente.';
             } finally {
-                button.disabled = false;
+                if (!positionClosed) button.disabled = false;
             }
         }
 
@@ -467,6 +497,10 @@
             const safeRating = Number.isFinite(ratingAverage) ? Math.max(0, Math.min(5, ratingAverage)) : 0;
             const ratingCount = Number(data.ratingCount || 0);
             const description = data.detailedDescription || data.descripcionDetallada || data.description || 'Sin descripción adicional.';
+            const positionClosed = data.positionUnavailable === true ||
+                ['cerrado', 'closed'].includes(String(data.estadoPuesto || '').toLowerCase());
+            const positionStatus = data.positionUnavailable ? 'Puesto no disponible'
+                : positionClosed ? 'Puesto cerrado' : 'Puesto abierto';
 
             savedDetailOverlay.innerHTML = `
                 <section class="saved-detail-dialog" role="dialog" aria-modal="true" aria-labelledby="savedDetailTitle">
@@ -475,6 +509,7 @@
                     <div class="saved-detail-content">
                         <div class="saved-detail-company"><strong>${escapeHtml(data.company || 'Empresa no especificada')}</strong>${escapeHtml(formatLocation(data.location) || 'Ubicación no especificada')}</div>
                         <h2 class="saved-detail-title" id="savedDetailTitle">${escapeHtml(title)}</h2>
+                        <span class="saved-position-status ${positionClosed ? 'closed' : 'open'}">${positionStatus}</span>
                         <div class="saved-detail-rating" role="img" aria-label="${safeRating.toFixed(1)} de 5 estrellas">${'★'.repeat(Math.round(safeRating))}${'☆'.repeat(5 - Math.round(safeRating))} ${safeRating.toFixed(1)}/5 (${ratingCount} reseñas)</div>
                         <section class="saved-detail-section">
                             <h3>Detalles de la pasantía</h3>
@@ -495,8 +530,8 @@
                             <h3>Reseñas de pasantes</h3>
                             <div class="saved-detail-reviews"></div>
                         </section>
-                        <button class="saved-detail-apply-button" type="button">Postularme</button>
-                        <form class="saved-detail-apply-form">
+                        <button class="saved-detail-apply-button" type="button" ${positionClosed ? 'disabled' : ''}>${positionClosed ? positionStatus : 'Postularme'}</button>
+                        <form class="saved-detail-apply-form" ${positionClosed ? 'hidden' : ''}>
                             <label>Link a tu CV</label>
                             <input name="cvUrl" type="url" placeholder="https://..." required>
                             <label>¿Por qué te interesa esta pasantía?</label>
@@ -556,8 +591,18 @@
         async function loadSavedInternships() {
             const snapshot = await firebase.firestore().collection('pasantes').doc(currentUser.uid)
                 .collection('guardadas').get();
-            savedInternships = snapshot.docs
-                .map(document => ({ id: document.id, data: document.data() }))
+            const internships = firebase.firestore().collection('pasantias');
+            savedInternships = await Promise.all(snapshot.docs
+                .map(async document => {
+                    const savedData = document.data();
+                    const current = await internships.doc(document.id).get();
+                    return {
+                        id: document.id,
+                        data: current.exists
+                            ? { ...savedData, ...current.data(), id: document.id }
+                            : { ...savedData, id: document.id, positionUnavailable: true, estadoPuesto: 'cerrado' }
+                    };
+                }))
                 .sort((left, right) => {
                     const leftDate = left.data.guardadaEn?.toDate?.().getTime?.() || 0;
                     const rightDate = right.data.guardadaEn?.toDate?.().getTime?.() || 0;
