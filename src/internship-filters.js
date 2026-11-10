@@ -102,24 +102,43 @@
             internship.fecha || internship.timestamp);
     }
 
-    function schedulePeriod(internship) {
-        if (internship.scheduleFlexible === true) return '';
-        const structuredStart = text(internship.scheduleStart).match(/^(\d{1,2})(?::\d{2})?$/);
-        if (structuredStart) {
-            const startHour = Number(structuredStart[1]);
-            if (startHour >= 0 && startHour < 24) return startHour < 12 ? 'Mañana' : 'Tarde';
-        }
-        const schedule = text(internship.schedule || internship.horario)
-            .toLocaleLowerCase('es')
-            .normalize('NFD')
-            .replace(/[\u0300-\u036f]/g, '');
-        if (/\bmanana\b|\bmatutino\b/.test(schedule)) return 'Mañana';
-        if (/\btarde\b|\bvespertino\b/.test(schedule)) return 'Tarde';
+    function periodForTime(value) {
+        const time = text(value).match(/^(\d{1,2})(?::(\d{2}))?\s*(a\.?m\.?|p\.?m\.?)?$/i);
+        if (!time) return '';
+        let hour = Number(time[1]);
+        const minutes = Number(time[2] || 0);
+        const meridiem = (time[3] || '').toLocaleLowerCase('en').replace(/\./g, '');
+        if (minutes > 59 || (meridiem && (hour < 1 || hour > 12)) ||
+            (!meridiem && (hour < 0 || hour > 23))) return '';
+        if (meridiem === 'am') hour = hour === 12 ? 0 : hour;
+        else if (meridiem === 'pm') hour = hour === 12 ? 12 : hour + 12;
+        return hour < 12 ? 'Mañana' : 'Tarde';
+    }
 
-        const range = schedule.match(/\b(\d{1,2})(?::\d{2})?\s*(?:h(?:s)?\.?)?\s*(?:a|[-–])\s*(\d{1,2})(?::\d{2})?/);
-        const startHour = range ? Number(range[1]) : NaN;
-        if (startHour >= 0 && startHour < 24) return startHour < 12 ? 'Mañana' : 'Tarde';
-        return '';
+    function schedulePeriods(internship) {
+        if (internship.scheduleFlexible === true) return [];
+        const slots = Array.isArray(internship.scheduleSlots) && internship.scheduleSlots.length
+            ? internship.scheduleSlots
+            : [internship];
+        const periods = new Set();
+        slots.forEach(slot => {
+            if (slot.scheduleFlexible === true) return;
+            const structuredPeriod = periodForTime(slot.scheduleStart);
+            if (structuredPeriod) periods.add(structuredPeriod);
+            const schedule = text(slot.schedule || slot.horario || (!Array.isArray(internship.scheduleSlots) ? internship.schedule || internship.horario : ''))
+                .toLocaleLowerCase('es')
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '');
+            if (/\bmanana\b|\bmatutino\b/.test(schedule)) periods.add('Mañana');
+            if (/\btarde\b|\bvespertino\b/.test(schedule)) periods.add('Tarde');
+
+            const ranges = schedule.matchAll(/\b(\d{1,2})(?::(\d{2}))?\s*(a\.?m\.?|p\.?m\.?)?\s*(?:a|hasta|[-–])\s*(\d{1,2})(?::(\d{2}))?\s*(a\.?m\.?|p\.?m\.?)?/gi);
+            for (const range of ranges) {
+                const start = periodForTime(`${range[1]}${range[2] ? `:${range[2]}` : ''}${range[3] ? ` ${range[3]}` : ''}`);
+                if (start) periods.add(start);
+            }
+        });
+        return [...periods];
     }
 
     function valuesFor(internship, key) {
@@ -134,7 +153,7 @@
             if (/hibrid/.test(modality)) return 'Híbrida';
             return '';
         }
-        if (key === 'schedule') return schedulePeriod(internship);
+        if (key === 'schedule') return schedulePeriods(internship).join(' ');
         return '';
     }
 
@@ -149,16 +168,57 @@
             return option;
         }));
         select.value = selected;
+        syncDropdown(select);
+    }
+
+    function syncDropdown(select) {
+        const field = select.closest('.internship-filter-field');
+        if (!field) return;
+        const trigger = field.querySelector('.internship-filter-trigger');
+        const listbox = field.querySelector('[role="listbox"]');
+        if (!trigger || !listbox) return;
+
+        const selectedOption = select.selectedOptions[0];
+        trigger.querySelector('.internship-filter-trigger-label').textContent = selectedOption?.textContent || '';
+        listbox.replaceChildren(...[...select.options].map((option, index) => {
+            const item = document.createElement('button');
+            item.className = 'internship-filter-option';
+            item.type = 'button';
+            item.id = `${select.id}-option-${index}`;
+            item.setAttribute('role', 'option');
+            item.setAttribute('aria-selected', String(option.value === select.value));
+            item.textContent = option.textContent;
+            item.addEventListener('click', () => {
+                select.value = option.value;
+                syncDropdown(select);
+                listbox.hidden = true;
+                trigger.setAttribute('aria-expanded', 'false');
+                trigger.focus();
+                select.dispatchEvent(new Event('change', { bubbles: true }));
+            });
+            item.addEventListener('keydown', event => {
+                if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+                event.preventDefault();
+                const items = [...listbox.querySelectorAll('.internship-filter-option')];
+                const nextIndex = (index + (event.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
+                items[nextIndex].focus();
+            });
+            return item;
+        }));
     }
 
     function mount(panel, internships) {
         const params = new URLSearchParams(window.location.search);
         panel.innerHTML = `<div class="internship-filter-grid">${filterDefinitions.map(definition => `
             <div class="internship-filter-field">
-                <label for="${panel.id}-${definition.key}">${definition.label}</label>
-                <select id="${panel.id}-${definition.key}" data-filter="${definition.key}">
+                <label id="${panel.id}-${definition.key}-label" for="${panel.id}-${definition.key}-trigger">${definition.label}</label>
+                <select class="internship-filter-native" id="${panel.id}-${definition.key}" data-filter="${definition.key}" aria-hidden="true" tabindex="-1">
                     ${definition.options.map(([value, label]) => `<option value="${value}">${label}</option>`).join('')}
                 </select>
+                <button class="internship-filter-trigger" id="${panel.id}-${definition.key}-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="${panel.id}-${definition.key}-label ${panel.id}-${definition.key}-trigger">
+                    <span class="internship-filter-trigger-label"></span><span class="internship-filter-chevron" aria-hidden="true"></span>
+                </button>
+                <div class="internship-filter-options" role="listbox" aria-labelledby="${panel.id}-${definition.key}-label" hidden></div>
             </div>
         `).join('')}
         <button class="internship-filter-clear" type="button">Limpiar filtros</button></div>`;
@@ -171,12 +231,57 @@
             else if (definition.key === 'type') select.value = 'pasantia';
         });
         updateOptions(panel, internships);
+        filterDefinitions.forEach(({ key }) => {
+            const select = panel.querySelector(`[data-filter="${key}"]`);
+            syncDropdown(select);
+            const field = select.closest('.internship-filter-field');
+            const trigger = field.querySelector('.internship-filter-trigger');
+            const listbox = field.querySelector('[role="listbox"]');
+
+            trigger.addEventListener('click', () => {
+                const willOpen = listbox.hidden;
+                panel.querySelectorAll('[role="listbox"]').forEach(openList => {
+                    openList.hidden = true;
+                    openList.closest('.internship-filter-field')
+                        .querySelector('.internship-filter-trigger').setAttribute('aria-expanded', 'false');
+                });
+                listbox.hidden = !willOpen;
+                trigger.setAttribute('aria-expanded', String(willOpen));
+                if (willOpen) {
+                    const selected = listbox.querySelector('[aria-selected="true"]') || listbox.querySelector('[role="option"]');
+                    selected?.focus();
+                }
+            });
+            trigger.addEventListener('keydown', event => {
+                if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                    event.preventDefault();
+                    if (listbox.hidden) trigger.click();
+                    else (listbox.querySelector('[aria-selected="true"]') || listbox.querySelector('[role="option"]'))?.focus();
+                }
+            });
+            listbox.addEventListener('keydown', event => {
+                if (event.key !== 'Escape') return;
+                listbox.hidden = true;
+                trigger.setAttribute('aria-expanded', 'false');
+                trigger.focus();
+            });
+            select.addEventListener('change', () => syncDropdown(select));
+        });
+        panel.addEventListener('click', event => {
+            if (event.target.closest('.internship-filter-field')) return;
+            panel.querySelectorAll('[role="listbox"]').forEach(listbox => {
+                listbox.hidden = true;
+                listbox.closest('.internship-filter-field')
+                    .querySelector('.internship-filter-trigger').setAttribute('aria-expanded', 'false');
+            });
+        });
         panel.querySelector('.internship-filter-clear').addEventListener('click', () => {
             filterDefinitions.forEach(definition => {
                 const select = panel.querySelector(`[data-filter="${definition.key}"]`);
                 select.value = definition.key === 'date' ? 'newest'
                     : definition.key === 'rating' ? '0'
                         : definition.key === 'type' ? 'pasantia' : '';
+                syncDropdown(select);
             });
             panel.dispatchEvent(new Event('filtersreset', { bubbles: true }));
         });
@@ -229,7 +334,7 @@
         if (filters.source === 'oficial' && isProfessor) return false;
         if (filters.area && valuesFor(internship, 'area') !== filters.area) return false;
         if (filters.modality && valuesFor(internship, 'modality') !== filters.modality) return false;
-        if (filters.schedule && valuesFor(internship, 'schedule') !== filters.schedule) return false;
+        if (filters.schedule && !schedulePeriods(internship).includes(filters.schedule)) return false;
         if (filters.deadline === 'open' && deadlineTime && deadlineTime <= Date.now()) return false;
         if (filters.deadline === 'closed' && (!deadlineTime || deadlineTime > Date.now())) return false;
         return true;

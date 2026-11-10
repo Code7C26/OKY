@@ -104,34 +104,44 @@
         .public-empty-state { background: var(--card); border: 1px dashed var(--line); border-radius: 12px; color: var(--muted); grid-column: 1 / -1; padding: 24px; text-align: center; }
         @media (max-width: 900px) { .public-reviews-grid, .public-related-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
         @media (max-width: 700px) { .public-reviews-grid, .public-related-grid { grid-template-columns: 1fr; } }
-        .public-profile-view .intro { display: none; }
+        .public-profile-view .intro,
+        html.profile-route-loading .intro { display: none; }
         html.public-profile-route .intro { display: none; }
-        #profileLoading {
-            align-items: center;
-            color: var(--muted);
-            display: none;
-            justify-content: center;
-            min-height: 55vh;
+        #profileLoading { display: none; margin: 0 auto; max-width: 1180px; padding: 18px 0 32px; }
+        html.profile-route-loading #profileLoading,
+        html.public-profile-route #profileLoading { display: block; }
+        html.public-profile-loaded #profileLoading,
+        html:not(.public-profile-route):not(.profile-route-loading) #profileLoading { display: none; }
+        #profileLoading.is-error { color: var(--muted); min-height: 40vh; padding-top: 20vh; text-align: center; }
+        .profile-skeleton-hero { background: var(--card); border: 1px solid var(--line); border-radius: 16px; margin-bottom: 22px; overflow: hidden; }
+        .profile-skeleton-cover { height: 180px; }
+        .profile-skeleton-identity { align-items: flex-start; display: flex; gap: 22px; padding: 0 30px 26px; }
+        .profile-skeleton-avatar { border: 5px solid var(--card); border-radius: 50%; flex: 0 0 132px; height: 132px; margin-top: -52px; position: relative; }
+        .profile-skeleton-copy { flex: 1; min-width: 0; padding-top: 16px; }
+        .profile-skeleton-line { border-radius: 8px; height: 14px; margin-bottom: 12px; }
+        .profile-skeleton-line.title { height: 28px; max-width: 280px; }
+        .profile-skeleton-line.short { max-width: 180px; }
+        .profile-skeleton-line.medium { max-width: 360px; }
+        .profile-skeleton-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); margin: 0 0 22px; }
+        .profile-skeleton-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; min-height: 118px; padding: 16px; }
+        .profile-skeleton-card .profile-skeleton-line:first-child { height: 16px; max-width: 74%; }
+        .profile-skeleton-card .profile-skeleton-line:last-child { margin-top: 24px; max-width: 46%; }
+        .profile-skeleton-shimmer {
+            animation: profile-skeleton-shimmer 1.4s ease-in-out infinite;
+            background: linear-gradient(100deg, var(--paper) 25%, var(--line) 45%, var(--paper) 65%);
+            background-size: 220% 100%;
         }
-        html.public-profile-route #profileLoading { display: flex; }
-        html.public-profile-loaded #profileLoading { display: none; }
-        #profileLoading.is-error { display: block; padding-top: 20vh; text-align: center; }
-        .profile-loading-dots { display: inline-flex; gap: 7px; }
-        .profile-loading-dots span {
-            animation: profile-loading-bounce .9s ease-in-out infinite;
-            background: var(--teal);
-            border-radius: 50%;
-            height: 10px;
-            width: 10px;
-        }
-        .profile-loading-dots span:nth-child(2) { animation-delay: .15s; }
-        .profile-loading-dots span:nth-child(3) { animation-delay: .3s; }
-        @keyframes profile-loading-bounce {
-            0%, 60%, 100% { opacity: .4; transform: translateY(0); }
-            30% { opacity: 1; transform: translateY(-7px); }
+        @keyframes profile-skeleton-shimmer { to { background-position: -220% 0; } }
+        @media (max-width: 700px) {
+            #profileLoading { padding: 12px 0 24px; }
+            .profile-skeleton-cover { height: 140px; }
+            .profile-skeleton-identity { gap: 12px; padding: 0 16px 20px; }
+            .profile-skeleton-avatar { flex-basis: 86px; height: 86px; margin-top: -34px; }
+            .profile-skeleton-copy { padding-top: 10px; }
+            .profile-skeleton-line.title { height: 22px; }
         }
         @media (prefers-reduced-motion: reduce) {
-            .profile-loading-dots span { animation: none; }
+            .profile-skeleton-shimmer { animation: none; }
         }
         .public-internships { margin-top: 20px; }
         .public-internships[hidden] { display: none; }
@@ -141,11 +151,11 @@
         .public-internship-card { background: #fff; border: 0; border-radius: 15px; box-shadow: 0 4px 10px rgba(0,0,0,.1); cursor: pointer; overflow: hidden; padding: 20px; position: relative; transition: .3s; }
         .public-internship-card > img { aspect-ratio: 1 / 1; background: #EAF2F5; border-radius: 12px; display: block; height: auto; margin-bottom: 15px; object-fit: cover; width: 100%; }
         .public-internship-copy { padding: 0; }
-        .public-internship-copy h3 { color: #0C189B; font-family: 'Tw Cen MT Condensed', 'TwCenMTCondensedExtraBold', sans-serif; font-size: 24px; margin: 0 0 10px; }
+        .public-internship-copy h3 { color: #0C189B; font-family: 'DM Sans', Arial, sans-serif; font-size: 19px; font-weight: 600; line-height: 1.35; margin: 0 0 10px; }
         .public-internship-copy p { color: #2A53B9; font-size: 16px; line-height: 1.5; margin: 7px 0; }
         .public-internship-company { border-left: 4px solid #429EA6; margin-bottom: 22px; padding: 2px 0 2px 14px; }
-        .public-internship-company-name { color: #17324d; font-size: 19px; font-weight: 700; }
-        .public-internship-location { color: #617386; font-size: 14px; margin-top: 5px; }
+        .public-internship-company-name { color: #17324d; font-size: 15px; font-weight: 500; line-height: 1.45; }
+        .public-internship-location { color: #617386; display: none; font-size: 14px; margin-top: 5px; }
         .public-internship-card:hover { box-shadow: 0 6px 14px rgba(0,0,0,.15); transform: translateY(-5px); }
         .public-internship-card:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; }
         .public-internship-dialog { background: var(--card); border: 1px solid var(--line); border-radius: 18px; color: var(--ink); height: min(92vh, 820px); max-height: 92vh; max-width: min(1400px, calc(100vw - 100px)); overflow: hidden; padding: 0; width: min(1400px, calc(100vw - 100px)); }
@@ -336,8 +346,19 @@
         .profile-side-content > .panel { margin: 0; }
         .profile-details-panel .panel-header h2, .profile-side-content .panel-header h2 { font-size: 17px; }
         .profile-details-grid { display: grid; gap: 20px; grid-template-columns: minmax(150px, .75fr) minmax(0, 1.25fr); }
+        .profile-details-panel.full-width .profile-details-grid { grid-template-columns: minmax(0, 1fr); }
         .profile-details-grid h3 { font-size: 16px; margin: 0 0 12px; }
         .profile-details-fields { display: grid; gap: 14px; grid-template-columns: 1fr; }
+        .profile-details-panel.full-width .profile-details-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .profile-details-panel.full-width .profile-details-fields > .field.full,
+        .profile-details-panel.full-width #campoInteresContainer { grid-column: 1 / -1; }
+        .profile-contact-section { border-top: 1px solid var(--line); display: grid; gap: 14px; grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); padding-top: 16px; }
+        .profile-contact-section h3 { color: var(--ink); font-size: 17px; grid-column: 1 / -1; margin: 0; }
+        .profile-contact-field label { align-items: center; display: flex; gap: 8px; }
+        .profile-contact-field label svg { color: var(--teal); flex: 0 0 18px; height: 18px; width: 18px; }
+        .profile-contact-field.full { grid-column: 1 / -1; }
+        .profile-details-fields .profile-contact-section .profile-contact-field.full { grid-column: 1 / -1; }
+        @media (max-width: 700px) { .profile-contact-section { grid-template-columns: 1fr; } }
         .profile-details-fields .field.full { grid-column: auto; }
         .profile-form-actions { align-items: center; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 12px; grid-column: 1 / -1; justify-content: flex-end; margin-top: 20px; padding-top: 18px; }
         .profile-form-actions .message { margin: 0 auto 0 0; }
@@ -366,6 +387,13 @@
         .schedule-day { align-items: center; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; color: var(--ink); cursor: pointer; display: inline-flex; font-size: 13px; gap: 6px; padding: 8px 10px; }
         .schedule-day input { accent-color: var(--teal); margin: 0; width: auto; }
         .schedule-times { display: grid; gap: 14px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .schedule-slots { display: grid; gap: 12px; }
+        .schedule-slot { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; display: grid; gap: 12px; padding: 14px; }
+        .schedule-slot-header { align-items: center; display: flex; gap: 10px; justify-content: space-between; }
+        .schedule-slot-title { color: var(--ink); font-size: 14px; font-weight: 700; }
+        .schedule-slot-remove, .schedule-add-slot { margin: 0; }
+        .schedule-slot-remove { background: transparent; border: 1px solid var(--line); color: var(--muted); font-size: 12px; padding: 6px 9px; }
+        .schedule-add-slot { align-self: start; background: rgba(66, 158, 166, .1); color: var(--ink); }
         .schedule-flexible { align-items: center; color: var(--ink); display: flex; flex-direction: row; font-weight: 400; gap: 8px; }
         .schedule-flexible input { accent-color: var(--teal); width: auto; }
         .internship-status { border-radius: 999px; display: inline-block; font-size: 12px; font-weight: 700; padding: 5px 10px; }
@@ -629,6 +657,7 @@
             .profile-photo-controls { right: -8px; }
             .photo-upload-trigger { height: 32px; width: 32px; }
             .profile-side-content, .profile-details-panel { grid-column: 1; }
+            .profile-details-panel.full-width .profile-details-fields { grid-template-columns: 1fr; }
             .stars { font-size: 22px; grid-column: 1 / -1; }
             .profile-details-grid { gap: 18px; }
             .profile-form-actions { grid-column: 1; }
@@ -645,6 +674,7 @@
     <script>
         const profileParams = new URLSearchParams(window.location.search);
         const publicProfileTypes = ['empresa', 'pasante', 'profesor', 'estudiante'];
+        document.documentElement.classList.add('profile-route-loading');
         if (publicProfileTypes.includes(profileParams.get('tipo')) && profileParams.get('uid')) {
             document.documentElement.classList.add('public-profile-route');
             document.title = `Perfil de ${profileParams.get('tipo')} - Dromos`;
@@ -678,7 +708,21 @@
     </nav>
     <main>
         <div id="profileLoading" role="status" aria-live="polite" aria-label="Cargando perfil">
-            <span class="profile-loading-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+            <div class="profile-skeleton" aria-hidden="true">
+                <div class="profile-skeleton-hero">
+                    <div class="profile-skeleton-cover profile-skeleton-shimmer"></div>
+                    <div class="profile-skeleton-identity">
+                        <div class="profile-skeleton-avatar profile-skeleton-shimmer"></div>
+                        <div class="profile-skeleton-copy">
+                            <div class="profile-skeleton-line title profile-skeleton-shimmer"></div>
+                            <div class="profile-skeleton-line short profile-skeleton-shimmer"></div>
+                            <div class="profile-skeleton-line medium profile-skeleton-shimmer"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="profile-skeleton-grid" data-profile-skeleton-grid></div>
+                <div class="profile-skeleton-grid" data-profile-skeleton-grid></div>
+            </div>
         </div>
         <section class="intro">
             <h1>Mi perfil</h1>
@@ -884,19 +928,25 @@
                         <div class="field"><label for="internshipDuration">Duración de la pasantía</label><select id="internshipDuration" required><option value="">Seleccioná una duración</option><option>1 semana</option><option>2 semanas</option><option>3 semanas</option><option>1 mes</option><option>2 meses</option><option>3 meses</option><option>4 meses</option><option>5 meses</option><option>6 meses</option></select></div>
                         <div class="field full">
                             <label>Horario</label>
-                            <div class="schedule-days" aria-label="Días de la semana">
-                                <label class="schedule-day"><input type="checkbox" name="scheduleDay" value="Lunes">Lun</label>
-                                <label class="schedule-day"><input type="checkbox" name="scheduleDay" value="Martes">Mar</label>
-                                <label class="schedule-day"><input type="checkbox" name="scheduleDay" value="Miércoles">Mié</label>
-                                <label class="schedule-day"><input type="checkbox" name="scheduleDay" value="Jueves">Jue</label>
-                                <label class="schedule-day"><input type="checkbox" name="scheduleDay" value="Viernes">Vie</label>
-                                <label class="schedule-day"><input type="checkbox" name="scheduleDay" value="Sábado">Sáb</label>
-                                <label class="schedule-day"><input type="checkbox" name="scheduleDay" value="Domingo">Dom</label>
+                            <div id="internshipScheduleSlots" class="schedule-slots">
+                                <div class="schedule-slot">
+                                    <div class="schedule-slot-header"><span class="schedule-slot-title">Horario 1</span></div>
+                                    <div class="schedule-days" aria-label="Días de la semana">
+                                        <label class="schedule-day"><input type="checkbox" name="scheduleDay" value="Lunes">Lun</label>
+                                        <label class="schedule-day"><input type="checkbox" name="scheduleDay" value="Martes">Mar</label>
+                                        <label class="schedule-day"><input type="checkbox" name="scheduleDay" value="Miércoles">Mié</label>
+                                        <label class="schedule-day"><input type="checkbox" name="scheduleDay" value="Jueves">Jue</label>
+                                        <label class="schedule-day"><input type="checkbox" name="scheduleDay" value="Viernes">Vie</label>
+                                        <label class="schedule-day"><input type="checkbox" name="scheduleDay" value="Sábado">Sáb</label>
+                                        <label class="schedule-day"><input type="checkbox" name="scheduleDay" value="Domingo">Dom</label>
+                                    </div>
+                                    <div class="schedule-times">
+                                        <div class="field"><label>Desde</label><input name="scheduleStart" type="time"></div>
+                                        <div class="field"><label>Hasta</label><input name="scheduleEnd" type="time"></div>
+                                    </div>
+                                </div>
                             </div>
-                            <div class="schedule-times">
-                                <div class="field"><label for="internshipScheduleStart">Desde</label><input id="internshipScheduleStart" type="time"></div>
-                                <div class="field"><label for="internshipScheduleEnd">Hasta</label><input id="internshipScheduleEnd" type="time"></div>
-                            </div>
+                            <button id="addInternshipScheduleSlot" class="schedule-add-slot" type="button">+ Agregar otro horario</button>
                             <label class="schedule-flexible"><input id="internshipScheduleFlexible" type="checkbox"> Horario a convenir</label>
                             <label for="internshipScheduleNotes">Aclaraciones del horario</label>
                             <textarea id="internshipScheduleNotes" placeholder="Ej: turnos rotativos o disponibilidad especial"></textarea>
@@ -1072,6 +1122,39 @@
         const escapeHtml = value => String(value ?? '').replace(/[&<>'"]/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[character]));
         const get = id => document.getElementById(id);
         const valueOf = id => get(id).value.trim();
+        let profileSkeletonObserver = null;
+
+        function renderProfileSkeletonCards() {
+            document.querySelectorAll('[data-profile-skeleton-grid]').forEach(grid => {
+                const columns = getComputedStyle(grid).gridTemplateColumns.trim().split(/\s+/);
+                const cardCount = Math.max(1, columns.length);
+                if (grid.children.length === cardCount) return;
+                grid.innerHTML = Array.from({ length: cardCount }, () => `
+                    <div class="profile-skeleton-card">
+                        <div class="profile-skeleton-line profile-skeleton-shimmer"></div>
+                        <div class="profile-skeleton-line medium profile-skeleton-shimmer"></div>
+                        <div class="profile-skeleton-line short profile-skeleton-shimmer"></div>
+                    </div>
+                `).join('');
+            });
+        }
+
+        function startProfileSkeletons() {
+            renderProfileSkeletonCards();
+            const grids = document.querySelectorAll('[data-profile-skeleton-grid]');
+            if ('ResizeObserver' in window) {
+                profileSkeletonObserver = new ResizeObserver(renderProfileSkeletonCards);
+                grids.forEach(grid => profileSkeletonObserver.observe(grid));
+            } else {
+                window.addEventListener('resize', renderProfileSkeletonCards);
+            }
+        }
+
+        function stopProfileSkeletons() {
+            profileSkeletonObserver?.disconnect();
+            profileSkeletonObserver = null;
+            window.removeEventListener('resize', renderProfileSkeletonCards);
+        }
 
         function showMessage(element, text, type) {
             element.textContent = text;
@@ -1416,6 +1499,40 @@
             message.textContent = copied ? 'ID copiado' : 'No se pudo copiar el ID';
         }
 
+        function profileContactLinks(profile) {
+            return [...new Set([
+                profile.contactLinks,
+                profile.linktree,
+                profile.web,
+                profile.sitioWeb
+            ].flatMap(value => String(value || '').split(/\r?\n/))
+                .map(value => value.trim())
+                .filter(Boolean))].join('\n');
+        }
+
+        function renderProfileContactFields(profile) {
+            const phoneIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.9.33 1.78.62 2.63a2 2 0 0 1-.45 2.11L8 9.73a16 16 0 0 0 6.27 6.27l1.27-1.27a2 2 0 0 1 2.11-.45c.85.29 1.73.5 2.63.62A2 2 0 0 1 22 16.92Z"></path></svg>';
+            const mailIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m3 7 9 6 9-6"></path></svg>';
+            const linksIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M2 12h20M12 2a15.3 15.3 0 0 1 0 20M12 2a15.3 15.3 0 0 0 0 20"></path></svg>';
+            return `
+                <section class="profile-contact-section" aria-labelledby="profileContactHeading">
+                    <h3 id="profileContactHeading">Contacto</h3>
+                    <div class="field profile-contact-field">
+                        <label for="profile-telefono">${phoneIcon}Teléfono</label>
+                        <input id="profile-telefono" type="tel" value="${escapeHtml(profile.telefono || '')}">
+                    </div>
+                    <div class="field profile-contact-field">
+                        <label for="profile-contactEmail">${mailIcon}Correo electrónico</label>
+                        <input id="profile-contactEmail" type="email" value="${escapeHtml(profile.contactEmail || '')}" required>
+                    </div>
+                    <div class="field profile-contact-field full">
+                        <label for="profile-contactLinks">${linksIcon}Links extra</label>
+                        <textarea id="profile-contactLinks" placeholder="Portfolio, redes u otros enlaces (uno por línea)">${escapeHtml(profileContactLinks(profile))}</textarea>
+                    </div>
+                </section>
+            `;
+        }
+
         function renderProfileFields(profile) {
             const isEmpresa = currentRole === 'empresa';
             const isProfesor = currentRole === 'profesor';
@@ -1423,7 +1540,7 @@
             const fields = isProfesor
                 ? [
                     ['nombre', 'Nombre completo', profile.nombre || '', 'text'],
-                    ['email', 'Usuario', profile.email || currentUser.email || '', 'text'],
+                    ['email', 'Correo para iniciar sesión', currentUser.email || profile.email || '', 'email'],
                     ['colegio', 'Colegio', profile.colegio || '', 'text'],
                     ['ubicacion', 'Ubicación del colegio', profile.ubicacion || '', 'text'],
                     ['especialidad', 'Especialidad', profile.especialidad || '', 'text']
@@ -1431,7 +1548,7 @@
                 : isEmpresa
                 ? [
                     ['nombre', 'Nombre de la empresa', profile.nombre || '', 'text'],
-                    ['email', 'Email', profile.email || currentUser.email || '', 'email'],
+                    ['email', 'Correo para iniciar sesión', currentUser.email || profile.email || '', 'email'],
                     ['actividad', 'Actividad', profile.actividad || '', 'textarea'],
                     ['ubicacion', 'Ubicación', profile.ubicacion || '', 'text'],
                     ['personaJuridica', 'Persona jurídica a cargo', profile.personaJuridica || '', 'text']
@@ -1440,9 +1557,7 @@
                     ['nombre', 'Nickname', profile.nombre || '', 'text'],
                     ['pronombres', 'Pronombres', profile.pronombres || '', 'text'],
                     ['bio', 'Mini bio', profile.bio || '', 'textarea'],
-                    ['email', 'Email', profile.email || currentUser.email || '', 'email'],
-                    ['telefono', 'Teléfono', profile.telefono || '', 'tel'],
-                    ['linktree', 'Link de contacto', profile.linktree || '', 'url']
+                    ['email', 'Correo para iniciar sesión', currentUser.email || profile.email || '', 'email']
                 ];
 
             const primaryFields = (isEmpresa || isProfesor)
@@ -1459,6 +1574,7 @@
             const detailsContainer = get('profileDetailsFields');
             detailsContainer.innerHTML = `
                 ${detailsFields.map(renderField).join('')}
+                ${renderProfileContactFields(profile)}
                 ${isEmpresa ? `
                 <section class="field full" aria-labelledby="companyAgreementDataHeading">
                     <h3 id="companyAgreementDataHeading">Datos necesarios para crear convenios</h3>
@@ -1535,7 +1651,7 @@
 
         const renderField = ([id, label, value, type]) => type === 'textarea'
             ? `<div class="field full"><label for="profile-${id}">${label}</label><textarea id="profile-${id}">${escapeHtml(value)}</textarea></div>`
-            : `<div class="field"><label for="profile-${id}">${label}</label><input id="profile-${id}" type="${type}" value="${escapeHtml(value)}"${id === 'email' ? ' readonly' : ''}></div>`;
+            : `<div class="field"><label for="profile-${id}">${label}</label><input id="profile-${id}" type="${type}" value="${escapeHtml(value)}"${id === 'email' ? ' readonly' : ''}${id === 'contactEmail' ? ' required' : ''}></div>`;
 
         const cloudinaryConfig = {
             cloudName: 'xwlnm8xk',
@@ -1832,6 +1948,13 @@
                 if (key !== 'email') profile[key] = field.value.trim();
             });
 
+            const accountEmail = String(currentUser.email || profile.email || '').trim().toLowerCase();
+            const contactEmail = String(profile.contactEmail || '').trim().toLowerCase();
+            if (!contactEmail || accountEmail === contactEmail) {
+                showMessage(get('profileMessage'), 'Ingresá un correo de contacto distinto del correo para iniciar sesión.', 'error');
+                return;
+            }
+
             // Las áreas de interés corresponden a alumnos y empresas, no a profesores.
             if (currentRole !== 'profesor') {
                 const selectedCampos = Array.from(document.querySelectorAll('#multiselectOptions input[type="checkbox"]:checked'))
@@ -1876,6 +1999,7 @@
 
         function resetInternshipForm() {
             get('internshipForm').reset();
+            get('internshipScheduleSlots').replaceChildren(createScheduleSlot());
             get('internshipOpenSlots').value = '1';
             updateScheduleControls();
             ['internshipCompany', 'internshipVacancies', 'internshipContact', 'internshipWebsite'].forEach(id => {
@@ -1893,29 +2017,73 @@
             get('internshipForm').classList.add('hidden');
         }
 
-        function setInternshipScheduleFields(data) {
-            const form = get('internshipForm');
-            form.querySelectorAll('[name="scheduleDay"]').forEach(input => {
-                input.checked = Array.isArray(data.scheduleDays) && data.scheduleDays.includes(input.value);
+        function createScheduleSlot(slotData = {}) {
+            const slot = document.createElement('div');
+            slot.className = 'schedule-slot';
+            slot.innerHTML = `
+                <div class="schedule-slot-header">
+                    <span class="schedule-slot-title"></span>
+                    <button class="schedule-slot-remove" type="button">Quitar</button>
+                </div>
+                <div class="schedule-days" aria-label="Días de la semana">
+                    <label class="schedule-day"><input type="checkbox" name="scheduleDay" value="Lunes">Lun</label>
+                    <label class="schedule-day"><input type="checkbox" name="scheduleDay" value="Martes">Mar</label>
+                    <label class="schedule-day"><input type="checkbox" name="scheduleDay" value="Miércoles">Mié</label>
+                    <label class="schedule-day"><input type="checkbox" name="scheduleDay" value="Jueves">Jue</label>
+                    <label class="schedule-day"><input type="checkbox" name="scheduleDay" value="Viernes">Vie</label>
+                    <label class="schedule-day"><input type="checkbox" name="scheduleDay" value="Sábado">Sáb</label>
+                    <label class="schedule-day"><input type="checkbox" name="scheduleDay" value="Domingo">Dom</label>
+                </div>
+                <div class="schedule-times">
+                    <div class="field"><label>Desde</label><input name="scheduleStart" type="time"></div>
+                    <div class="field"><label>Hasta</label><input name="scheduleEnd" type="time"></div>
+                </div>
+            `;
+            slot.querySelectorAll('[name="scheduleDay"]').forEach(input => {
+                input.checked = Array.isArray(slotData.scheduleDays) && slotData.scheduleDays.includes(input.value);
             });
-            get('internshipScheduleStart').value = data.scheduleStart || '';
-            get('internshipScheduleEnd').value = data.scheduleEnd || '';
+            slot.querySelector('[name="scheduleStart"]').value = slotData.scheduleStart || '';
+            slot.querySelector('[name="scheduleEnd"]').value = slotData.scheduleEnd || '';
+            return slot;
+        }
+
+        function syncScheduleSlotControls() {
+            const slots = [...get('internshipScheduleSlots').querySelectorAll('.schedule-slot')];
+            slots.forEach((slot, index) => {
+                slot.querySelector('.schedule-slot-title').textContent = `Horario ${index + 1}`;
+                slot.querySelector('.schedule-slot-remove').hidden = slots.length === 1;
+            });
+        }
+
+        function setInternshipScheduleFields(data) {
+            const scheduleSlots = Array.isArray(data.scheduleSlots) && data.scheduleSlots.length
+                ? data.scheduleSlots
+                : [{
+                    scheduleDays: data.scheduleDays,
+                    scheduleStart: data.scheduleStart,
+                    scheduleEnd: data.scheduleEnd
+                }];
+            get('internshipScheduleSlots').replaceChildren(...scheduleSlots.map(createScheduleSlot));
             get('internshipScheduleFlexible').checked = data.scheduleFlexible === true;
             get('internshipScheduleNotes').value = data.scheduleNotes ||
                 (!data.scheduleDays?.length && !data.scheduleFlexible ? data.schedule || data.horario || '' : '');
             const openSlots = Number.parseInt(String(data.slotsDisponibles ?? data.puestosDisponibles ?? data.cantidadPasantes ?? data.vacancies ?? '1'), 10);
             get('internshipOpenSlots').value = Number.isFinite(openSlots) && openSlots > 0 ? String(openSlots) : '1';
             get('internshipPositionStatus').value = data.estadoPuesto === 'cerrado' ? 'cerrado' : 'abierto';
+            syncScheduleSlotControls();
             updateScheduleControls();
         }
 
         function updateScheduleControls() {
             const flexible = get('internshipScheduleFlexible').checked;
-            get('internshipScheduleStart').disabled = flexible;
-            get('internshipScheduleEnd').disabled = flexible;
             get('internshipForm').querySelectorAll('[name="scheduleDay"]').forEach(input => {
                 input.disabled = flexible;
             });
+            get('internshipForm').querySelectorAll('[name="scheduleStart"], [name="scheduleEnd"]').forEach(input => {
+                input.disabled = flexible;
+            });
+            get('addInternshipScheduleSlot').disabled = flexible;
+            syncScheduleSlotControls();
         }
 
         function formatScheduleDays(days) {
@@ -1929,17 +2097,13 @@
         }
 
         function readInternshipSchedule() {
-            const scheduleDays = [...get('internshipForm').querySelectorAll('[name="scheduleDay"]:checked')]
-                .map(input => input.value);
-            const scheduleStart = valueOf('internshipScheduleStart');
-            const scheduleEnd = valueOf('internshipScheduleEnd');
             const scheduleFlexible = get('internshipScheduleFlexible').checked;
             const scheduleNotes = valueOf('internshipScheduleNotes');
-            const hasDaysOrTime = scheduleDays.length > 0 || scheduleStart || scheduleEnd;
 
             if (scheduleFlexible) {
                 return {
                     schedule: ['Horario a convenir', scheduleNotes].filter(Boolean).join('. '),
+                    scheduleSlots: [],
                     scheduleDays: [],
                     scheduleStart: '',
                     scheduleEnd: '',
@@ -1947,24 +2111,34 @@
                     scheduleNotes
                 };
             }
-            if (hasDaysOrTime && (!scheduleDays.length || !scheduleStart || !scheduleEnd)) {
-                throw new Error('Completá los días y las horas de inicio y finalización.');
+            const scheduleSlots = [...get('internshipScheduleSlots').querySelectorAll('.schedule-slot')]
+                .map(slot => ({
+                    scheduleDays: [...slot.querySelectorAll('[name="scheduleDay"]:checked')].map(input => input.value),
+                    scheduleStart: slot.querySelector('[name="scheduleStart"]').value,
+                    scheduleEnd: slot.querySelector('[name="scheduleEnd"]').value
+                }))
+                .filter(slot => slot.scheduleDays.length || slot.scheduleStart || slot.scheduleEnd);
+            for (const slot of scheduleSlots) {
+                if (!slot.scheduleDays.length || !slot.scheduleStart || !slot.scheduleEnd) {
+                    throw new Error('Completá los días y las horas en cada horario agregado.');
+                }
+                if (slot.scheduleStart >= slot.scheduleEnd) {
+                    throw new Error('La hora de finalización debe ser posterior a la de inicio en cada horario.');
+                }
             }
-            if (scheduleStart && scheduleEnd && scheduleStart >= scheduleEnd) {
-                throw new Error('La hora de finalización debe ser posterior a la de inicio.');
-            }
-            if (!hasDaysOrTime && !scheduleNotes) {
+            if (!scheduleSlots.length && !scheduleNotes) {
                 throw new Error('Indicá los días y el horario, o seleccioná “Horario a convenir”.');
             }
 
-            const schedule = hasDaysOrTime
-                ? `${formatScheduleDays(scheduleDays)} · ${scheduleStart} a ${scheduleEnd} h`
-                : scheduleNotes;
+            const scheduleDescriptions = scheduleSlots.map(slot =>
+                `${formatScheduleDays(slot.scheduleDays)} · ${slot.scheduleStart} a ${slot.scheduleEnd} h`);
+            const firstSlot = scheduleSlots[0] || { scheduleDays: [], scheduleStart: '', scheduleEnd: '' };
             return {
-                schedule: [schedule, scheduleNotes && hasDaysOrTime ? scheduleNotes : ''].filter(Boolean).join('. '),
-                scheduleDays,
-                scheduleStart,
-                scheduleEnd,
+                schedule: [...scheduleDescriptions, scheduleNotes].filter(Boolean).join('. '),
+                scheduleSlots,
+                scheduleDays: firstSlot.scheduleDays,
+                scheduleStart: firstSlot.scheduleStart,
+                scheduleEnd: firstSlot.scheduleEnd,
                 scheduleFlexible: false,
                 scheduleNotes
             };
@@ -2983,6 +3157,15 @@
                 .forEach(button => button.classList.toggle('role-action-hidden', hidden));
         }
 
+        function getPublicInternshipOrganizationName(data) {
+            const candidates = [
+                data.company,
+                data.empresa
+            ];
+            return candidates.map(value => typeof value === 'string' ? value.trim() : '').find(Boolean)
+                || 'Empresa no especificada';
+        }
+
         async function updateCurrentAccountRole(user) {
             currentAccountRole = null;
             if (user) {
@@ -2995,9 +3178,11 @@
             syncPublicInternshipSaveVisibility();
         }
 
-        async function loadPublicInternships(companyUid, profile) {
+        async function loadPublicInternships(accountUid, profile, role) {
             const section = get('publicInternships');
             const grid = get('publicInternshipsGrid');
+            const isTeacherProfile = role === 'profesor';
+            section.querySelector('h2').textContent = isTeacherProfile ? 'Pasantías publicadas' : 'Pasantías';
             section.hidden = false;
             grid.innerHTML = '<div class="loading">Cargando pasantías...</div>';
             try {
@@ -3005,15 +3190,27 @@
                 const closedStatuses = new Set(['cerrada', 'cerrado', 'finalizada', 'finalizado', 'eliminada', 'eliminado', 'inactiva', 'inactivo']);
                 const internships = snapshot.docs
                     .map(document => ({ id: document.id, data: document.data() || {} }))
-                    .filter(({ data }) => String(data.empresaId || data.ownerId || '') === String(companyUid))
+                    .filter(({ data }) => {
+                        const isTeacherPost = data.source === 'profesor' || data.tipoPublicacion === 'profesor';
+                        const ownerId = String(isTeacherPost
+                            ? data.profesorUid || data.ownerId || data.profesorId || ''
+                            : data.empresaId || data.ownerId || '');
+                        return isTeacherProfile
+                            ? isTeacherPost && ownerId === String(accountUid)
+                            : !isTeacherPost && ownerId === String(accountUid);
+                    })
                     .filter(({ data }) => !closedStatuses.has(String(data.estado || data.status || '').trim().toLowerCase()));
 
                 publicInternshipDocuments = internships;
                 if (!internships.length) {
                     section.hidden = false;
-                    grid.innerHTML = '<div class="public-empty-state">Esta empresa todavía no publicó pasantías.</div>';
-                    await loadCompanyReviews(companyUid, []);
-                    await loadRelatedInternships(companyUid, profile, []);
+                    grid.innerHTML = isTeacherProfile
+                        ? '<div class="public-empty-state">Este profesor todavía no publicó pasantías.</div>'
+                        : '<div class="public-empty-state">Esta empresa todavía no publicó pasantías.</div>';
+                    if (!isTeacherProfile) {
+                        await loadCompanyReviews(accountUid, []);
+                        await loadRelatedInternships(accountUid, profile, []);
+                    }
                     return;
                 }
 
@@ -3026,16 +3223,23 @@
                         .map(value => String(value || '').trim())
                         .find(value => value && !/["'<>\\]/.test(value) && /^(https?:\/\/|\/|\.\/|\.\.\/|[\w-]+\/)/i.test(value)) || '';
                     const imageMarkup = `<img src="${escapeHtml(image || 'IMG/paper-crumpled.png')}" alt="${escapeHtml(title)}" loading="lazy">`;
-                    const companyName = String(profile.nombre || profile.username || 'Empresa').trim();
+                    const companyName = isTeacherProfile
+                        ? getPublicInternshipOrganizationName(data)
+                        : String(profile.nombre || profile.username || 'Empresa').trim();
+                    const normalizedTitle = title.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+                    const normalizedCompanyName = companyName.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+                    const showCompanyName = companyName && normalizedCompanyName !== normalizedTitle;
                     const saveButtonClass = canCurrentUserSaveInternships() ? '' : ' role-action-hidden';
-                    return `<article class="public-internship-card" role="button" tabindex="0" data-open-public-internship="${escapeHtml(id)}" aria-label="Ver detalles de ${escapeHtml(title)}"><button class="public-internship-save${saveButtonClass}" type="button" data-save-public-internship="${escapeHtml(id)}" aria-label="Guardar pasantía" title="Guardar pasantía">${bookmarkIconMarkup()}</button>${imageMarkup}<div class="public-internship-copy"><h3>${escapeHtml(title)}</h3><div class="public-internship-company"><div class="public-internship-company-name">${escapeHtml(companyName)}</div><div class="public-internship-location">${escapeHtml(location || 'Ubicación no especificada')}</div></div></div></article>`;
+                    return `<article class="public-internship-card" role="button" tabindex="0" data-open-public-internship="${escapeHtml(id)}" aria-label="Ver detalles de ${escapeHtml(title)}"><button class="public-internship-save${saveButtonClass}" type="button" data-save-public-internship="${escapeHtml(id)}" aria-label="Guardar pasantía" title="Guardar pasantía">${bookmarkIconMarkup()}</button>${imageMarkup}<div class="public-internship-copy"><h3>${escapeHtml(title)}</h3>${showCompanyName ? `<div class="public-internship-company"><div class="public-internship-company-name">${escapeHtml(companyName)}</div><div class="public-internship-location">${escapeHtml(location || 'Ubicación no especificada')}</div></div>` : ''}</div></article>`;
                 }).join('');
                 hydrateSavedPublicInternships();
-                await loadCompanyReviews(companyUid, internships);
-                await loadRelatedInternships(companyUid, profile, internships);
+                if (!isTeacherProfile) {
+                    await loadCompanyReviews(accountUid, internships);
+                    await loadRelatedInternships(accountUid, profile, internships);
+                }
             } catch (error) {
                 console.error('No se pudieron cargar las pasantías públicas:', error);
-                grid.innerHTML = '<div class="public-empty-state">Esta empresa todavía no publicó pasantías.</div>';
+                grid.innerHTML = '<div class="public-empty-state">No se pudieron cargar las pasantías.</div>';
             }
         }
 
@@ -3153,7 +3357,7 @@
         function renderPublicProfile(profile, role, accountId) {
             document.body.classList.add('public-profile-view');
             get('profileContent').classList.add('hidden');
-            get('publicProfile').hidden = false;
+            get('publicProfileReviews').hidden = role === 'profesor';
 
             const name = String(profile.nombre || profile.username || '').trim();
             const location = String(profile.ubicacion || profile.location || '').trim();
@@ -3194,11 +3398,27 @@
             applyProfileGradient(document.querySelector('.public-profile-hero'), get('publicProfileCover'), cover, accountId);
 
             const links = [];
-            if (String(profile.email || '').trim()) links.push({ type: 'copy', label: 'Email', value: String(profile.email).trim(), icon: 'mail' });
-            if (String(profile.telefono || '').trim()) links.push({ type: 'copy', label: 'Teléfono', value: String(profile.telefono).trim(), icon: 'phone' });
-            if (String(profile.linktree || '').trim()) links.push({ type: 'web', label: 'Link de contacto', value: String(profile.linktree).trim(), icon: 'link' });
-            const webValue = String(profile.web || profile.sitioWeb || '').trim();
-            if (webValue) links.push({ type: 'web', label: 'Sitio web', value: webValue, icon: 'globe' });
+            if (String(profile.contactEmail || '').trim()) links.push({ type: 'copy', label: 'Email', value: String(profile.contactEmail).trim(), icon: 'mail' });
+            if (String(profile.telefono || '').trim()) links.push({ type: 'phone', label: 'Teléfono', value: String(profile.telefono).trim(), icon: 'phone' });
+            const extraContactLinks = [...new Set([
+                profile.contactLinks,
+                profile.linktree,
+                profile.web,
+                profile.sitioWeb
+            ].flatMap(value => String(value || '').split(/\r?\n/))
+                .map(value => value.trim())
+                .filter(Boolean))];
+            extraContactLinks.forEach((value, index) => {
+                const urlValue = /^https?:\/\//i.test(value) ? value : `https://${value}`;
+                try {
+                    const url = new URL(urlValue);
+                    if (url.protocol === 'http:' || url.protocol === 'https:') {
+                        links.push({ type: 'web', label: `Enlace extra ${index + 1}`, value: url.href, icon: 'globe' });
+                    }
+                } catch (error) {
+                    console.warn('Se omitió un enlace de contacto no válido:', value);
+                }
+            });
 
             const icons = {
                 mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m3 7 9 6 9-6"></path></svg>',
@@ -3222,9 +3442,10 @@
                     } catch (error) {
                         get('publicProfileLinkStatus').textContent = 'No se pudo copiar el dato.';
                     }
+                } else if (button.dataset.linkType === 'phone') {
+                    window.location.href = `tel:${value.replace(/[^\d+]/g, '')}`;
                 } else {
-                    const url = /^https?:\/\//i.test(value) ? value : `https://${value}`;
-                    window.open(url, '_blank', 'noopener,noreferrer');
+                    window.open(value, '_blank', 'noopener,noreferrer');
                 }
             };
 
@@ -3232,6 +3453,7 @@
         }
 
         async function initialize() {
+            startProfileSkeletons();
             const params = new URLSearchParams(window.location.search);
             const publicType = String(params.get('tipo') || '').trim();
             const publicUid = String(params.get('uid') || '').trim();
@@ -3244,6 +3466,7 @@
                 try {
                     const snapshot = await firebase.firestore().collection(publicCollections[publicType]).doc(publicUid).get();
                     if (!snapshot.exists) {
+                        stopProfileSkeletons();
                         const loader = get('profileLoading');
                         loader.classList.add('is-error');
                         loader.setAttribute('aria-label', 'Perfil no encontrado');
@@ -3258,11 +3481,17 @@
                     profileCollection = publicCollections[publicType];
                     get('roleBadge').hidden = true;
                     renderPublicProfile(profileData, publicType, publicUid);
-                    document.documentElement.classList.add('public-profile-loaded');
                     enableReadOnlyProfileMode(publicType);
                     await setupPublicProfileActions(publicType, publicUid, profileData.nombre || profileData.username || '');
-                    if (publicType === 'empresa') await loadPublicInternships(publicUid, profileData);
+                    if (publicType === 'empresa' || publicType === 'profesor') {
+                        await loadPublicInternships(publicUid, profileData, publicType);
+                    }
+                    get('publicProfile').hidden = false;
+                    stopProfileSkeletons();
+                    document.documentElement.classList.remove('profile-route-loading');
+                    document.documentElement.classList.add('public-profile-loaded');
                 } catch (error) {
+                    stopProfileSkeletons();
                     const loader = get('profileLoading');
                     loader.classList.add('is-error');
                     loader.setAttribute('aria-label', 'Error al cargar el perfil');
@@ -3276,6 +3505,8 @@
             const auth = firebase.auth();
             auth.onAuthStateChanged(async user => {
                 if (!user) {
+                    stopProfileSkeletons();
+                    document.documentElement.classList.remove('profile-route-loading');
                     currentAccountRole = null;
                     syncPublicInternshipSaveVisibility();
                     get('loginNotice').classList.remove('hidden');
@@ -3298,7 +3529,6 @@
                             .collection('datosConvenios').doc('empresa').get();
                         currentCompanyAgreementData = agreementData.exists ? agreementData.data() || {} : {};
                     }
-                    get('profileContent').classList.remove('hidden');
                     get('roleBadge').textContent = currentRole;
                     get('roleBadge').hidden = false;
                     get('accountLabel').textContent = currentRole === 'profesor'
@@ -3345,8 +3575,15 @@
                         await loadAgreementOptions();
                         await loadTeacherAgreements();
                     }
+                    get('profileContent').classList.remove('hidden');
+                    stopProfileSkeletons();
+                    document.documentElement.classList.remove('profile-route-loading');
                 } catch (error) {
-                    get('welcome').textContent = 'No se pudieron cargar tus datos.';
+                    stopProfileSkeletons();
+                    const loader = get('profileLoading');
+                    loader.classList.add('is-error');
+                    loader.setAttribute('aria-label', 'Error al cargar tu perfil');
+                    loader.textContent = 'No se pudieron cargar tus datos. Reintentá más tarde.';
                     console.error(error);
                 }
             });
@@ -3496,6 +3733,18 @@
         });
 
         get('internshipScheduleFlexible').addEventListener('change', updateScheduleControls);
+        get('addInternshipScheduleSlot').addEventListener('click', () => {
+            const container = get('internshipScheduleSlots');
+            container.appendChild(createScheduleSlot());
+            updateScheduleControls();
+            container.lastElementChild.querySelector('[name="scheduleDay"]').focus();
+        });
+        get('internshipScheduleSlots').addEventListener('click', event => {
+            const removeButton = event.target.closest('.schedule-slot-remove');
+            if (!removeButton) return;
+            removeButton.closest('.schedule-slot').remove();
+            syncScheduleSlotControls();
+        });
         get('cancelInternshipButton').addEventListener('click', resetInternshipForm);
         get('internshipForm').addEventListener('submit', saveInternship);
         

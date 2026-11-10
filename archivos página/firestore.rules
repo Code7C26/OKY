@@ -3,12 +3,6 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    function hasOrganizationEmail() {
-      return request.auth != null &&
-        request.auth.token.email is string &&
-        !request.auth.token.email.lower().matches('.*@([^@]*\\.)?(gmail|googlemail|yahoo|hotmail)\\.[a-z]{2,}(\\.[a-z]{2,})?$');
-    }
-
     function isGmailUser() {
       return request.auth != null &&
         request.auth.token.email is string &&
@@ -19,12 +13,24 @@ service cloud.firestore {
       return request.auth != null && request.auth.token.email_verified == true;
     }
 
+    function hasValidCompanyContactData() {
+      return (!('contactEmail' in request.resource.data) ||
+          (request.resource.data.contactEmail is string &&
+            request.resource.data.contactEmail.size() > 0 &&
+            request.resource.data.contactEmail.size() <= 254 &&
+            request.resource.data.contactEmail.lower() != request.resource.data.email.lower())) &&
+        (!('telefono' in request.resource.data) ||
+          (request.resource.data.telefono is string && request.resource.data.telefono.size() <= 40)) &&
+        (!('contactLinks' in request.resource.data) ||
+          (request.resource.data.contactLinks is string && request.resource.data.contactLinks.size() <= 2000));
+    }
+
     function isValidCompanyProfile() {
       return request.resource.data.keys().hasOnly([
-          'uid', 'nombre', 'campos', 'campo', 'actividad', 'ubicacion', 'personaJuridica', 'email', 'fechaRegistro', 'tipo'
+          'uid', 'nombre', 'campos', 'campo', 'actividad', 'ubicacion', 'personaJuridica', 'email', 'contactEmail', 'telefono', 'contactLinks', 'fechaRegistro', 'tipo'
         ]) &&
         request.resource.data.keys().hasAll([
-          'uid', 'nombre', 'actividad', 'ubicacion', 'personaJuridica', 'email', 'fechaRegistro', 'tipo'
+          'uid', 'nombre', 'actividad', 'ubicacion', 'personaJuridica', 'email', 'contactEmail', 'telefono', 'contactLinks', 'fechaRegistro', 'tipo'
         ]) &&
         request.resource.data.uid == request.auth.uid &&
         request.resource.data.nombre is string && request.resource.data.nombre.size() > 0 && request.resource.data.nombre.size() <= 120 &&
@@ -33,6 +39,7 @@ service cloud.firestore {
         request.resource.data.personaJuridica is string && request.resource.data.personaJuridica.size() > 0 && request.resource.data.personaJuridica.size() <= 150 &&
         request.resource.data.email is string && request.resource.data.email.size() <= 254 &&
         request.resource.data.email.lower() == request.auth.token.email.lower() &&
+        hasValidCompanyContactData() &&
         request.resource.data.fechaRegistro == request.time &&
         request.resource.data.tipo == 'empresa';
     }
@@ -287,12 +294,13 @@ service cloud.firestore {
 
     match /empresas/{userId} {
       allow read: if true;
-      allow create: if request.auth != null && request.auth.uid == userId && hasOrganizationEmail() && isValidCompanyProfile();
-      allow update: if (isVerifiedUser() && request.auth.uid == userId && hasOrganizationEmail() &&
+      allow create: if request.auth != null && request.auth.uid == userId && isValidCompanyProfile();
+      allow update: if (isVerifiedUser() && request.auth.uid == userId &&
         request.resource.data.email is string &&
         request.resource.data.email.lower() == request.auth.token.email.lower() &&
         request.resource.data.uid == request.auth.uid &&
-        request.resource.data.tipo == 'empresa') ||
+        request.resource.data.tipo == 'empresa' &&
+        hasValidCompanyContactData()) ||
         canUpdateCompanyProfilePhoto(userId);
     }
 

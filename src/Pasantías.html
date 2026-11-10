@@ -1012,7 +1012,7 @@
                 const openSlotsLabel = positionClosed
                     ? 'Puesto cerrado'
                     : openSlots !== null
-                        ? `Quedan ${openSlots} puesto${openSlots === 1 ? '' : 's'}`
+                        ? `${openSlots === 1 ? 'Queda' : 'Quedan'} ${openSlots} puesto${openSlots === 1 ? '' : 's'}`
                         : 'Puesto abierto';
                 const imageGallery = imageUrls.map((url, imageIndex) => `
                     <div class="gallery-slide ${imageIndex === 0 ? 'active' : ''}" data-index="${imageIndex}">

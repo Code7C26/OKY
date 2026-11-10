@@ -174,6 +174,43 @@
             position: relative;
         }
 
+        .contact-section {
+            border-top: 1px solid #dce7e6;
+            margin-top: 24px;
+            padding-top: 20px;
+        }
+
+        .contact-section h3 {
+            color: #17324d;
+            font-size: 18px;
+            margin: 0 0 16px;
+        }
+
+        .contact-input-wrap {
+            align-items: flex-start;
+            display: flex;
+            gap: 10px;
+        }
+
+        .contact-input-wrap svg {
+            color: #429ea6;
+            flex: 0 0 20px;
+            height: 20px;
+            margin-top: 11px;
+            width: 20px;
+        }
+
+        .contact-input-wrap input,
+        .contact-input-wrap textarea {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .contact-input-wrap textarea {
+            min-height: 76px;
+            resize: vertical;
+        }
+
         .password-field input[type="password"],
         .password-field input[type="text"] {
             width: 100%;
@@ -463,10 +500,25 @@
             </div>
 
             <div class="form-group">
-                <label for="pasanteEmail">Correo electrónico *</label>
+                <label for="pasanteEmail">Correo para iniciar sesión *</label>
                 <input type="email" id="pasanteEmail" name="email" required placeholder="Ej: juan@correo.com">
                 <div class="password-requirements">Se aceptan correos de cualquier proveedor. Te enviaremos un enlace de confirmación.</div>
             </div>
+            <section class="contact-section" aria-labelledby="pasanteContactHeading">
+                <h3 id="pasanteContactHeading">Contacto</h3>
+                <div class="form-group">
+                    <label for="pasanteContactPhone">Teléfono</label>
+                    <div class="contact-input-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.9.33 1.78.62 2.63a2 2 0 0 1-.45 2.11L8 9.73a16 16 0 0 0 6.27 6.27l1.27-1.27a2 2 0 0 1 2.11-.45c.85.29 1.73.5 2.63.62A2 2 0 0 1 22 16.92Z"></path></svg><input type="tel" id="pasanteContactPhone" placeholder="Teléfono de contacto"></div>
+                </div>
+                <div class="form-group">
+                    <label for="pasanteContactEmail">Correo electrónico *</label>
+                    <div class="contact-input-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m3 7 9 6 9-6"></path></svg><input type="email" id="pasanteContactEmail" required placeholder="Correo para que te contacten"></div>
+                </div>
+                <div class="form-group">
+                    <label for="pasanteContactLinks">Links extra</label>
+                    <div class="contact-input-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M2 12h20M12 2a15.3 15.3 0 0 1 0 20M12 2a15.3 15.3 0 0 0 0 20"></path></svg><textarea id="pasanteContactLinks" placeholder="Portfolio, LinkedIn u otros enlaces (uno por línea)"></textarea></div>
+                </div>
+            </section>
 
             <div class="form-group">
                 <label for="pasanteProfesorId">ID de profesor (opcional)</label>
@@ -542,10 +594,25 @@
                 <input type="text" id="profesorUsername" required placeholder="Ej: mariaprofesora">
             </div>
             <div class="form-group">
-                <label for="profesorEmail">Correo Gmail *</label>
+                <label for="profesorEmail">Correo Gmail para iniciar sesión *</label>
                 <input type="email" id="profesorEmail" required placeholder="Ej: maria@gmail.com">
                 <div class="password-requirements">Ingresá una cuenta Gmail. Te enviaremos un enlace de confirmación.</div>
             </div>
+            <section class="contact-section" aria-labelledby="profesorContactHeading">
+                <h3 id="profesorContactHeading">Contacto</h3>
+                <div class="form-group">
+                    <label for="profesorContactPhone">Teléfono</label>
+                    <div class="contact-input-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.9.33 1.78.62 2.63a2 2 0 0 1-.45 2.11L8 9.73a16 16 0 0 0 6.27 6.27l1.27-1.27a2 2 0 0 1 2.11-.45c.85.29 1.73.5 2.63.62A2 2 0 0 1 22 16.92Z"></path></svg><input type="tel" id="profesorContactPhone" placeholder="Teléfono de contacto"></div>
+                </div>
+                <div class="form-group">
+                    <label for="profesorContactEmail">Correo electrónico *</label>
+                    <div class="contact-input-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m3 7 9 6 9-6"></path></svg><input type="email" id="profesorContactEmail" required placeholder="Correo para que te contacten"></div>
+                </div>
+                <div class="form-group">
+                    <label for="profesorContactLinks">Links extra</label>
+                    <div class="contact-input-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M2 12h20M12 2a15.3 15.3 0 0 1 0 20M12 2a15.3 15.3 0 0 0 0 20"></path></svg><textarea id="profesorContactLinks" placeholder="Portfolio, LinkedIn u otros enlaces (uno por línea)"></textarea></div>
+                </div>
+            </section>
             <div class="form-group">
                 <label for="profesorPassword">Contraseña *</label>
                 <input type="password" id="profesorPassword" required placeholder="Mínimo 8 caracteres">
@@ -590,6 +657,11 @@
                     placeholder="Ej: Empresa ABC S.A."
                 >
                 <div class="password-requirements">Este será tu nombre de usuario</div>
+            </div>
+
+            <div class="form-group">
+                <label for="empresaAccountEmail">Correo para iniciar sesión *</label>
+                <input type="email" id="empresaAccountEmail" required placeholder="cuenta@empresa.com">
             </div>
 
             <div class="form-group">
@@ -693,17 +765,21 @@
                 <input type="text" id="empresaRepresentanteCargo" required maxlength="120" placeholder="Ej: Apoderado/a">
             </div>
 
-            <div class="form-group">
-                <label for="empresaEmail">Email de Contacto *</label>
-                <input 
-                    type="email" 
-                    id="empresaEmail" 
-                    name="email" 
-                    required 
-                    placeholder="contacto@empresa.com"
-                >
-                <div class="password-requirements">Usá un correo de la organización; no se aceptan Gmail, Yahoo ni Hotmail.</div>
-            </div>
+            <section class="contact-section" aria-labelledby="empresaContactHeading">
+                <h3 id="empresaContactHeading">Contacto</h3>
+                <div class="form-group">
+                    <label for="empresaContactPhone">Teléfono</label>
+                    <div class="contact-input-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.9.33 1.78.62 2.63a2 2 0 0 1-.45 2.11L8 9.73a16 16 0 0 0 6.27 6.27l1.27-1.27a2 2 0 0 1 2.11-.45c.85.29 1.73.5 2.63.62A2 2 0 0 1 22 16.92Z"></path></svg><input type="tel" id="empresaContactPhone" maxlength="40" placeholder="Teléfono de contacto"></div>
+                </div>
+                <div class="form-group">
+                    <label for="empresaContactEmail">Correo electrónico *</label>
+                    <div class="contact-input-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m3 7 9 6 9-6"></path></svg><input type="email" id="empresaContactEmail" maxlength="254" required placeholder="Correo para que contacten a la empresa"></div>
+                </div>
+                <div class="form-group">
+                    <label for="empresaContactLinks">Links extra</label>
+                    <div class="contact-input-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M2 12h20M12 2a15.3 15.3 0 0 1 0 20M12 2a15.3 15.3 0 0 0 0 20"></path></svg><textarea id="empresaContactLinks" maxlength="2000" placeholder="Sitio web, redes u otros enlaces (uno por línea)"></textarea></div>
+                </div>
+            </section>
 
             <div class="form-buttons">
                 <button type="submit" class="btn btn-primary">Registrarse</button>
@@ -1012,8 +1088,8 @@
             return hasMinLength && hasUpperCase && hasLowerCase && hasNumber;
         }
 
-        function isOrganizationEmail(email) {
-            return true; // Permite cualquier correo para pruebas  
+        function emailsAreDifferent(accountEmail, contactEmail) {
+            return accountEmail.trim().toLowerCase() !== contactEmail.trim().toLowerCase();
         }
 
         // Manejar registro de pasante
@@ -1023,6 +1099,9 @@
             const nombre = document.getElementById('pasanteNombre').value.trim();
             const username = document.getElementById('pasanteUsername').value.trim();
             const email = document.getElementById('pasanteEmail').value.trim().toLowerCase();
+            const contactEmail = document.getElementById('pasanteContactEmail').value.trim().toLowerCase();
+            const telefono = document.getElementById('pasanteContactPhone').value.trim();
+            const contactLinks = document.getElementById('pasanteContactLinks').value.trim();
             const password = document.getElementById('pasantePassword').value;
             const confirmPassword = document.getElementById('pasanteConfirmPassword').value;
             const profesorId = document.getElementById('pasanteProfesorId').value.trim().toUpperCase();
@@ -1032,9 +1111,15 @@
 
             const messageDiv = document.getElementById('messagePasante');
 
-            if (!nombre || !username || !email || !password) {
+            if (!nombre || !username || !email || !contactEmail || !password) {
                 messageDiv.className = 'message error';
                 messageDiv.textContent = 'Por favor completa todos los campos.';
+                return;
+            }
+
+            if (!emailsAreDifferent(email, contactEmail)) {
+                messageDiv.className = 'message error';
+                messageDiv.textContent = 'El correo de contacto debe ser distinto del correo para iniciar sesión.';
                 return;
             }
 
@@ -1092,6 +1177,9 @@
                         profesorUid: profesorDocument ? profesorDocument.id : '',
                         fechaVinculacion: profesorDocument ? firebase.firestore.FieldValue.serverTimestamp() : null,
                         email,
+                        contactEmail,
+                        telefono,
+                        contactLinks,
                         fechaRegistro: new Date(),
                         tipo: 'pasante'
                     });
@@ -1138,6 +1226,9 @@
             const nombre = document.getElementById('profesorNombre').value.trim();
             const username = document.getElementById('profesorUsername').value.trim();
             const email = document.getElementById('profesorEmail').value.trim().toLowerCase();
+            const contactEmail = document.getElementById('profesorContactEmail').value.trim().toLowerCase();
+            const telefono = document.getElementById('profesorContactPhone').value.trim();
+            const contactLinks = document.getElementById('profesorContactLinks').value.trim();
             const password = document.getElementById('profesorPassword').value;
             const confirmPassword = document.getElementById('profesorConfirmPassword').value;
             const colegio = document.getElementById('profesorColegio').value.trim();
@@ -1145,9 +1236,14 @@
             const especialidad = document.getElementById('profesorEspecialidad').value.trim();
             const messageDiv = document.getElementById('messageProfesor');
 
-            if (!nombre || !username || !email || !password || !colegio || !ubicacion || !especialidad) {
+            if (!nombre || !username || !email || !contactEmail || !password || !colegio || !ubicacion || !especialidad) {
                 messageDiv.className = 'message error';
                 messageDiv.textContent = 'Por favor completa todos los campos.';
+                return;
+            }
+            if (!emailsAreDifferent(email, contactEmail)) {
+                messageDiv.className = 'message error';
+                messageDiv.textContent = 'El correo de contacto debe ser distinto del correo para iniciar sesión.';
                 return;
             }
             if (!/^[a-z0-9._%+-]+@(gmail\.com|googlemail\.com)$/i.test(email)) {
@@ -1204,6 +1300,9 @@
                     especialidad,
                     codigo,
                     email,
+                    contactEmail,
+                    telefono,
+                    contactLinks,
                     fechaRegistro: firebase.firestore.FieldValue.serverTimestamp(),
                     tipo: 'profesor'
                 });
@@ -1247,6 +1346,9 @@
                             especialidad,
                             codigo: codigoFinal,
                             email,
+                            contactEmail,
+                            telefono,
+                            contactLinks,
                             fechaRegistro: existingProfile.exists
                                 ? (existingProfile.data().fechaRegistro || firebase.firestore.FieldValue.serverTimestamp())
                                 : firebase.firestore.FieldValue.serverTimestamp(),
@@ -1300,25 +1402,28 @@
             const domicilioLegal = document.getElementById('empresaDomicilioLegal').value.trim();
             const representanteDni = document.getElementById('empresaRepresentanteDni').value.trim();
             const representanteCargo = document.getElementById('empresaRepresentanteCargo').value.trim();
-            const email = document.getElementById('empresaEmail').value.trim();
+            const accountEmail = document.getElementById('empresaAccountEmail').value.trim().toLowerCase();
+            const contactEmail = document.getElementById('empresaContactEmail').value.trim().toLowerCase();
+            const telefono = document.getElementById('empresaContactPhone').value.trim();
+            const contactLinks = document.getElementById('empresaContactLinks').value.trim();
             const messageDiv = document.getElementById('messageEmpresa');
 
             if (!nombre || !password || !actividad || !ubicacion || !personaJuridica || !cuit ||
-                !domicilioLegal || !representanteDni || !representanteCargo || !email) {
+                !domicilioLegal || !representanteDni || !representanteCargo || !accountEmail || !contactEmail) {
                 messageDiv.className = 'message error';
                 messageDiv.textContent = 'Por favor completa todos los campos.';
+                return;
+            }
+
+            if (!emailsAreDifferent(accountEmail, contactEmail)) {
+                messageDiv.className = 'message error';
+                messageDiv.textContent = 'El correo de contacto debe ser distinto del correo para iniciar sesión.';
                 return;
             }
 
             if (selectedCampos.length === 0) {
                 messageDiv.className = 'message error';
                 messageDiv.textContent = 'Por favor selecciona al menos un campo de actividad.';
-                return;
-            }
-
-            if (!isOrganizationEmail(email)) {
-                messageDiv.className = 'message error';
-                messageDiv.textContent = 'Usá un correo de la organización. No se aceptan Gmail, Yahoo ni Hotmail.';
                 return;
             }
 
@@ -1343,7 +1448,7 @@
 
             try {
                 const auth = firebase.auth();
-                const userCredential = await auth.createUserWithEmailAndPassword(email, password);
+                const userCredential = await auth.createUserWithEmailAndPassword(accountEmail, password);
                 const database = firebase.firestore();
 
                 try {
@@ -1357,7 +1462,10 @@
                         actividad,
                         ubicacion,
                         personaJuridica,
-                        email: email.toLowerCase(),
+                        email: accountEmail,
+                        contactEmail,
+                        telefono,
+                        contactLinks,
                         fechaRegistro: firebase.firestore.FieldValue.serverTimestamp(),
                         tipo: 'empresa'
                     });

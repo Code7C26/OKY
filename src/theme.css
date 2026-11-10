@@ -426,3 +426,14 @@ html.theme-dark .apply-form select {
 html.theme-dark ::placeholder {
     color: #91a8ae;
 }
+
+.public-profile .public-internships-header h2,
+.public-profile .public-internship-copy h3,
+.public-profile .public-internship-company-name,
+.public-profile .public-internship-location {
+    color: var(--ink);
+}
+
+html.theme-dark .public-profile .public-internship-copy h3 {
+    color: var(--ink) !important;
+}
