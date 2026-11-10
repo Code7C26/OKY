@@ -254,6 +254,9 @@
             color: #0C189B;
             margin: 0 0 10px;
         }
+        .internship-position-status { border-radius: 999px; display: inline-flex; font: 700 11px Arial, sans-serif; padding: 5px 9px; vertical-align: middle; }
+        .internship-position-status.open { background: #e3f5e9; color: #176b36; }
+        .internship-position-status.closed { background: #fce8e8; color: #9c2525; }
 
         .product-card.expanded .product-title {
             font-size: 32px;
@@ -567,6 +570,10 @@
                 message.textContent = 'Solo las cuentas de pasante pueden postularse.';
                 return;
             }
+            if (['cerrado', 'closed'].includes(String(pasanta.estadoPuesto || '').toLowerCase())) {
+                message.textContent = 'Este puesto está cerrado y ya no recibe postulaciones.';
+                return;
+            }
             const formData = new FormData(form);
             const cvUrl = String(formData.get('cvUrl') || '').trim();
             const reason = String(formData.get('reason') || '').trim();
@@ -683,6 +690,7 @@
                 ? 'Paga'
                 : (p.paid === false || p.remunerada === false || p.remuneracion === 'No paga' ? 'No paga' : 'No especificada');
             const canShowInternshipActions = currentProfile?.tipo === 'pasante';
+            const positionClosed = ['cerrado', 'closed'].includes(String(p.estadoPuesto || '').toLowerCase());
 
             let locationText = '';
             if (p && p.location && typeof p.location === 'object' && ('latitude' in p.location || 'lat' in p.location)) {
@@ -720,7 +728,7 @@
                                 <div class="company-location">${escapeHtml(locationText || 'Ubicación no especificada')}</div>
                             </div>
                         </div>
-                        <div class="product-title">${escapeHtml(p.title || p.titulo || 'Sin título')}</div>
+                        <div class="product-title">${escapeHtml(p.title || p.titulo || 'Sin título')} <span class="internship-position-status ${positionClosed ? 'closed' : 'open'}">${positionClosed ? 'Puesto cerrado' : 'Puesto abierto'}</span></div>
                         <div class="product-details internship-modal-details">
                             <div class="rating-summary"><span role="img" aria-label="${ratingStarCount} de 5 estrellas">${'★'.repeat(ratingStarCount)}${'☆'.repeat(5 - ratingStarCount)}</span> ${ratingAverage.toFixed(1)}/5 (${p.ratingCount || 0} reseñas)</div>
                             <section class="internship-section">
@@ -743,7 +751,7 @@
                                 </section>
                             </section>
                         </div>
-                        <button class="apply-button${canShowInternshipActions ? '' : ' role-action-hidden'}" id="modalApplyBtn" type="button">Postularme</button>
+                        ${positionClosed ? '<p class="apply-message">Este puesto está cerrado y ya no recibe postulaciones.</p>' : `<button class="apply-button${canShowInternshipActions ? '' : ' role-action-hidden'}" id="modalApplyBtn" type="button">Postularme</button>
                         <form class="apply-form${canShowInternshipActions ? '' : ' role-action-hidden'}" id="modalApplyForm">
                             <label>Link a tu CV</label>
                             <input name="cvUrl" type="url" placeholder="https://..." required>
@@ -753,7 +761,7 @@
                             <input name="contact" type="text" placeholder="Teléfono o email" required>
                             <button class="apply-button" type="submit" style="display:inline-block; margin-top: 10px;">Enviar postulación</button>
                             <div class="apply-message" id="modalApplyMessage"></div>
-                        </form>
+                        </form>`}
                     </div>
                 </div>
             `;
@@ -789,6 +797,8 @@
             closeBtn.addEventListener('click', () => modalOverlay.classList.remove('active'));
             if (canShowInternshipActions) {
                 saveBtn.addEventListener('click', () => toggleSavedInternship(p, saveBtn));
+            }
+            if (canShowInternshipActions && applyBtn && applyForm) {
                 applyBtn.addEventListener('click', () => {
                     if (!currentUser || !currentProfile || currentProfile.tipo !== 'pasante') {
                         applyMessage.textContent = 'Solo las cuentas de pasante pueden postularse.';
@@ -902,9 +912,11 @@
 
         // Cargar datos al iniciar
         document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('searchBar').value = new URLSearchParams(window.location.search).get('q') || '';
             firebase.auth().onAuthStateChanged(async user => {
                 currentUser = user;
                 await loadData();
+                filterCompanies();
             });
             document.getElementById('searchBar').addEventListener('input', filterCompanies);
         });

@@ -200,27 +200,6 @@
         .principal-search-action:hover, .principal-search-action[aria-expanded="true"] { background: rgba(66, 158, 166, .12); color: #258f91; }
         .principal-search-action svg { height: 20px; width: 20px; }
 
-        .principal-filter-panel { background: var(--card, #fff); border: 1px solid var(--line, #dce7e6); border-radius: 12px; box-shadow: 0 14px 34px rgba(23,50,77,.16); display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(180px, 1fr)); padding: 14px; position: absolute; right: 0; top: calc(100% + 9px); width: min(520px, calc(100vw - 112px)); z-index: 70; }
-        .principal-filter-panel[hidden] { display: none; }
-        .principal-filter-field { display: grid; gap: 6px; }
-        .principal-filter-field label { color: var(--muted, #617386); font-size: 12px; font-weight: 700; }
-        .principal-filter-field select { appearance: auto; background: var(--card, #fff); border: 1px solid var(--line, #dce7e6); border-radius: 8px; color: var(--ink, #17324d); cursor: pointer; height: 42px; padding: 0 10px; width: 100%; }
-        .principal-filter-field select:focus { border-color: #429ea6; box-shadow: 0 0 0 3px rgba(66, 158, 166, .14); outline: none; }
-        .principal-filter-field select option { background: var(--card, #fff); color: var(--ink, #17324d); }
-        .principal-clear-filters { background: transparent; border: 1px solid var(--line, #dce7e6); border-radius: 8px; color: var(--ink, #17324d); cursor: pointer; grid-column: 1 / -1; height: 42px; }
-        .principal-filter-field .dromos-select { position: relative; }
-        .principal-filter-field .dromos-select-native { position: absolute !important; height: 1px !important; opacity: 0 !important; pointer-events: none !important; width: 1px !important; }
-        .principal-filter-field .dromos-select-button { align-items: center; background: var(--card, #fff); border: 1px solid var(--line, #dce7e6); border-radius: 8px; color: var(--ink, #17324d); cursor: pointer; display: flex; font-size: 14px; height: 42px; justify-content: space-between; padding: 0 10px; text-align: left; width: 100%; }
-        .principal-filter-field .dromos-select-button::after { border-bottom: 2px solid var(--muted, #617386); border-right: 2px solid var(--muted, #617386); content: ''; height: 7px; transform: rotate(45deg) translateY(-2px); width: 7px; }
-        .principal-filter-field .dromos-select-button[aria-expanded="true"] { border-color: #429ea6; box-shadow: 0 0 0 3px rgba(66,158,166,.14); }
-        .principal-filter-field .dromos-select-menu { background: var(--card, #fff); border: 1px solid var(--line, #dce7e6); border-radius: 8px; box-shadow: 0 12px 30px rgba(23,50,77,.16); left: 0; list-style: none; margin: 6px 0 0; max-height: 220px; overflow-y: auto; padding: 4px; position: absolute; right: 0; top: 100%; z-index: 80; }
-        .principal-filter-field .dromos-select-menu[hidden] { display: none; }
-        .principal-filter-field .dromos-select-option { border-radius: 6px; color: var(--ink, #17324d); cursor: pointer; font-size: 14px; padding: 9px 10px; }
-        .principal-filter-field .dromos-select-option:hover, .principal-filter-field .dromos-select-option.active { background: rgba(66,158,166,.12); color: #258f91; }
-        html.theme-dark .principal-filter-panel, html.theme-dark .principal-filter-field .dromos-select-button, html.theme-dark .principal-filter-field .dromos-select-menu, html.theme-dark .principal-clear-filters { background: #1d282f; border-color: #35464e; color: #edf5f5; }
-        html.theme-dark .principal-filter-field .dromos-select-option { color: #edf5f5; }
-        html.theme-dark .principal-filter-field .dromos-select-option:hover, html.theme-dark .principal-filter-field .dromos-select-option.active { background: #244847; color: #9ce0d8; }
-
         .header-title {
             font-family: 'TwCenMTCondensedExtraBold';
             font-size: 48px;
@@ -457,6 +436,23 @@
             background: transparent;
         }
 
+        .gallery-media-backdrop {
+            display: none;
+        }
+
+        .product-card.expanded .gallery-media-backdrop {
+            display: block;
+            filter: blur(24px);
+            height: calc(100% + 48px);
+            inset: -24px;
+            object-fit: cover;
+            opacity: .7;
+            pointer-events: none;
+            position: absolute;
+            width: calc(100% + 48px);
+            z-index: 0;
+        }
+
         .product-card.expanded .product-content {
             grid-column: 2;
             grid-row: 1;
@@ -530,13 +526,16 @@
         }
 
         .product-card.expanded .product-gallery {
+            box-sizing: border-box;
             display: block;
             grid-column: 2;
             grid-row: 1;
             height: 100%;
             margin: 0;
             overflow: hidden;
+            padding: 0 8px;
             position: relative;
+            z-index: 1;
         }
 
         .product-card.expanded .gallery-slide {
@@ -549,28 +548,66 @@
         }
 
         .gallery-photo {
-            background: #EAF2F5;
-            border-radius: 8px;
-            display: block;
+            align-items: center;
+            background: transparent;
+            display: flex;
             height: 100%;
+            justify-content: center;
             min-height: 0;
-            overflow: hidden;
             position: relative;
             width: 100%;
         }
 
-        .gallery-photo img {
+        html.theme-dark .product-card.expanded .gallery-photo {
+            background: transparent !important;
+        }
+
+        .product-card.expanded .gallery-photo img {
             display: block;
-            height: 100%;
+            height: auto;
             max-height: 100%;
-            object-fit: cover;
-            width: 100%;
+            max-width: 100%;
+            object-fit: contain;
+            position: relative;
+            width: auto;
+            border-radius: 10px;
+            z-index: 1;
         }
 
         .gallery-slide img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
+            object-fit: contain;
+        }
+
+        .gallery-pagination {
+            align-items: center;
+            background: rgba(12, 24, 54, .38);
+            border-radius: 999px;
+            bottom: 14px;
+            display: flex;
+            gap: 7px;
+            left: 50%;
+            padding: 7px 10px;
+            position: absolute;
+            transform: translateX(-50%);
+            z-index: 3;
+        }
+
+        .gallery-pagination-dot {
+            background: rgba(255, 255, 255, .62);
+            border: 0;
+            border-radius: 999px;
+            cursor: pointer;
+            height: 7px;
+            margin: 0;
+            min-height: 0;
+            padding: 0;
+            transition: background-color .2s ease, width .2s ease;
+            width: 7px;
+        }
+
+        .gallery-pagination-dot.active {
+            background: #fff;
+            width: 19px;
         }
 
         .gallery-btn {
@@ -947,13 +984,6 @@
                 width: 100%;
             }
 
-            .principal-filter-panel {
-                grid-template-columns: 1fr;
-                left: 0;
-                right: auto;
-                width: 100%;
-            }
-
             .product-card.expanded {
                 top: 2vh;
                 left: 88px;
@@ -973,26 +1003,27 @@
             }
 
             .product-card.expanded .product-media {
+                aspect-ratio: 16 / 10;
                 height: auto;
-                overflow: visible;
-                padding: 0 0 10px;
+                min-height: 0;
+                overflow: hidden;
+                padding: 0;
             }
 
             .product-card.expanded .product-gallery.single-image {
-                height: auto;
+                height: 100%;
             }
 
             .product-card.expanded .product-gallery {
-                height: auto;
+                height: 100%;
             }
 
             .product-card.expanded .gallery-slide,
             .product-card.expanded .gallery-photo {
-                height: auto;
+                height: 100%;
             }
 
             .product-card.expanded .gallery-photo img {
-                aspect-ratio: 16 / 10;
                 height: auto;
             }
 
@@ -1060,6 +1091,21 @@
             height: 100%;
             margin-bottom: 0;
             aspect-ratio: 1 / 1;
+            border-radius: 0;
+        }
+
+        .product-card:not(.expanded) {
+            overflow: hidden;
+            padding: 0 0 20px;
+        }
+
+        .product-card:not(.expanded) .product-media {
+            margin-bottom: 7px;
+            border-radius: 0;
+        }
+
+        .product-card:not(.expanded) .product-content {
+            padding: 0 20px;
         }
 
         .product-title {
@@ -1168,6 +1214,7 @@
     <link rel="stylesheet" href="theme.css">
     <link rel="stylesheet" href="sidebar.css">
     <link rel="stylesheet" href="company-profile-modal.css">
+    <link rel="stylesheet" href="internship-filters.css">
 </head>
 
 <body class="page-with-sidebar">
@@ -1216,14 +1263,7 @@
                     </button>
                 </div>
             </form>
-            <section id="principalFilterPanel" class="principal-filter-panel" aria-label="Filtros de búsqueda" hidden>
-                <div class="principal-filter-field"><label for="principalRatingFilter">Cantidad de estrellas</label><select id="principalRatingFilter"><option value="0">Todas</option><option value="4">4 estrellas o más</option><option value="3">3 estrellas o más</option><option value="2">2 estrellas o más</option><option value="1">1 estrella o más</option></select></div>
-                <div class="principal-filter-field"><label for="principalLocationFilter">Ubicación</label><select id="principalLocationFilter"><option value="">Todas</option></select></div>
-                <div class="principal-filter-field"><label for="principalPaidFilter">Remuneración</label><select id="principalPaidFilter"><option value="">Todas</option><option value="paid">Paga</option><option value="unpaid">Sin especificar o no paga</option></select></div>
-                <div class="principal-filter-field"><label for="principalDateFilter">Fecha de creación</label><select id="principalDateFilter"><option value="newest">Más recientes</option><option value="oldest">Más antiguas</option></select></div>
-                <div class="principal-filter-field"><label for="principalSourceFilter">Tipo de publicación</label><select id="principalSourceFilter"><option value="">Todas</option><option value="oficial">Oficiales</option><option value="profesor">Subidas por profesores</option></select></div>
-                <button id="principalClearFilters" class="principal-clear-filters" type="button">Limpiar filtros</button>
-            </section>
+            <section id="principalFilterPanel" class="internship-filter-panel" aria-label="Filtros de búsqueda" hidden></section>
         </div>
 
         <!-- BANNER -->
@@ -1260,6 +1300,7 @@
     <script src="./firebase-config.js"></script>
     <script src="company-profile-modal.js"></script>
     <script src="sidebar-notifications.js"></script>
+    <script src="internship-filters.js"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
 
     <script>
@@ -1423,6 +1464,10 @@
         async function submitApplication(pasanta, form, message) {
             if (!currentUser || !currentProfile || currentProfile.tipo !== 'pasante') {
                 message.textContent = 'Solo las cuentas de pasante pueden postularse.';
+                return;
+            }
+            if (['cerrado', 'closed'].includes(String(pasanta.estadoPuesto || '').toLowerCase())) {
+                message.textContent = 'Este puesto está cerrado y ya no recibe postulaciones.';
                 return;
             }
             if (!pasanta.id || String(pasanta.id).startsWith('pasantia-')) {
@@ -1592,30 +1637,14 @@
             });
         }
 
-        function populatePrincipalLocations() {
-            const select = document.getElementById('principalLocationFilter');
-            if (!select || !Array.isArray(allInternships)) return;
-            const selected = select.value;
-            [...select.querySelectorAll('option:not([value=""]):not(:first-child)')].forEach(option => option.remove());
-            const values = [...new Set(allInternships.map(p => {
-                const location = p.location ?? p.ubicacion;
-                if (location && typeof location === 'object') return String(location.city || location.ciudad || location.address || location.direccion || '').trim();
-                return String(location || '').trim();
-            }).filter(Boolean))].sort((a, b) => a.localeCompare(b));
-            values.forEach(value => select.insertAdjacentHTML('beforeend', `<option value="${value.replace(/["&<>]/g, '')}">${value}</option>`));
-            select.value = selected;
-        }
-
         function openSearchResults() {
             const query = document.getElementById('searchBar').value.trim();
             const params = new URLSearchParams();
             if (query) params.set('q', query);
-            params.set('rating', document.getElementById('principalRatingFilter').value);
-            params.set('location', document.getElementById('principalLocationFilter').value);
-            params.set('paid', document.getElementById('principalPaidFilter').value);
-            params.set('date', document.getElementById('principalDateFilter').value);
-            params.set('source', document.getElementById('principalSourceFilter').value);
-            window.location.href = `buscar.html?${params.toString()}`;
+            DromosInternshipFilters.writeQuery(params, document.getElementById('principalFilterPanel'));
+            const isCompanySearch = DromosInternshipFilters.read(document.getElementById('principalFilterPanel')).type === 'empresa';
+            const destination = isCompanySearch ? 'Empresas.html' : 'Pasantías.html';
+            window.location.href = `${destination}?${params.toString()}`;
         }
 
         function updateSaveButton(button, isSaved) {
@@ -1671,6 +1700,22 @@
             list.forEach((p, index) => {
                 p = { ...p, id: String(p.id ?? `pasantia-${index + 1}`) };
                 const grid = (p.source === 'profesor' || p.tipoPublicacion === 'profesor') ? teacherGrid : officialGrid;
+                const isTeacherPost = p.source === 'profesor' || p.tipoPublicacion === 'profesor';
+                const openSlotsMatch = isTeacherPost ? null : [
+                    p.slotsDisponibles,
+                    p.puestosDisponibles,
+                    p.cantidadPasantes,
+                    p.vacancies
+                ].map(value => String(value ?? '').trim().match(/^(\d+)(?:\s+puestos?)?$/i)).find(Boolean);
+                const openSlots = openSlotsMatch ? Number.parseInt(openSlotsMatch[1], 10) : null;
+                const positionClosed = !isTeacherPost && (
+                    ['cerrado', 'closed'].includes(String(p.estadoPuesto || '').toLowerCase()) || openSlots === 0
+                );
+                const openSlotsLabel = positionClosed
+                    ? 'Puesto cerrado'
+                    : openSlots !== null
+                        ? `Quedan ${openSlots} puesto${openSlots === 1 ? '' : 's'}`
+                        : 'Puesto abierto';
                 const card = document.createElement('div');
                 card.className = 'product-card';
                 card.dataset.internshipId = String(p.id);
@@ -1704,6 +1749,11 @@
                     <button class="gallery-btn gallery-prev" type="button" aria-label="Foto anterior">&#10094;</button>
                     <button class="gallery-btn gallery-next" type="button" aria-label="Foto siguiente">&#10095;</button>
                 ` : '';
+                const galleryPagination = imageUrls.length > 1 ? `
+                    <div class="gallery-pagination" role="group" aria-label="Elegir foto">
+                        ${imageUrls.map((_, imageIndex) => `<button class="gallery-pagination-dot${imageIndex === 0 ? ' active' : ''}" type="button" data-index="${imageIndex}" aria-label="Mostrar foto ${imageIndex + 1}" aria-current="${imageIndex === 0 ? 'true' : 'false'}"></button>`).join('')}
+                    </div>
+                ` : '';
 
                 const internshipPay = p.paid === true || p.remunerada === true || p.remuneracion === 'Paga'
                     ? 'Paga'
@@ -1735,14 +1785,17 @@
                         <button class="detail-close" type="button" aria-label="Cerrar detalles">&times;</button>
                     <div class="product-media">
                         <img class="product-img${hasNoInternshipImage ? ' internship-image-placeholder' : ''}" src="${escapeHtml(imageSource)}" alt="${escapeHtml(p.title || 'Foto de pasantía')}">
+                        <img class="gallery-media-backdrop" src="${escapeHtml(imageSource)}" alt="" aria-hidden="true">
                         <div class="product-gallery${imageUrls.length === 1 || hasNoInternshipImage ? ' single-image' : ''}" aria-label="Fotos de la pasantía">${imageGallery}</div>
                         ${galleryControls}
+                        ${galleryPagination}
                         <button class="save-btn${savedInternshipIds.has(String(p.id)) ? ' saved' : ''}" type="button" aria-label="${savedInternshipIds.has(String(p.id)) ? 'Quitar de guardadas' : 'Guardar pasantía'}" title="${savedInternshipIds.has(String(p.id)) ? 'Quitar de guardadas' : 'Guardar pasantía'}"><i data-lucide="bookmark"></i></button>
                     </div>
                     <div class="product-content">
                         <div class="product-title-row">
                             <div class="product-title">${escapeHtml(p.title || 'Sin título')}</div>
-                            ${(p.source === 'profesor' || p.tipoPublicacion === 'profesor') ? '<div class="teacher-source-badge">Subida por profesor</div>' : ''}
+                            ${!isTeacherPost ? `<span class="internship-position-status ${positionClosed ? 'closed' : 'open'}">${escapeHtml(openSlotsLabel)}</span>` : ''}
+                            ${isTeacherPost ? '<div class="teacher-source-badge">Subida por profesor</div>' : ''}
                         </div>
                         <div class="company-heading">
                             ${(p.source === 'profesor' || p.tipoPublicacion === 'profesor')
@@ -1780,8 +1833,9 @@
                                 </section>`}
                             </section>
                         </div>
-                        ${(p.source === 'profesor' || p.tipoPublicacion === 'profesor') ? '' : '<button class="apply-button" type="button">Postularme</button>'}
-                        <form class="apply-form">
+                        ${(p.source === 'profesor' || p.tipoPublicacion === 'profesor' || positionClosed) ? '' : '<button class="apply-button" type="button">Postularme</button>'}
+                        ${positionClosed ? '<p class="apply-message">Este puesto está cerrado y ya no recibe postulaciones.</p>' : ''}
+                        ${positionClosed ? '' : `<form class="apply-form">
                             <label>Link a tu CV</label>
                             <input name="cvUrl" type="url" placeholder="https://..." required>
                             <label>¿Tenés alguna fecha específica para empezar? (opcional)</label>
@@ -1793,7 +1847,7 @@
                             <input name="contact" type="text" placeholder="Teléfono o email" required>
                             <button class="submit-button" type="submit">Enviar postulación</button>
                             <div class="apply-message"></div>
-                        </form>
+                        </form>`}
                     </div>
                     <div class="expanded-internship-actions">
                         <button class="save-btn${savedInternshipIds.has(String(p.id)) ? ' saved' : ''}" type="button" aria-label="${savedInternshipIds.has(String(p.id)) ? 'Quitar de guardadas' : 'Guardar pasantía'}" title="${savedInternshipIds.has(String(p.id)) ? 'Quitar de guardadas' : 'Guardar pasantía'}"><i data-lucide="bookmark"></i></button>
@@ -1808,7 +1862,7 @@
                 const applyForm = card.querySelector('.apply-form');
                 const applyMessage = card.querySelector('.apply-message');
                 const reviewsContainer = card.querySelector('.internship-reviews-list');
-                const dateInput = applyForm.querySelector('[name="fechaInicioDeseada"]');
+                const dateInput = applyForm?.querySelector('[name="fechaInicioDeseada"]');
                 if (dateInput) dateInput.min = todayDateInputValue();
                 expandedShareButton.addEventListener('click', async event => {
                     event.stopPropagation();
@@ -1842,21 +1896,38 @@
                 const slides = card.querySelectorAll('.gallery-slide');
                 const prevBtn = card.querySelector('.gallery-prev');
                 const nextBtn = card.querySelector('.gallery-next');
+                const galleryBackdrop = card.querySelector('.gallery-media-backdrop');
+                const paginationDots = card.querySelectorAll('.gallery-pagination-dot');
+
+                const showSlide = index => {
+                    slides[currentSlideIndex].classList.remove('active');
+                    currentSlideIndex = (index + slides.length) % slides.length;
+                    slides[currentSlideIndex].classList.add('active');
+                    const activeImage = slides[currentSlideIndex]?.querySelector('.gallery-photo img');
+                    if (activeImage && galleryBackdrop) galleryBackdrop.src = activeImage.src;
+                    paginationDots.forEach((dot, dotIndex) => {
+                        const isActive = dotIndex === currentSlideIndex;
+                        dot.classList.toggle('active', isActive);
+                        dot.setAttribute('aria-current', String(isActive));
+                    });
+                };
 
                 if (prevBtn && nextBtn) {
                     prevBtn.addEventListener('click', (e) => {
                         e.stopPropagation();
-                        slides[currentSlideIndex].classList.remove('active');
-                        currentSlideIndex = (currentSlideIndex - 1 + slides.length) % slides.length;
-                        slides[currentSlideIndex].classList.add('active');
+                        showSlide(currentSlideIndex - 1);
                     });
                     nextBtn.addEventListener('click', (e) => {
                         e.stopPropagation();
-                        slides[currentSlideIndex].classList.remove('active');
-                        currentSlideIndex = (currentSlideIndex + 1) % slides.length;
-                        slides[currentSlideIndex].classList.add('active');
+                        showSlide(currentSlideIndex + 1);
                     });
                 }
+                paginationDots.forEach(dot => {
+                    dot.addEventListener('click', event => {
+                        event.stopPropagation();
+                        showSlide(Number.parseInt(dot.dataset.index, 10));
+                    });
+                });
 
                 const closeDetails = () => {
                     card.classList.remove('expanded');
@@ -1966,6 +2037,9 @@
         });
 
         document.addEventListener('DOMContentLoaded', () => {
+            const principalFilterPanel = document.getElementById('principalFilterPanel');
+            const principalFilterButton = document.getElementById('principalFilterButton');
+            DromosInternshipFilters.mount(principalFilterPanel, allInternships);
             firebase.auth().onAuthStateChanged(async user => {
                 currentUser = user;
                 currentProfile = null;
@@ -1986,14 +2060,12 @@
                     }
                 }
                 await loadPasantias();
-                populatePrincipalLocations();
+                DromosInternshipFilters.updateOptions(document.getElementById('principalFilterPanel'), allInternships);
             });
             document.getElementById('searchForm').addEventListener('submit', event => {
                 event.preventDefault();
                 openSearchResults();
             });
-            const principalFilterButton = document.getElementById('principalFilterButton');
-            const principalFilterPanel = document.getElementById('principalFilterPanel');
             principalFilterButton.addEventListener('click', event => {
                 event.preventDefault();
                 event.stopPropagation();
@@ -2003,80 +2075,11 @@
                 principalFilterButton.setAttribute('aria-label', willOpen ? 'Cerrar filtros' : 'Abrir filtros');
             });
             document.addEventListener('click', event => {
-                if (!event.target.closest('.header-search-form') && !event.target.closest('.principal-filter-panel')) {
+                if (!event.target.closest('.header-search-form') && !event.target.closest('.internship-filter-panel')) {
                     principalFilterPanel.hidden = true;
                     principalFilterButton.setAttribute('aria-expanded', 'false');
                 }
             });
-            function setupPrincipalCustomSelect(select) {
-                if (!select || select.dataset.customized === 'true') return;
-                select.dataset.customized = 'true';
-                select.classList.add('dromos-select-native');
-                const wrapper = document.createElement('div');
-                wrapper.className = 'dromos-select';
-                select.parentNode.insertBefore(wrapper, select);
-                wrapper.appendChild(select);
-                const button = document.createElement('button');
-                button.type = 'button';
-                button.className = 'dromos-select-button';
-                button.setAttribute('aria-haspopup', 'listbox');
-                button.setAttribute('aria-expanded', 'false');
-                const menu = document.createElement('ul');
-                menu.className = 'dromos-select-menu';
-                menu.setAttribute('role', 'listbox');
-                menu.hidden = true;
-                const syncButton = () => {
-                    const selected = select.options[select.selectedIndex];
-                    button.textContent = selected ? selected.textContent : 'Todas';
-                };
-                const closeMenu = () => { menu.hidden = true; button.setAttribute('aria-expanded', 'false'); };
-                [...select.options].forEach(option => {
-                    const item = document.createElement('li');
-                    item.className = 'dromos-select-option' + (option.selected ? ' active' : '');
-                    item.setAttribute('role', 'option');
-                    item.dataset.value = option.value;
-                    item.textContent = option.textContent;
-                    item.addEventListener('click', () => {
-                        select.value = option.value;
-                        menu.querySelectorAll('.dromos-select-option').forEach(child => child.classList.remove('active'));
-                        item.classList.add('active');
-                        syncButton();
-                        closeMenu();
-                        select.dispatchEvent(new Event('change', { bubbles: true }));
-                    });
-                    menu.appendChild(item);
-                });
-                button.addEventListener('click', event => {
-                    event.preventDefault();
-                    event.stopPropagation();
-                    const willOpen = menu.hidden;
-                    document.querySelectorAll('.principal-filter-panel .dromos-select-menu').forEach(other => { if (other !== menu) other.hidden = true; });
-                    document.querySelectorAll('.principal-filter-panel .dromos-select-button').forEach(other => { if (other !== button) other.setAttribute('aria-expanded', 'false'); });
-                    menu.hidden = !willOpen;
-                    button.setAttribute('aria-expanded', String(willOpen));
-                });
-                document.addEventListener('click', event => { if (!wrapper.contains(event.target)) closeMenu(); });
-                syncButton();
-                wrapper.appendChild(button);
-                wrapper.appendChild(menu);
-            }
-
-            ['principalRatingFilter', 'principalLocationFilter', 'principalPaidFilter', 'principalDateFilter', 'principalSourceFilter'].forEach(id => setupPrincipalCustomSelect(document.getElementById(id)));
-
-            document.getElementById('principalClearFilters').addEventListener('click', () => {
-                document.getElementById('principalRatingFilter').value = '0';
-                document.getElementById('principalLocationFilter').value = '';
-                document.getElementById('principalPaidFilter').value = '';
-                document.getElementById('principalDateFilter').value = 'newest';
-                document.getElementById('principalSourceFilter').value = '';
-                ['principalRatingFilter', 'principalLocationFilter', 'principalPaidFilter', 'principalDateFilter', 'principalSourceFilter'].forEach(id => {
-                    const select = document.getElementById(id);
-                    const button = select.closest('.dromos-select')?.querySelector('.dromos-select-button');
-                    if (button) button.textContent = select.options[select.selectedIndex]?.textContent || 'Todas';
-                });
-            });
-
-            populatePrincipalLocations();
         });
 
         if (window.lucide) lucide.createIcons();

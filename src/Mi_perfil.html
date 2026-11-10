@@ -362,6 +362,50 @@
         .field { display: flex; flex-direction: column; gap: 8px; }
         .field.full { grid-column: 1 / -1; }
         .field-hint { color: var(--muted); font-size: 12px; line-height: 1.4; margin: -2px 0 0; }
+        .schedule-days { display: flex; flex-wrap: wrap; gap: 8px; }
+        .schedule-day { align-items: center; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; color: var(--ink); cursor: pointer; display: inline-flex; font-size: 13px; gap: 6px; padding: 8px 10px; }
+        .schedule-day input { accent-color: var(--teal); margin: 0; width: auto; }
+        .schedule-times { display: grid; gap: 14px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .schedule-flexible { align-items: center; color: var(--ink); display: flex; flex-direction: row; font-weight: 400; gap: 8px; }
+        .schedule-flexible input { accent-color: var(--teal); width: auto; }
+        .internship-status { border-radius: 999px; display: inline-block; font-size: 12px; font-weight: 700; padding: 5px 10px; }
+        .internship-status {
+            background: #edf4f6;
+            border: 1px solid #dfe8ea;
+            border-radius: 999px;
+            color: #395f71;
+            display: inline-flex;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: .01em;
+            padding: 5px 9px;
+            white-space: nowrap;
+        }
+        .internship-status.open {
+            background: #ebf9f4;
+            border-color: #cfe9dc;
+            color: #145f4d;
+        }
+        .internship-status.closed {
+            background: #fff0f0;
+            border-color: #f1d0d0;
+            color: #8e3d3d;
+        }
+        [data-theme="dark"] .internship-status {
+            background: #1b2f36;
+            border-color: #32505b;
+            color: #d9f0f7;
+        }
+        [data-theme="dark"] .internship-status.open {
+            background: #123a32;
+            border-color: #2b5d54;
+            color: #a7efd0;
+        }
+        [data-theme="dark"] .internship-status.closed {
+            background: #3a2426;
+            border-color: #5e3b3d;
+            color: #ffb2b2;
+        }
         input[readonly] { background: var(--paper); color: var(--muted); cursor: not-allowed; }
         label { color: var(--ink); font-size: 13px; font-weight: 700; }
         input, select, textarea { background: var(--card); border: 1px solid #b9cece; border-radius: 9px; color: var(--ink); font: inherit; padding: 11px 12px; width: 100%; }
@@ -834,10 +878,31 @@
                         <div class="field full"><label for="internshipTitle">Título</label><input id="internshipTitle" required></div>
                         <div class="field full"><label for="internshipCompany">Empresa u organización</label><input id="internshipCompany" placeholder="Ej: Empresa, institución o organización"></div>
                         <div class="field"><label for="internshipVacancies">Pasantes que suelen tomar</label><select id="internshipVacancies"><option value="">No especificado</option><option>1 a 2</option><option>3 a 5</option><option>Más de 5</option><option>A confirmar</option></select></div>
+                        <div class="field"><label for="internshipOpenSlots">Puestos abiertos</label><input id="internshipOpenSlots" type="number" min="1" max="50" value="1" required></div>
                         <div class="field"><label for="internshipContact">Contacto directo</label><input id="internshipContact" type="text" placeholder="Correo, teléfono o responsable"></div>
                         <div class="field full"><label for="internshipWebsite">Página web de la empresa</label><input id="internshipWebsite" type="url" placeholder="https://..."></div>
                         <div class="field"><label for="internshipDuration">Duración de la pasantía</label><select id="internshipDuration" required><option value="">Seleccioná una duración</option><option>1 semana</option><option>2 semanas</option><option>3 semanas</option><option>1 mes</option><option>2 meses</option><option>3 meses</option><option>4 meses</option><option>5 meses</option><option>6 meses</option></select></div>
-                        <div class="field"><label for="internshipSchedule">Horario</label><input id="internshipSchedule" placeholder="Ej: Lun a vie, 9 a 13 h" required></div>
+                        <div class="field full">
+                            <label>Horario</label>
+                            <div class="schedule-days" aria-label="Días de la semana">
+                                <label class="schedule-day"><input type="checkbox" name="scheduleDay" value="Lunes">Lun</label>
+                                <label class="schedule-day"><input type="checkbox" name="scheduleDay" value="Martes">Mar</label>
+                                <label class="schedule-day"><input type="checkbox" name="scheduleDay" value="Miércoles">Mié</label>
+                                <label class="schedule-day"><input type="checkbox" name="scheduleDay" value="Jueves">Jue</label>
+                                <label class="schedule-day"><input type="checkbox" name="scheduleDay" value="Viernes">Vie</label>
+                                <label class="schedule-day"><input type="checkbox" name="scheduleDay" value="Sábado">Sáb</label>
+                                <label class="schedule-day"><input type="checkbox" name="scheduleDay" value="Domingo">Dom</label>
+                            </div>
+                            <div class="schedule-times">
+                                <div class="field"><label for="internshipScheduleStart">Desde</label><input id="internshipScheduleStart" type="time"></div>
+                                <div class="field"><label for="internshipScheduleEnd">Hasta</label><input id="internshipScheduleEnd" type="time"></div>
+                            </div>
+                            <label class="schedule-flexible"><input id="internshipScheduleFlexible" type="checkbox"> Horario a convenir</label>
+                            <label for="internshipScheduleNotes">Aclaraciones del horario</label>
+                            <textarea id="internshipScheduleNotes" placeholder="Ej: turnos rotativos o disponibilidad especial"></textarea>
+                            <p class="field-hint" id="internshipScheduleHint">Seleccioná los días y el horario. También podés indicar que es a convenir.</p>
+                        </div>
+                        <div class="field"><label for="internshipPositionStatus">Estado del puesto</label><select id="internshipPositionStatus" required><option value="abierto">Abierto</option><option value="cerrado">Cerrado</option></select></div>
                         <div class="field"><label for="internshipLocation">Ubicación</label><input id="internshipLocation" required></div>
                         <div class="field"><label for="internshipPaid">Remuneración</label><select id="internshipPaid" required><option value="">Seleccioná una opción</option><option value="Paga">Paga</option><option value="No paga">No paga</option></select></div>
                         <div class="field full"><label for="internshipDescription">Descripción detallada</label><textarea id="internshipDescription" required></textarea></div>
@@ -1811,10 +1876,13 @@
 
         function resetInternshipForm() {
             get('internshipForm').reset();
+            get('internshipOpenSlots').value = '1';
+            updateScheduleControls();
             ['internshipCompany', 'internshipVacancies', 'internshipContact', 'internshipWebsite'].forEach(id => {
                 const field = get(id)?.closest('.field');
                 if (field) field.classList.toggle('hidden', currentRole !== 'profesor');
             });
+            get('internshipOpenSlots').closest('.field').classList.remove('hidden');
             get('internshipCompany').required = currentRole === 'profesor';
             get('internshipId').value = '';
             get('internshipMessage').textContent = '';
@@ -1825,23 +1893,109 @@
             get('internshipForm').classList.add('hidden');
         }
 
+        function setInternshipScheduleFields(data) {
+            const form = get('internshipForm');
+            form.querySelectorAll('[name="scheduleDay"]').forEach(input => {
+                input.checked = Array.isArray(data.scheduleDays) && data.scheduleDays.includes(input.value);
+            });
+            get('internshipScheduleStart').value = data.scheduleStart || '';
+            get('internshipScheduleEnd').value = data.scheduleEnd || '';
+            get('internshipScheduleFlexible').checked = data.scheduleFlexible === true;
+            get('internshipScheduleNotes').value = data.scheduleNotes ||
+                (!data.scheduleDays?.length && !data.scheduleFlexible ? data.schedule || data.horario || '' : '');
+            const openSlots = Number.parseInt(String(data.slotsDisponibles ?? data.puestosDisponibles ?? data.cantidadPasantes ?? data.vacancies ?? '1'), 10);
+            get('internshipOpenSlots').value = Number.isFinite(openSlots) && openSlots > 0 ? String(openSlots) : '1';
+            get('internshipPositionStatus').value = data.estadoPuesto === 'cerrado' ? 'cerrado' : 'abierto';
+            updateScheduleControls();
+        }
+
+        function updateScheduleControls() {
+            const flexible = get('internshipScheduleFlexible').checked;
+            get('internshipScheduleStart').disabled = flexible;
+            get('internshipScheduleEnd').disabled = flexible;
+            get('internshipForm').querySelectorAll('[name="scheduleDay"]').forEach(input => {
+                input.disabled = flexible;
+            });
+        }
+
+        function formatScheduleDays(days) {
+            const weekdays = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'];
+            if (weekdays.every((day, index) => days[index] === day) && days.length === weekdays.length) {
+                return 'Lunes a viernes';
+            }
+            if (days.length === 2) return `${days[0]} y ${days[1]}`;
+            if (days.length > 2) return `${days.slice(0, -1).join(', ')} y ${days[days.length - 1]}`;
+            return days[0] || '';
+        }
+
+        function readInternshipSchedule() {
+            const scheduleDays = [...get('internshipForm').querySelectorAll('[name="scheduleDay"]:checked')]
+                .map(input => input.value);
+            const scheduleStart = valueOf('internshipScheduleStart');
+            const scheduleEnd = valueOf('internshipScheduleEnd');
+            const scheduleFlexible = get('internshipScheduleFlexible').checked;
+            const scheduleNotes = valueOf('internshipScheduleNotes');
+            const hasDaysOrTime = scheduleDays.length > 0 || scheduleStart || scheduleEnd;
+
+            if (scheduleFlexible) {
+                return {
+                    schedule: ['Horario a convenir', scheduleNotes].filter(Boolean).join('. '),
+                    scheduleDays: [],
+                    scheduleStart: '',
+                    scheduleEnd: '',
+                    scheduleFlexible: true,
+                    scheduleNotes
+                };
+            }
+            if (hasDaysOrTime && (!scheduleDays.length || !scheduleStart || !scheduleEnd)) {
+                throw new Error('Completá los días y las horas de inicio y finalización.');
+            }
+            if (scheduleStart && scheduleEnd && scheduleStart >= scheduleEnd) {
+                throw new Error('La hora de finalización debe ser posterior a la de inicio.');
+            }
+            if (!hasDaysOrTime && !scheduleNotes) {
+                throw new Error('Indicá los días y el horario, o seleccioná “Horario a convenir”.');
+            }
+
+            const schedule = hasDaysOrTime
+                ? `${formatScheduleDays(scheduleDays)} · ${scheduleStart} a ${scheduleEnd} h`
+                : scheduleNotes;
+            return {
+                schedule: [schedule, scheduleNotes && hasDaysOrTime ? scheduleNotes : ''].filter(Boolean).join('. '),
+                scheduleDays,
+                scheduleStart,
+                scheduleEnd,
+                scheduleFlexible: false,
+                scheduleNotes
+            };
+        }
+
         function renderInternships() {
             const list = get('internshipList');
             if (!internshipDocuments.length) {
                 list.innerHTML = '<div class="empty">Todavía no publicaste pasantías.</div>';
                 return;
             }
-            list.innerHTML = internshipDocuments.map(({ id, data }) => `
+            list.innerHTML = internshipDocuments.map(({ id, data }) => {
+                const slots = Number.parseInt(String(data.slotsDisponibles ?? data.puestosDisponibles ?? data.cantidadPasantes ?? data.vacancies ?? '0'), 10);
+                const openSlots = Number.isFinite(slots) ? slots : 0;
+                const statusText = data.estadoPuesto === 'cerrado' || openSlots <= 0 ? 'Puesto cerrado' : 'Puesto abierto';
+                const slotsText = data.estadoPuesto === 'cerrado' || openSlots <= 0
+                    ? 'Sin puestos disponibles'
+                    : `${openSlots} puesto${openSlots === 1 ? '' : 's'} disponible${openSlots === 1 ? '' : 's'}`;
+                return `
                 <article class="internship">
                     ${data.source === 'profesor' ? '<p class="teacher-source-badge">Subida por profesor</p>' : ''}
                     <h3>${escapeHtml(data.title || 'Sin título')}</h3>
-                    ${data.source === 'profesor' ? `<p><strong>Empresa u organización:</strong> ${escapeHtml(data.company || data.empresa || 'No especificada')}</p><p><strong>Pasantes que suelen tomar:</strong> ${escapeHtml(data.vacancies || data.cantidadPasantes || 'No especificado')}</p><p><strong>Contacto:</strong> ${escapeHtml(data.contact || data.contacto || 'No especificado')}</p>${data.website || data.sitioWeb || data.web ? `<p><strong>Web:</strong> ${escapeHtml(data.website || data.sitioWeb || data.web)}</p>` : ''}` : ''}
+                    <span class="internship-status ${data.estadoPuesto === 'cerrado' || openSlots <= 0 ? 'closed' : 'open'}">${statusText}</span>
+                    ${data.source === 'profesor' ? `<p><strong>Empresa u organización:</strong> ${escapeHtml(data.company || data.empresa || 'No especificada')}</p><p><strong>Pasantes que suelen tomar:</strong> ${escapeHtml(data.vacancies || data.cantidadPasantes || 'No especificado')}</p><p><strong>Puestos abiertos:</strong> ${escapeHtml(slotsText)}</p><p><strong>Contacto:</strong> ${escapeHtml(data.contact || data.contacto || 'No especificado')}</p>${data.website || data.sitioWeb || data.web ? `<p><strong>Web:</strong> ${escapeHtml(data.website || data.sitioWeb || data.web)}</p>` : ''}` : ''}
                     <p><strong>${escapeHtml(data.duration || data.duracion || 'Sin duración')}</strong> · ${escapeHtml(data.schedule || data.horario || 'Sin horario')} · ${escapeHtml(data.location || 'Sin ubicación')}</p>
                     <p>${escapeHtml(data.remuneracion || 'Remuneración no especificada')}</p>
                     <p class="internship-description-text">${escapeHtml(data.detailedDescription || data.description || 'Sin descripción')}</p>
                     <div class="internship-actions"><button class="secondary" type="button" data-edit="${escapeHtml(id)}">Editar</button>${data.source === 'profesor' ? '' : `<button class="secondary" type="button" data-notify-open-spots="${escapeHtml(id)}">Avisar nuevos lugares</button>`}<button class="danger" type="button" data-delete="${escapeHtml(id)}">Eliminar</button></div>
                 </article>
-            `).join('');
+            `;
+            }).join('');
         }
 
         function todayDateInputValue() {
@@ -2322,6 +2476,25 @@
                         .collection('notificaciones').doc();
                     if (action === 'accept') {
                         if (status !== 'propuesta') throw new Error('Esta propuesta ya no está disponible.');
+                        const internshipRef = data.pasantiaId ? firebase.firestore().collection('pasantias').doc(data.pasantiaId) : null;
+                        if (internshipRef) {
+                            const internship = await transaction.get(internshipRef);
+                            if (internship.exists) {
+                                const internshipData = internship.data() || {};
+                                const currentSlots = normalizeOpenSlots(internshipData.slotsDisponibles ?? internshipData.puestosDisponibles ?? internshipData.cantidadPasantes ?? internshipData.vacancies ?? 1);
+                                if (currentSlots <= 0) {
+                                    throw new Error('No quedan puestos abiertos en esta pasantía.');
+                                }
+                                const nextSlots = Math.max(0, currentSlots - 1);
+                                transaction.update(internshipRef, {
+                                    slotsDisponibles: nextSlots,
+                                    puestosDisponibles: nextSlots,
+                                    cantidadPasantes: nextSlots,
+                                    vacancies: nextSlots > 0 ? `${nextSlots} puesto${nextSlots === 1 ? '' : 's'}` : 'Sin puestos disponibles',
+                                    estadoPuesto: nextSlots > 0 ? 'abierto' : 'cerrado'
+                                });
+                            }
+                        }
                         transaction.update(applicationRef, {
                             estado: 'aceptada',
                             fechaConfirmacion: firebase.firestore.FieldValue.serverTimestamp(),
@@ -2414,7 +2587,7 @@
             get('internshipContact').value = data.contact || data.contacto || '';
             get('internshipWebsite').value = data.website || data.sitioWeb || data.web || '';
             get('internshipDuration').value = data.duration || data.duracion || '';
-            get('internshipSchedule').value = data.schedule || data.horario || '';
+            setInternshipScheduleFields(data);
             get('internshipLocation').value = data.location || '';
             get('internshipPaid').value = data.remuneracion || '';
             get('internshipDescription').value = data.detailedDescription || data.description || '';
@@ -2425,17 +2598,42 @@
             get('internshipTitle').focus();
         }
 
+        function normalizeOpenSlots(value) {
+            const raw = String(value ?? '').trim();
+            if (!raw) return 1;
+            const direct = Number.parseInt(raw, 10);
+            if (Number.isFinite(direct) && direct >= 0) return Math.max(0, direct);
+            const matches = raw.match(/(\d+)/g);
+            if (matches && matches.length) {
+                return Math.max(0, Number.parseInt(matches[matches.length - 1], 10));
+            }
+            return 1;
+        }
+
         async function saveInternship(event) {
             event.preventDefault();
+            let scheduleData;
+            try {
+                scheduleData = readInternshipSchedule();
+            } catch (error) {
+                showMessage(get('internshipMessage'), error.message, 'error');
+                return;
+            }
+            const inputSlots = Number.parseInt(String(valueOf('internshipOpenSlots') || ''), 10);
+            const openSlots = Number.isFinite(inputSlots) && inputSlots > 0 ? inputSlots : 1;
             const data = {
                 title: valueOf('internshipTitle'),
                 company: (currentRole === 'profesor' ? valueOf('internshipCompany') : get('profile-nombre').value.trim()) || (currentRole === 'profesor' ? 'Organización no especificada' : get('profile-nombre').value.trim()),
-                vacancies: valueOf('internshipVacancies'),
+                vacancies: valueOf('internshipVacancies') || `${openSlots} puesto${openSlots === 1 ? '' : 's'}`,
+                slotsDisponibles: openSlots,
+                puestosDisponibles: openSlots,
+                cantidadPasantes: openSlots,
                 contact: valueOf('internshipContact'),
                 website: valueOf('internshipWebsite'),
                 duration: valueOf('internshipDuration'),
-                schedule: valueOf('internshipSchedule'),
+                ...scheduleData,
                 location: valueOf('internshipLocation'),
+                estadoPuesto: get('internshipPositionStatus').value === 'cerrado' || openSlots <= 0 ? 'cerrado' : 'abierto',
                 remuneracion: get('internshipPaid').value,
                 detailedDescription: valueOf('internshipDescription'),
                 description: valueOf('internshipDescription'),
@@ -3297,6 +3495,7 @@
             get('internshipForm').classList.remove('hidden');
         });
 
+        get('internshipScheduleFlexible').addEventListener('change', updateScheduleControls);
         get('cancelInternshipButton').addEventListener('click', resetInternshipForm);
         get('internshipForm').addEventListener('submit', saveInternship);
         
