@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todas las notificaciones - Dromos</title>
+    <script>if (localStorage.getItem('dromos-theme') === 'dark') document.documentElement.classList.add('theme-dark');</script>
+    <style>
+        @font-face {
+            font-family: 'TwCenMTCondensedExtraBold';
+            src: url('fonts/TwCenMtCondensedExtraBold.ttf') format('truetype');
+            font-weight: bold;
+        }
+
+        :root {
+            --ink: #17324d;
+            --muted: #617386;
+            --paper: #f5f8f7;
+            --card: #ffffff;
+            --teal: #258f91;
+            --blue: #2a53b9;
+            --line: #dce7e6;
+        }
+
+        html.theme-dark {
+            --ink: #edf5f5;
+            --muted: #a9bec3;
+            --paper: #12191f;
+            --card: #1d282f;
+            --teal: #67c8c1;
+            --blue: #67c8c1;
+            --line: #35464e;
+        }
+
+        * { box-sizing: border-box; }
+        
+        body { 
+            background: var(--paper); 
+            color: var(--ink); 
+            font-family: Arial, sans-serif; 
+            margin: 0; 
+            display: flex;
+            overflow-x: hidden;
+        }
+        
+        main { 
+            flex: 1;
+            padding: 30px 30px 30px 16px;
+            margin-left: 76px;
+            width: calc(100vw - 76px);
+            min-width: 0;
+        }
+
+        h1 { 
+            color: var(--blue); 
+            font-family: 'TwCenMTCondensedExtraBold', Arial, sans-serif; 
+            font-size: clamp(36px, 5vw, 54px); 
+            margin: 0 0 24px 0; 
+        }
+
+        .notifications-list { 
+            display: grid; 
+            gap: 16px; 
+            max-width: 900px; 
+            margin-left: 0; 
+        }
+
+        .notification-card { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--blue); border-radius: 12px; box-shadow: 0 10px 26px rgba(12, 24, 54, .09); padding: 18px 22px; display: flex; flex-direction: column; gap: 8px; }
+        .notification-card.unread { border-left-color: var(--teal); background: color-mix(in srgb, var(--card) 96%, var(--teal)); }
+        .notification-card p { color: var(--ink); font-size: 15px; margin: 0; line-height: 1.5; }
+        .notification-card time { color: var(--muted); font-size: 12px; font-weight: 700; }
+        .status, .empty-state { background: var(--card); border: 1px solid var(--line); border-radius: 10px; color: var(--muted); padding: 20px; text-align: center; max-width: 900px; }
+        .status a, .empty-state a { color: var(--blue); font-weight: 700; }
+    </style>
+    <link rel="stylesheet" href="theme.css">
+    <link rel="stylesheet" href="sidebar.css">
+</head>
+<body class="page-with-sidebar">
+    <nav class="sidebar global-sidebar" aria-label="Navegación principal">
+        <a class="menu-item" href="principal.html" aria-label="Inicio" title="Inicio">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7"></path><path d="M5 9v11h14V9"></path><path d="M9 20v-7h6v7"></path></svg><span class="sr-only">Inicio</span>
+        </a>
+        <a class="menu-item" href="Mi_perfil.html" aria-label="Mi perfil" title="Mi perfil">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M5 21a7 7 0 0 1 14 0"></path></svg><span class="sr-only">Mi perfil</span>
+        </a>
+        <a class="menu-item" href="guardados.html" aria-label="Pasantías guardadas" title="Pasantías guardadas">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4.75A1.75 1.75 0 0 1 7.75 3h8.5A1.75 1.75 0 0 1 18 4.75V21l-6-4-6 4z"></path></svg><span class="sr-only">Pasantías guardadas</span>
+        </a>
+        <button class="menu-item notification-menu-item" id="notificationMenuItem" type="button" aria-label="Notificaciones" title="Notificaciones" aria-expanded="false" aria-controls="notificationPopover">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path><path d="M10 21h4"></path></svg><span class="sr-only">Notificaciones</span>
+            <span class="notification-count" id="notificationCount" hidden></span>
+        </button>
+        <section class="notification-popover" id="notificationPopover" aria-label="Notificaciones" hidden>
+            <div class="notification-popover-header">
+                <h2>Notificaciones</h2>
+                <button class="notification-popover-close" id="closeNotificationPopover" type="button" aria-label="Cerrar notificaciones">&times;</button>
+            </div>
+            <div class="notification-items" id="notificationItems" aria-live="polite">
+                <p class="notification-loading">Iniciá sesión para ver tus notificaciones.</p>
+            </div>
+            <div class="notification-footer" id="notificationFooter" style="padding: 10px 16px; border-top: 1px solid var(--line); text-align: center;" hidden>
+                <a href="notificaciones.html" style="color: var(--blue); font-weight: 700; text-decoration: none; font-size: 14px;">Ver todas las notificaciones</a>
+            </div>
+        </section>
+    </nav>
+    <main>
+        <h1>Todas tus notificaciones</h1>
+        <p class="status" id="notifStatus" role="status" aria-live="polite">Cargando tus notificaciones...</p>
+        <section id="notificationsContainer" class="notifications-list" aria-label="Lista completa de notificaciones" hidden></section>
+    </main>
+
+    <script src="https://www.gstatic.com/firebasejs/13.0.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/13.0.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore-compat.js"></script>
+    <script src="./firebase-config.js"></script>
+    <script src="sidebar-notifications.js"></script>
+    <script src="theme.js"></script>
+    <script>
+        const notifStatus = document.getElementById('notifStatus');
+        const notificationsContainer = document.getElementById('notificationsContainer');
+
+        function escapeHtml(value) {
+            return String(value ?? '').replace(/[&<>"']/g, character => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            })[character]);
+        }
+
+        function formatDate(value) {
+            const date = value && typeof value.toDate === 'function' ? value.toDate() : null;
+            return date && !Number.isNaN(date.getTime())
+                ? date.toLocaleString('es-AR', { dateStyle: 'full', timeStyle: 'short' })
+                : '';
+        }
+
+        firebase.auth().onAuthStateChanged(async user => {
+            if (!user) {
+                notifStatus.className = 'empty-state';
+                notifStatus.innerHTML = 'Iniciá sesión para ver tus notificaciones. <a href="iniciosesion.html">Iniciar sesión</a>';
+                return;
+            }
+
+            try {
+                const db = firebase.firestore();
+                let roleCollection = 'pasantes';
+                const teacherCheck = await db.collection('profesores').doc(user.uid).get();
+                if (teacherCheck.exists) {
+                    roleCollection = 'profesores';
+                } else {
+                    const companyCheck = await db.collection('empresas').doc(user.uid).get();
+                    if (companyCheck.exists) roleCollection = 'empresas';
+                }
+
+                const snapshot = await db.collection(roleCollection).doc(user.uid).collection('notificaciones').get();
+                const items = snapshot.docs.map(doc => ({ id: doc.id, data: doc.data() }))
+                    .sort((a, b) => (b.data.fecha?.toDate?.().getTime?.() || 0) - (a.data.fecha?.toDate?.().getTime?.() || 0));
+
+                if (!items.length) {
+                    notifStatus.hidden = true;
+                    notificationsContainer.hidden = true;
+                    const empty = document.createElement('p');
+                    empty.className = 'empty-state';
+                    empty.textContent = 'No tenés ninguna notificación registrada.';
+                    mainEl = document.querySelector('main');
+                    mainEl.appendChild(empty);
+                    return;
+                }
+
+                notifStatus.hidden = true;
+                notificationsContainer.hidden = false;
+                notificationsContainer.innerHTML = items.map(({ data }) => `
+                    <article class="notification-card ${data.leida === true ? '' : 'unread'}">
+                        <p>${escapeHtml(data.mensaje || 'Actualización en Dromos')}</p>
+                        ${formatDate(data.fecha) ? `<time>${escapeHtml(formatDate(data.fecha))}</time>` : ''}
+                    </article>
+                `).join('');
+            } catch (error) {
+                console.error('Error cargando todas las notificaciones:', error);
+                notifStatus.className = 'status';
+                notifStatus.textContent = 'No se pudieron cargar tus notificaciones.';
+            }
+        });
+    </script>
+</body>
+</html>
