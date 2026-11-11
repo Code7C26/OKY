@@ -19,6 +19,11 @@
             font-family: Arial, sans-serif;
             display: flex;
             overflow-x: hidden;
+            box-sizing: border-box;
+        }
+
+        *, *:before, *:after {
+            box-sizing: inherit;
         }
 
         /* SIDEBAR */
@@ -146,6 +151,8 @@
             flex: 1;
             padding: 30px;
             margin-left: 76px;
+            width: calc(100vw - 76px);
+            min-width: 0;
         }
 
         /* HEADER CON BUSCADOR */
@@ -228,6 +235,7 @@
         .teacher-internships-section { margin-top: 34px; }
         .teacher-internships-note { color: #617386; font-size: 14px; margin: -8px 0 18px; }
         html.theme-dark .teacher-internships-note { color: #b5c7cb; }
+<<<<<<< Updated upstream
         .product-title-row { align-items: flex-start; display: flex; gap: 10px; justify-content: space-between; min-height: 58px; }
         .product-title-row .product-title {
             display: -webkit-box;
@@ -239,6 +247,31 @@
             overflow-wrap: anywhere;
         }
         .teacher-source-badge { background: #fff0d5; border: 1px solid #e4b45d; border-radius: 999px; color: #7a5200; display: inline-flex; flex: 0 0 auto; font-size: 12px; font-weight: 700; margin: 4px 0 0; padding: 5px 9px; white-space: nowrap; }
+=======
+        
+        /* Mayor separación vertical entre el badge de profesor y el título */
+        .product-title-row { 
+            display: flex; 
+            flex-direction: column; 
+            gap: 14px; 
+            margin-bottom: 16px; 
+        }
+        .product-title-row .product-title { 
+            margin: 0; 
+        }
+        .teacher-source-badge { 
+            background: #fff0d5; 
+            border: 1px solid #e4b45d; 
+            border-radius: 999px; 
+            color: #7a5200; 
+            display: inline-flex; 
+            align-self: flex-start;
+            font-size: 11px; 
+            font-weight: 700; 
+            padding: 4px 10px; 
+            white-space: nowrap; 
+        }
+>>>>>>> Stashed changes
         html.theme-dark .teacher-source-badge { background: #4a3a20; border-color: #9d7942; color: #ffd98a; }
 
         .carousel img {
@@ -276,14 +309,35 @@
             display: block;
         }
 
-        /* GRID DE PRODUCTOS */
-        .product-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-            gap: 25px;
+        /* CONTENEDOR TIPO CARRIL HORIZONTAL */
+        .internship-section-home {
+            position: relative;
+            margin-bottom: 34px;
         }
 
-        .product-card {
+        .product-grid-container {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .product-grid {
+            display: flex;
+            gap: 25px;
+            overflow-x: auto;
+            scroll-behavior: smooth;
+            scrollbar-width: none; /* Oculta barra en Firefox */
+            padding: 10px 4px 15px;
+            width: 100%;
+        }
+
+        .product-grid::-webkit-scrollbar {
+            display: none; /* Oculta barra en Chrome/Safari */
+        }
+
+        .product-card, .internship-skeleton-card {
+            flex: 0 0 270px;
+            width: 270px;
             background-color: white;
             border-radius: 15px;
             padding: 20px;
@@ -293,12 +347,42 @@
             position: relative;
         }
 
-        .internship-skeleton-card {
-            background: #fff;
-            border-radius: 15px;
-            box-shadow: 0 4px 10px rgba(0,0,0,.1);
-            min-width: 0;
-            padding: 20px;
+        /* FLECHAS DE DESPLAZAMIENTO LATERAL */
+        .carousel-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(12, 24, 54, 0.75);
+            color: white;
+            border: none;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            cursor: pointer;
+            z-index: 10;
+            transition: background 0.2s, transform 0.2s;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        .carousel-arrow:hover {
+            background: #2A53B9;
+            transform: translateY(-50%) scale(1.05);
+        }
+
+        .carousel-arrow-left {
+            left: -20px;
+            display: none; /* Oculta por defecto hasta presionar la derecha */
+        }
+
+        .carousel-arrow-right {
+            right: -20px;
+        }
+
+        html.theme-dark .product-card, 
+        html.theme-dark .internship-skeleton-card {
+            background-color: #1d282f;
         }
 
         .internship-skeleton-shape {
@@ -351,7 +435,6 @@
             to { background-position: -150% 0; }
         }
 
-        html.theme-dark .internship-skeleton-card { background: #1d282f; }
         html.theme-dark .internship-skeleton-shape {
             background: linear-gradient(90deg, #2a393f 20%, #35474e 38%, #2a393f 62%);
             background-size: 300% 100%;
@@ -628,6 +711,11 @@
             width: 19px;
         }
 
+        /* OCULTAR FLECHAS DE GALERÍA EN TARJETAS NO EXPANDIDAS */
+        .product-card:not(.expanded) .gallery-btn {
+            display: none !important;
+        }
+
         .gallery-btn {
             position: absolute;
             top: 50%;
@@ -657,6 +745,7 @@
             height: 40px;
             padding: 0;
             justify-self: center;
+            display: block !important;
         }
 
         .product-card.expanded .gallery-prev {
@@ -1156,6 +1245,14 @@
             overflow-wrap: anywhere;
         }
 
+        .product-content {
+            padding-top: 18px;
+        }
+
+        .product-card.expanded .product-content {
+            padding: 30px 28px 90px;
+        }
+
         .product-title {
             font-family: 'Tw Cen MT Condensed', 'TwCenMTCondensedExtraBold', sans-serif;
             font-size: 24px;
@@ -1290,6 +1387,9 @@
             <div class="notification-items" id="notificationItems" aria-live="polite">
                 <p class="notification-loading">Iniciá sesión para ver tus notificaciones.</p>
             </div>
+            <div class="notification-footer" id="notificationFooter" style="padding: 10px 16px; border-top: 1px solid var(--line); text-align: center;" hidden>
+                <a href="notificaciones.html" style="color: var(--blue); font-weight: 700; text-decoration: none; font-size: 14px;">Ver todas las notificaciones</a>
+            </div>
         </section>
     </nav>
 
@@ -1322,13 +1422,37 @@
 
         <section class="internship-section-home">
             <h2 class="recommendations-title">Recomendados</h2>
+<<<<<<< Updated upstream
             <div class="product-grid official-internships-grid"></div>
+=======
+            <div class="product-grid-container">
+                <button class="carousel-arrow carousel-arrow-left" type="button" aria-label="Anterior">&#10094;</button>
+                <div class="product-grid official-internships-grid">
+                    <div class="internship-skeleton-card" aria-hidden="true"><div class="internship-skeleton-shape internship-skeleton-media"></div><div class="internship-skeleton-shape internship-skeleton-title"></div><div class="internship-skeleton-company"><div class="internship-skeleton-shape internship-skeleton-avatar"></div><div class="internship-skeleton-shape internship-skeleton-company-info"><div class="internship-skeleton-shape internship-skeleton-line"></div><div class="internship-skeleton-shape internship-skeleton-line"></div></div></div></div>
+                    <div class="internship-skeleton-card" aria-hidden="true"><div class="internship-skeleton-shape internship-skeleton-media"></div><div class="internship-skeleton-shape internship-skeleton-title"></div><div class="internship-skeleton-company"><div class="internship-skeleton-shape internship-skeleton-avatar"></div><div class="internship-skeleton-shape internship-skeleton-company-info"><div class="internship-skeleton-shape internship-skeleton-line"></div><div class="internship-skeleton-shape internship-skeleton-line"></div></div></div></div>
+                    <div class="internship-skeleton-card" aria-hidden="true"><div class="internship-skeleton-shape internship-skeleton-media"></div><div class="internship-skeleton-shape internship-skeleton-title"></div><div class="internship-skeleton-company"><div class="internship-skeleton-shape internship-skeleton-avatar"></div><div class="internship-skeleton-shape internship-skeleton-company-info"><div class="internship-skeleton-shape internship-skeleton-line"></div><div class="internship-skeleton-shape internship-skeleton-line"></div></div></div></div>
+                </div>
+                <button class="carousel-arrow carousel-arrow-right" type="button" aria-label="Siguiente">&#10095;</button>
+            </div>
+>>>>>>> Stashed changes
         </section>
 
         <section class="internship-section-home teacher-internships-section">
             <h2 class="recommendations-title">Pasantías no oficiales</h2>
             <p class="teacher-internships-note">Información subida por profesores que creemos que te sería útil.</p>
+<<<<<<< Updated upstream
             <div class="product-grid teacher-internships-grid"></div>
+=======
+            <div class="product-grid-container">
+                <button class="carousel-arrow carousel-arrow-left" type="button" aria-label="Anterior">&#10094;</button>
+                <div class="product-grid teacher-internships-grid">
+                    <div class="internship-skeleton-card" aria-hidden="true"><div class="internship-skeleton-shape internship-skeleton-media"></div><div class="internship-skeleton-shape internship-skeleton-title"></div><div class="internship-skeleton-company"><div class="internship-skeleton-shape internship-skeleton-avatar"></div><div class="internship-skeleton-shape internship-skeleton-company-info"><div class="internship-skeleton-shape internship-skeleton-line"></div><div class="internship-skeleton-shape internship-skeleton-line"></div></div></div></div>
+                    <div class="internship-skeleton-card" aria-hidden="true"><div class="internship-skeleton-shape internship-skeleton-media"></div><div class="internship-skeleton-shape internship-skeleton-title"></div><div class="internship-skeleton-company"><div class="internship-skeleton-shape internship-skeleton-avatar"></div><div class="internship-skeleton-shape internship-skeleton-company-info"><div class="internship-skeleton-shape internship-skeleton-line"></div><div class="internship-skeleton-shape internship-skeleton-line"></div></div></div></div>
+                    <div class="internship-skeleton-card" aria-hidden="true"><div class="internship-skeleton-shape internship-skeleton-media"></div><div class="internship-skeleton-shape internship-skeleton-title"></div><div class="internship-skeleton-company"><div class="internship-skeleton-shape internship-skeleton-avatar"></div><div class="internship-skeleton-shape internship-skeleton-company-info"><div class="internship-skeleton-shape internship-skeleton-line"></div><div class="internship-skeleton-shape internship-skeleton-line"></div></div></div></div>
+                </div>
+                <button class="carousel-arrow carousel-arrow-right" type="button" aria-label="Siguiente">&#10095;</button>
+            </div>
+>>>>>>> Stashed changes
         </section>
 
     </div>
@@ -1437,7 +1561,25 @@
         }
 
         async function loadPasantias() {
+<<<<<<< Updated upstream
             renderInternshipSkeletons();
+=======
+            document.querySelectorAll('.official-internships-grid, .teacher-internships-grid').forEach(grid => {
+                grid.innerHTML = Array.from({ length: 3 }, () => `
+                    <div class="internship-skeleton-card" aria-hidden="true">
+                        <div class="internship-skeleton-shape internship-skeleton-media"></div>
+                        <div class="internship-skeleton-shape internship-skeleton-title"></div>
+                        <div class="internship-skeleton-company">
+                            <div class="internship-skeleton-shape internship-skeleton-avatar"></div>
+                            <div class="internship-skeleton-shape internship-skeleton-company-info">
+                                <div class="internship-skeleton-shape internship-skeleton-line"></div>
+                                <div class="internship-skeleton-shape internship-skeleton-line"></div>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            });
+>>>>>>> Stashed changes
 
             if (firebase && typeof firebase.firestore === 'function') {
                 try {
@@ -1718,22 +1860,6 @@
             return /^(https?:\/\/|\/|\.\/|\.\.\/|[\w-]+\/)/i.test(url) ? url : '';
         }
 
-        function renderInternshipCarousel(internships) {
-            const carousel = document.querySelector('.carousel');
-            const imageUrls = [...new Set((Array.isArray(internships) ? internships : [])
-                .flatMap(internship => [
-                    ...(Array.isArray(internship.images) ? internship.images : []),
-                    internship.image
-                ])
-                .map(normalizeImageUrl)
-                .filter(Boolean))].slice(0, 3);
-
-            if (!imageUrls.length) imageUrls.push('IMG/textura_papel.jpg');
-            carousel.innerHTML = imageUrls.map((url, index) => `
-                <img src="${escapeHtml(url)}" alt="Foto de pasantía ${index + 1}" style="animation-delay: ${index * 4}s;" onerror="this.onerror=null;this.src='IMG/textura_papel.jpg';">
-            `).join('');
-        }
-
         function escapeHtml(value) {
             return String(value ?? '').replace(/[&<>"']/g, character => ({
                 '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -1820,29 +1946,29 @@
                     : (p.paid === false || p.remunerada === false || p.remuneracion === 'No paga' ? 'No paga' : 'No especificada');
                 const detailedDescription = p.detailedDescription || p.descripcionDetallada || p.description || 'No disponible';
                 const companyName = p.company || 'Empresa no especificada';
-                    const internshipShareUrl = `${window.location.origin}${window.location.pathname}#pasantia=${encodeURIComponent(p.id)}`;
-                    const teacherUploaderInfo = (p.source === 'profesor' || p.tipoPublicacion === 'profesor') ? getTeacherUploaderInfo(p) : null;
-                    const companyPhotoUrl = normalizeImageUrl(p.companyPhotoUrl);
+                const internshipShareUrl = `${window.location.origin}${window.location.pathname}#pasantia=${encodeURIComponent(p.id)}`;
+                const teacherUploaderInfo = (p.source === 'profesor' || p.tipoPublicacion === 'profesor') ? getTeacherUploaderInfo(p) : null;
+                const companyPhotoUrl = normalizeImageUrl(p.companyPhotoUrl);
 
-                    const uploaderMarkup = teacherUploaderInfo ? `
-                        <div class="teacher-uploader">
-                            <span class="teacher-uploader-label">Subido por</span>
-                            <div class="teacher-uploader-profile">
-                                <button class="profile-link teacher-uploader-avatar" type="button" data-profile-type="profesor" data-profile-id="${escapeHtml(teacherUploaderInfo.id || '')}" aria-label="Ver perfil de ${escapeHtml(teacherUploaderInfo.name)}">
-                                    ${teacherUploaderInfo.photo
-                                        ? `<img src="${escapeHtml(teacherUploaderInfo.photo)}" alt="Foto de perfil de ${escapeHtml(teacherUploaderInfo.name)}">`
-                                        : `<span aria-hidden="true">${escapeHtml(teacherUploaderInfo.name.charAt(0).toUpperCase() || 'P')}</span>`}
-                                </button>
-                                <div class="teacher-uploader-copy">
-                                    <button class="profile-link teacher-uploader-name" type="button" data-profile-type="profesor" data-profile-id="${escapeHtml(teacherUploaderInfo.id || '')}" aria-label="Ver perfil de ${escapeHtml(teacherUploaderInfo.name)}">${escapeHtml(teacherUploaderInfo.name)}</button>
-                                    ${teacherUploaderInfo.username ? `<div class="teacher-uploader-username">${escapeHtml(teacherUploaderInfo.username)}</div>` : ''}
-                                    ${teacherUploaderInfo.school ? `<div class="teacher-uploader-school">${escapeHtml(teacherUploaderInfo.school)}</div>` : ''}
-                                </div>
+                const uploaderMarkup = teacherUploaderInfo ? `
+                    <div class="teacher-uploader">
+                        <span class="teacher-uploader-label">Subido por</span>
+                        <div class="teacher-uploader-profile">
+                            <button class="profile-link teacher-uploader-avatar" type="button" data-profile-type="profesor" data-profile-id="${escapeHtml(teacherUploaderInfo.id || '')}" aria-label="Ver perfil de ${escapeHtml(teacherUploaderInfo.name)}">
+                                ${teacherUploaderInfo.photo
+                                    ? `<img src="${escapeHtml(teacherUploaderInfo.photo)}" alt="Foto de perfil de ${escapeHtml(teacherUploaderInfo.name)}">`
+                                    : `<span aria-hidden="true">${escapeHtml(teacherUploaderInfo.name.charAt(0).toUpperCase() || 'P')}</span>`}
+                            </button>
+                            <div class="teacher-uploader-copy">
+                                <button class="profile-link teacher-uploader-name" type="button" data-profile-type="profesor" data-profile-id="${escapeHtml(teacherUploaderInfo.id || '')}" aria-label="Ver perfil de ${escapeHtml(teacherUploaderInfo.name)}">${escapeHtml(teacherUploaderInfo.name)}</button>
+                                ${teacherUploaderInfo.username ? `<div class="teacher-uploader-username">${escapeHtml(teacherUploaderInfo.username)}</div>` : ''}
+                                ${teacherUploaderInfo.school ? `<div class="teacher-uploader-school">${escapeHtml(teacherUploaderInfo.school)}</div>` : ''}
                             </div>
                         </div>
-                    ` : '';
-                    card.innerHTML = `
-                        <button class="detail-close" type="button" aria-label="Cerrar detalles">&times;</button>
+                    </div>
+                ` : '';
+                card.innerHTML = `
+                    <button class="detail-close" type="button" aria-label="Cerrar detalles">&times;</button>
                     <div class="product-media">
                         <img class="product-img${hasNoInternshipImage ? ' internship-image-placeholder' : ''}" src="${escapeHtml(imageSource)}" alt="${escapeHtml(p.title || 'Foto de pasantía')}">
                         <img class="gallery-media-backdrop" src="${escapeHtml(imageSource)}" alt="" aria-hidden="true">
@@ -1853,9 +1979,14 @@
                     </div>
                     <div class="product-content">
                         <div class="product-title-row">
+<<<<<<< Updated upstream
                             <div class="product-title">${escapeHtml(p.title || 'Sin título')}</div>
                             ${!isTeacherPost ? `<span class="internship-position-status ${positionClosed ? 'closed' : 'open'}">${escapeHtml(openSlotsLabel)}</span>` : ''}
                             ${isTeacherPost ? '<div class="teacher-source-badge">Subida por profesor</div>' : ''}
+=======
+                            ${(p.source === 'profesor' || p.tipoPublicacion === 'profesor') ? '<div class="teacher-source-badge">Subida por profesor</div>' : ''}
+                            <div class="product-title">${escapeHtml(p.title || 'Sin título')}</div>
+>>>>>>> Stashed changes
                         </div>
                         <div class="company-heading">
                             ${(p.source === 'profesor' || p.tipoPublicacion === 'profesor')
@@ -2091,7 +2222,7 @@
             });
             const internshipHash = new URLSearchParams(window.location.hash.replace(/^#/i, '')).get('pasantia');
             if (internshipHash) {
-                const targetCard = [...grid.querySelectorAll('.product-card')].find(card => card.dataset.internshipId === decodeURIComponent(internshipHash));
+                const targetCard = [...document.querySelectorAll('.product-card')].find(card => card.dataset.internshipId === decodeURIComponent(internshipHash));
                 if (targetCard) {
                     targetCard.classList.add('expanded');
                     document.body.classList.add('detail-open');
@@ -2100,23 +2231,8 @@
             if (window.lucide) lucide.createIcons();
         }
 
-        document.addEventListener('keydown', event => {
-            if (event.key !== 'Escape') return;
-            const expandedCard = document.querySelector('.product-card.expanded');
-            if (!expandedCard) return;
-            expandedCard.classList.remove('expanded');
-            document.body.classList.remove('detail-open');
-        });
-
-        document.addEventListener('click', event => {
-            const expandedCard = document.querySelector('.product-card.expanded');
-            if (expandedCard && !expandedCard.contains(event.target)) {
-                expandedCard.classList.remove('expanded');
-                document.body.classList.remove('detail-open');
-            }
-        });
-
         document.addEventListener('DOMContentLoaded', () => {
+<<<<<<< Updated upstream
             const principalFilterPanel = document.getElementById('principalFilterPanel');
             const principalFilterButton = document.getElementById('principalFilterButton');
             DromosInternshipFilters.mount(principalFilterPanel, allInternships);
@@ -2128,6 +2244,37 @@
             } else {
                 window.addEventListener('resize', renderInternshipSkeletons);
             }
+=======
+            document.querySelectorAll('.product-grid-container').forEach(container => {
+                const grid = container.querySelector('.product-grid');
+                const btnLeft = container.querySelector('.carousel-arrow-left');
+                const btnRight = container.querySelector('.carousel-arrow-right');
+
+                if (grid && btnLeft && btnRight) {
+                    const updateArrowVisibility = () => {
+                        if (grid.scrollLeft > 10) {
+                            btnLeft.style.display = 'grid';
+                        } else {
+                            btnLeft.style.display = 'none';
+                        }
+                    };
+
+                    btnLeft.addEventListener('click', () => {
+                        grid.scrollBy({ left: -300, behavior: 'smooth' });
+                        setTimeout(updateArrowVisibility, 300);
+                    });
+
+                    btnRight.addEventListener('click', () => {
+                        grid.scrollBy({ left: 300, behavior: 'smooth' });
+                        setTimeout(updateArrowVisibility, 300);
+                    });
+
+                    grid.addEventListener('scroll', updateArrowVisibility);
+                    updateArrowVisibility();
+                }
+            });
+
+>>>>>>> Stashed changes
             firebase.auth().onAuthStateChanged(async user => {
                 currentUser = user;
                 currentProfile = null;
@@ -2150,10 +2297,17 @@
                 await loadPasantias();
                 DromosInternshipFilters.updateOptions(document.getElementById('principalFilterPanel'), allInternships);
             });
+
             document.getElementById('searchForm').addEventListener('submit', event => {
                 event.preventDefault();
                 openSearchResults();
             });
+<<<<<<< Updated upstream
+=======
+
+            const principalFilterButton = document.getElementById('principalFilterButton');
+            const principalFilterPanel = document.getElementById('principalFilterPanel');
+>>>>>>> Stashed changes
             principalFilterButton.addEventListener('click', event => {
                 event.preventDefault();
                 event.stopPropagation();
@@ -2162,12 +2316,102 @@
                 principalFilterButton.setAttribute('aria-expanded', String(willOpen));
                 principalFilterButton.setAttribute('aria-label', willOpen ? 'Cerrar filtros' : 'Abrir filtros');
             });
+
             document.addEventListener('click', event => {
                 if (!event.target.closest('.header-search-form') && !event.target.closest('.internship-filter-panel')) {
                     principalFilterPanel.hidden = true;
                     principalFilterButton.setAttribute('aria-expanded', 'false');
                 }
             });
+<<<<<<< Updated upstream
+=======
+
+            function setupPrincipalCustomSelect(select) {
+                if (!select || select.dataset.customized === 'true') return;
+                select.dataset.customized = 'true';
+                select.classList.add('dromos-select-native');
+                const wrapper = document.createElement('div');
+                wrapper.className = 'dromos-select';
+                select.parentNode.insertBefore(wrapper, select);
+                wrapper.appendChild(select);
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'dromos-select-button';
+                button.setAttribute('aria-haspopup', 'listbox');
+                button.setAttribute('aria-expanded', 'false');
+                const menu = document.createElement('ul');
+                menu.className = 'dromos-select-menu';
+                menu.setAttribute('role', 'listbox');
+                menu.hidden = true;
+                const syncButton = () => {
+                    const selected = select.options[select.selectedIndex];
+                    button.textContent = selected ? selected.textContent : 'Todas';
+                };
+                const closeMenu = () => { menu.hidden = true; button.setAttribute('aria-expanded', 'false'); };
+                [...select.options].forEach(option => {
+                    const item = document.createElement('li');
+                    item.className = 'dromos-select-option' + (option.selected ? ' active' : '');
+                    item.setAttribute('role', 'option');
+                    item.dataset.value = option.value;
+                    item.textContent = option.textContent;
+                    item.addEventListener('click', () => {
+                        select.value = option.value;
+                        menu.querySelectorAll('.dromos-select-option').forEach(child => child.classList.remove('active'));
+                        item.classList.add('active');
+                        syncButton();
+                        closeMenu();
+                        select.dispatchEvent(new Event('change', { bubbles: true }));
+                    });
+                    menu.appendChild(item);
+                });
+                button.addEventListener('click', event => {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    const willOpen = menu.hidden;
+                    document.querySelectorAll('.principal-filter-panel .dromos-select-menu').forEach(other => { if (other !== menu) other.hidden = true; });
+                    document.querySelectorAll('.principal-filter-panel .dromos-select-button').forEach(other => { if (other !== button) other.setAttribute('aria-expanded', 'false'); });
+                    menu.hidden = !willOpen;
+                    button.setAttribute('aria-expanded', String(willOpen));
+                });
+                document.addEventListener('click', event => { if (!wrapper.contains(event.target)) closeMenu(); });
+                syncButton();
+                wrapper.appendChild(button);
+                wrapper.appendChild(menu);
+            }
+
+            ['principalRatingFilter', 'principalLocationFilter', 'principalPaidFilter', 'principalDateFilter', 'principalSourceFilter'].forEach(id => setupPrincipalCustomSelect(document.getElementById(id)));
+
+            document.getElementById('principalClearFilters').addEventListener('click', () => {
+                document.getElementById('principalRatingFilter').value = '0';
+                document.getElementById('principalLocationFilter').value = '';
+                document.getElementById('principalPaidFilter').value = '';
+                document.getElementById('principalDateFilter').value = 'newest';
+                document.getElementById('principalSourceFilter').value = '';
+                ['principalRatingFilter', 'principalLocationFilter', 'principalPaidFilter', 'principalDateFilter', 'principalSourceFilter'].forEach(id => {
+                    const select = document.getElementById(id);
+                    const button = select.closest('.dromos-select')?.querySelector('.dromos-select-button');
+                    if (button) button.textContent = select.options[select.selectedIndex]?.textContent || 'Todas';
+                });
+            });
+
+            populatePrincipalLocations();
+>>>>>>> Stashed changes
+        });
+
+        document.addEventListener('keydown', event => {
+            if (event.key !== 'Escape') return;
+            const expandedCard = document.querySelector('.product-card.expanded');
+            if (!expandedCard) return;
+            expandedCard.classList.remove('expanded');
+            document.body.classList.remove('detail-open');
+        });
+
+        document.addEventListener('click', event => {
+            const expandedCard = document.querySelector('.product-card.expanded');
+            if (expandedCard && !expandedCard.contains(event.target)) {
+                expandedCard.classList.clear('expanded');
+                document.body.classList.remove('detail-open');
+            }
         });
 
         if (window.lucide) lucide.createIcons();

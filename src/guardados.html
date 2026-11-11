@@ -700,6 +700,10 @@
         function renderTeacherStudentLists() {
             activeStudentListId = '';
             activeStudentId = '';
+            
+            // Al estar en la vista principal, mostramos el botón flotante para crear nuevas listas
+            document.getElementById('createListFab').hidden = false;
+
             const assignedIds = new Set(studentLists.flatMap(list => list.studentIds || []));
             const unassigned = [...teacherStudents.values()].filter(student => !assignedIds.has(student.id));
             const cards = [];
@@ -718,6 +722,10 @@
         async function openStudentList(listId) {
             activeStudentListId = listId;
             activeStudentId = '';
+            
+            // Cuando entramos a una lista específica, ocultamos el botón flotante '+' tal como pediste
+            document.getElementById('createListFab').hidden = true;
+
             const list = listId === '__unassigned' ? null : studentLists.find(item => item.id === listId);
             const assignedIds = new Set(studentLists.flatMap(item => item.studentIds || []));
             const students = list
@@ -836,35 +844,47 @@
             button.disabled = true;
             try {
                 const collection = firebase.firestore().collection('profesores').doc(currentUser.uid).collection('listasAlumnos');
+                let savedId = editingListId;
+                
                 if (editingListId) {
-                    await collection.doc(editingListId).set({ name, studentIds, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+                    await collection.doc(editingListId).set({ 
+                        name, 
+                        studentIds, 
+                        updatedAt: firebase.firestore.FieldValue.serverTimestamp() 
+                    }, { merge: true });
                 } else {
-                    await collection.add({ name, studentIds, createdAt: firebase.firestore.FieldValue.serverTimestamp(), updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+                    const docRef = await collection.add({ 
+                        name, 
+                        studentIds, 
+                        createdAt: firebase.firestore.FieldValue.serverTimestamp(), 
+                        updatedAt: firebase.firestore.FieldValue.serverTimestamp() 
+                    });
+                    savedId = docRef.id;
                 }
+
+                // Actualizamos el estado local de studentLists para reflejar los cambios al instante
+                const existingIndex = studentLists.findIndex(l => l.id === savedId);
+                if (existingIndex >= 0) {
+                    studentLists[existingIndex].name = name;
+                    studentLists[existingIndex].studentIds = studentIds;
+                } else {
+                    studentLists.push({
+                        id: savedId,
+                        name,
+                        studentIds,
+                        createdAt: { toMillis: () => Date.now() }
+                    });
+                }
+
                 closeListDialog();
-                const teacherProfile = await firebase.firestore().collection('profesores').doc(currentUser.uid).get();
-                if (teacherProfile.exists) await loadTeacherSavedInternships({ uid: currentUser.uid, ...teacherProfile.data() });
+                renderTeacherStudentLists();
             } catch (error) {
                 console.error('No se pudo guardar la lista:', error);
                 alert('No se pudo guardar la lista. Intentá nuevamente.');
+            } finally {
                 button.disabled = false;
             }
         }
-
-        document.getElementById('createListFab').addEventListener('click', () => openListDialog());
-        document.getElementById('cancelListButton').addEventListener('click', closeListDialog);
-        document.getElementById('deleteListButton').addEventListener('click', async () => {
-            if (!editingListId || !confirm('¿Eliminar esta lista? Los alumnos volverán a la sección Sin lista.')) return;
-            try {
-                await firebase.firestore().collection('profesores').doc(currentUser.uid).collection('listasAlumnos').doc(editingListId).delete();
-                closeListDialog();
-                const teacherProfile = await firebase.firestore().collection('profesores').doc(currentUser.uid).get();
-                if (teacherProfile.exists) await loadTeacherSavedInternships({ uid: currentUser.uid, ...teacherProfile.data() });
-            } catch (error) {
-                console.error('No se pudo eliminar la lista:', error);
-                alert('No se pudo eliminar la lista. Intentá nuevamente.');
-            }
-        });
         document.getElementById('listForm').addEventListener('submit', saveStudentList);
         document.getElementById('createListModal').addEventListener('click', event => {
             if (event.target.id === 'createListModal') closeListDialog();
