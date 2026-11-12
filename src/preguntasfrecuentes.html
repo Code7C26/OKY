@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Preguntas frecuentes - Dromos</title>
+    <script>if (localStorage.getItem('dromos-theme') === 'dark') document.documentElement.classList.add('theme-dark');</script>
+    <style>
+        @font-face {
+            font-family: 'TwCenMTCondensedExtraBold';
+            src: url('fonts/TwCenMtCondensedExtraBold.ttf') format('truetype');
+            font-weight: bold;
+        }
+
+        :root {
+            --ink: #17324d;
+            --muted: #617386;
+            --paper: #f5f8f7;
+            --card: #ffffff;
+            --teal: #258f91;
+            --blue: #2a53b9;
+            --line: #dce7e6;
+        }
+
+        html.theme-dark {
+            --ink: #edf5f5;
+            --muted: #a9bec3;
+            --paper: #12191f;
+            --card: #1d282f;
+            --teal: #67c8c1;
+            --blue: #67c8c1;
+            --line: #35464e;
+        }
+
+        * { box-sizing: border-box; }
+        
+        body { 
+            background: var(--paper); 
+            color: var(--ink); 
+            font-family: Arial, sans-serif; 
+            margin: 0; 
+            display: flex;
+            overflow-x: hidden;
+        }
+        
+        main { 
+            flex: 1;
+            padding: 30px 30px 30px 16px;
+            margin-left: 76px;
+            width: calc(100vw - 76px);
+            min-width: 0;
+            max-width: 900px;
+        }
+
+        h1 { 
+            color: var(--blue); 
+            font-family: 'TwCenMTCondensedExtraBold', Arial, sans-serif; 
+            font-size: clamp(36px, 5vw, 54px); 
+            margin: 0 0 24px 0; 
+        }
+
+        .faq-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-bottom: 30px;
+        }
+
+        .faq-item {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            box-shadow: 0 10px 26px rgba(12, 24, 54, .09);
+            overflow: hidden;
+            transition: border-color 0.2s ease;
+        }
+
+        .faq-question {
+            width: 100%;
+            background: none;
+            border: none;
+            padding: 20px 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            text-align: left;
+            color: var(--ink);
+            font-size: 16px;
+            font-weight: 700;
+            font-family: Arial, sans-serif;
+        }
+
+        .faq-question:hover {
+            color: var(--teal);
+        }
+
+        .faq-question svg {
+            width: 20px;
+            height: 20px;
+            stroke: var(--muted);
+            transition: transform 0.3s ease;
+            flex-shrink: 0;
+            margin-left: 12px;
+        }
+
+        .faq-item.active .faq-question svg {
+            transform: rotate(180deg);
+            stroke: var(--teal);
+        }
+
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease, padding 0.3s ease;
+            padding: 0 22px;
+            color: var(--muted);
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .faq-item.active .faq-answer {
+            max-height: 200px;
+            padding: 0 22px 20px 22px;
+        }
+
+        .hidden-section {
+            display: none !important;
+        }
+    </style>
+    <link rel="stylesheet" href="theme.css">
+    <link rel="stylesheet" href="sidebar.css">
+</head>
+<body class="page-with-sidebar">
+    <nav class="sidebar global-sidebar" aria-label="Navegación principal">
+        <a class="menu-item" href="principal.html" aria-label="Inicio" title="Inicio">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7"></path><path d="M5 9v11h14V9"></path><path d="M9 20v-7h6v7"></path></svg><span class="sr-only">Inicio</span>
+        </a>
+        <a class="menu-item" href="Mi_perfil.html" aria-label="Mi perfil" title="Mi perfil">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M5 21a7 7 0 0 1 14 0"></path></svg><span class="sr-only">Mi perfil</span>
+        </a>
+        <a class="menu-item" href="guardados.html" aria-label="Pasantías guardadas" title="Pasantías guardadas">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4.75A1.75 1.75 0 0 1 7.75 3h8.5A1.75 1.75 0 0 1 18 4.75V21l-6-4-6 4z"></path></svg><span class="sr-only">Pasantías guardadas</span>
+        </a>
+        <button class="menu-item notification-menu-item" id="notificationMenuItem" type="button" aria-label="Notificaciones" title="Notificaciones" aria-expanded="false" aria-controls="notificationPopover">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path><path d="M10 21h4"></path></svg><span class="sr-only">Notificaciones</span>
+            <span class="notification-count" id="notificationCount" hidden></span>
+        </button>
+        <section class="notification-popover" id="notificationPopover" aria-label="Notificaciones" hidden>
+            <div class="notification-popover-header">
+                <h2>Notificaciones</h2>
+                <button class="notification-popover-close" id="closeNotificationPopover" type="button" aria-label="Cerrar notificaciones">&times;</button>
+            </div>
+            <div class="notification-items" id="notificationItems" aria-live="polite">
+                <p class="notification-loading">Iniciá sesión para ver tus notificaciones.</p>
+            </div>
+            <div class="notification-footer" id="notificationFooter" style="padding: 10px 16px; border-top: 1px solid var(--line); text-align: center;" hidden>
+                <a href="notificaciones.html" style="color: var(--blue); font-weight: 700; text-decoration: none; font-size: 14px;">Ver todas las notificaciones</a>
+            </div>
+        </section>
+        <a class="menu-item" href="preguntasfrecuentes.html" aria-label="Preguntas frecuentes" title="Preguntas frecuentes">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+        <span class="sr-only">Preguntas frecuentes</span>
+        </a>
+    </nav>
+    
+    <main>
+        <h1>Preguntas frecuentes</h1>
+
+        <!-- SECCIÓN PASANTES / ESTUDIANTES -->
+        <div id="sectionPasantes">
+            <h3 class="faq-category-title">Para Pasantes / Alumnos</h3>
+            <div class="faq-list">
+                <div class="faq-item">
+                    <button class="faq-question" type="button">
+                        ¿Puedo postularme a más de una pasantía a la vez?
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    </button>
+                    <div class="faq-answer">
+                        Sí, se puede postular a todas las ofertas que se ajusten a sus intereses. Se podrá hacer el seguimiento de cada una desde su panel de perfil.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <button class="faq-question" type="button">
+                        ¿Qué son las pasantías no oficiales?
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    </button>
+                    <div class="faq-answer">
+                        Son oportunidades laborales o educativas compartidas directamente por profesores de la institución que consideran que pueden ser de utilidad para los estudiantes.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <button class="faq-question" type="button">
+                        ¿Cómo me entero si una empresa aceptó mi solicitud?
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    </button>
+                    <div class="faq-answer">
+                        Recibirá una notificación en la plataforma y podrá verificar el cambio de estado en la sección "Mis pasantías".
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question" type="button">
+                        ¿Tiene algún costo usar OKY para los estudiantes?
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    </button>
+                    <div class="faq-answer">
+                        No, la plataforma es completamente gratuita para los estudiantes que buscan pasantías.
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question" type="button">
+                        ¿Qué hago si olvidé mi clave de acceso?
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    </button>
+                    <div class="faq-answer">
+                        En la pantalla de ingreso, haz clic en "¿Olvidaste tu contraseña?" e ingrese su mail para recibir un enlace de restablecimiento.
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question" type="button">
+                    ¿Cómo se vincula mi cuenta con la de mi profesor?
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    </button>
+                    <div class="faq-answer">
+                        Para vincular tu cuenta, pedile a tu profesor su ID de profesor (lo encuentra en su perfil). Luego ingresá a tu sección Mi perfil, buscá la tarjeta de vinculación, pegá el código y hacé clic en Vincular.
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question" type="button">
+                        ¿Qué pasa si rechazo una propuesta de pasantía que me envió una empresa?
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    </button>
+                    <div class="faq-answer">
+                        Si rechazás una propuesta, la postulación cambiará a estado rechazada y la empresa será notificada. Esto no afecta tus futuras postulaciones a otras pasantías disponibles en la plataforma.
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question" type="button">
+                        ¿Puedo actualizar o cambiar mi CV una vez enviado?
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    </button>
+                    <div class="faq-answer">
+                        Sí. En cualquier momento podés ingresar a Mi perfil, subir un archivo nuevo de currículum (en PDF o Word) y hacer clic en Subir CV para reemplazar el anterior.
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question" type="button">
+                        ¿Cómo sé si una pasantía es remunerada antes de postularme?
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    </button>
+                    <div class="faq-answer">
+                        Cada tarjeta de pasantía muestra detalladamente si el puesto es Pago o No pago, además de indicar la duración, los horarios y las condiciones específicas establecidas por la organización.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECCIÓN PROFESORES -->
+        <div id="sectionProfesores">
+            <h3 class="faq-category-title">Para Profesores</h3>
+            <div class="faq-list">
+                <div class="faq-item">
+                    <button class="faq-question" type="button">
+                        ¿Qué hago si un alumno no logra vincularse con mi ID?
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    </button>
+                    <div class="faq-answer">
+                        Verificá que el código ingresado por el alumno sea exactamente el mismo que figura en tu tarjeta de profesor (respetando mayúsculas y guiones) y asegurate de que tu cuenta esté activa en el sistema.
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question" type="button">
+                        ¿Puedo publicar pasantías directamente en nombre de una organización?
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    </button>
+                    <div class="faq-answer">
+                        Sí. Al crear una nueva pasantía desde tu cuenta de profesor, podés rellenar el campo de la empresa u organización colaboradora para que los alumnos la visualicen correctamente vinculada.
+                    </div>
+                </div>
+                 <div class="faq-item">
+                    <button class="faq-question" type="button">
+                        ¿Tiene algún costo usar OKY para los profesores?
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    </button>
+                    <div class="faq-answer">
+                        No, la plataforma es completamente gratuita para los profesores que acompañan a estudiantes que buscan pasantías.
+                    </div>
+                </div>
+                 <div class="faq-item">
+                    <button class="faq-question" type="button">
+                        ¿Puedo desvincular a un alumno si se equivocó o ya no pertenece a mi curso?
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    </button>
+                    <div class="faq-answer">
+                        Sí. Desde la sección Convenios con empresas o la administración de tus alumnos vinculados, podés gestionar el estado de los perfiles asociados a tu cuenta institucional.
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question" type="button">
+                        ¿Qué validez legal tienen los convenios generados en la plataforma?
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    </button>
+                    <div class="faq-answer">
+                        Los convenios actúan como una herramienta de pre-gestión digital y borrador institucional automatizado entre el colegio y la empresa, requiriendo luego la firma formal y el registro correspondiente según la normativa jurisdiccional vigente.
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question" type="button">
+                        ¿Cómo se entera un profesor si una empresa rechazó un convenio propuesto?
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    </button>
+                    <div class="faq-answer">
+                        El estado del convenio cambiará automáticamente a Rechazado en tu panel de convenios, y además recibirás una notificación detallada en la campanita del menú lateral.
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question" type="button">
+                        ¿Cómo puedo hacer un seguimiento de los convenios enviados a las empresas?
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    </button>
+                    <div class="faq-answer">
+                        En tu panel principal, dentro de la sección Convenios con empresas, podés ver el estado en tiempo real de cada acuerdo (borrador, pendiente de la empresa, pendiente del colegio, activo o rechazado).
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECCIÓN EMPRESAS -->
+        <div id="sectionEmpresas">
+            <h3 class="faq-category-title">Para Empresas</h3>
+            <div class="faq-list">
+                <div class="faq-item">
+                    <button class="faq-question" type="button">
+                        ¿Cómo debo proceder cuando un pasante acepta una propuesta?
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    </button>
+                    <div class="faq-answer">
+                        Una vez que el alumno acepta la propuesta de fechas, la pasantía queda confirmada oficialmente. El sistema descontará automáticamente un cupo de los puestos abiertos y podrás coordinar el inicio directamente mediante los datos de contacto del estudiante.
+                    </div>
+                </div>
+                 <div class="faq-item">
+                    <button class="faq-question" type="button">
+                        ¿Tiene algún costo usar OKY para las empresas?
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    </button>
+                    <div class="faq-answer">
+                        No, la plataforma es completamente gratuita para las empresas que ofertan pasantías.
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question" type="button">
+                        ¿Qué requisitos necesito para firmar convenios institucionales con los colegios?
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    </button>
+                    <div class="faq-answer">
+                        Para emitir convenios válidos, debés completar previamente en tu perfil los datos obligatorios exigidos por la plataforma: CUIT de la empresa, Domicilio legal, DNI del representante legal y su respectivo Cargo.
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question" type="button">
+                        ¿Qué validez legal tienen los convenios generados en la plataforma?
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    </button>
+                    <div class="faq-answer">
+                        Los convenios actúan como una herramienta de pre-gestión digital y borrador institucional automatizado entre el colegio y la empresa, requiriendo luego la firma formal y el registro correspondiente según la normativa jurisdiccional vigente.
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question" type="button">
+                        ¿Puedo reabrir una pasantía si el puesto vuelve a estar disponible?
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    </button>
+                    <div class="faq-answer">
+                        Sí. Ingresando a la edición de tu pasantía en Mis pasantías, podés modificar el estado del puesto de Cerrado a Abierto y actualizar el número de vacantes disponibles.
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question" type="button">
+                        ¿Qué pasa si cubro todos los puestos abiertos de una pasantía pero quiero seguir recibiendo postulantes?
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    </button>
+                    <div class="faq-answer">
+                        Si los cupos llegan a cero, el sistema cambiará automáticamente el estado del puesto a Cerrado. Para seguir recibiendo candidatos, podés editar la pasantía y aumentar el número de puestos disponibles desde tu panel.
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question" type="button">
+                        ¿Puedo filtrar o buscar pasantes según el área de interés o colegio?
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    </button>
+                    <div class="faq-answer">
+                        Sí, al explorar perfiles o gestionar las postulaciones que llegan a tus pasantías, podés revisar los campos de interés, el CV adjunto y la compatibilidad general con el perfil del estudiante.
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question" type="button">
+                        ¿Cómo se califica a un pasante una vez finalizada la pasantía?
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    </button>
+                    <div class="faq-answer">
+                        Cuando la fecha de finalización de la pasantía se cumple, la postulación pasa al panel de Finalizadas. Desde allí, las empresas habilitadas pueden emitir una valoración numérica de 0 a 5 estrellas para el alumno.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Scripts de Firebase y dependencias -->
+    <script src="https://www.gstatic.com/firebasejs/13.0.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/13.0.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore-compat.js"></script>
+    <script src="./firebase-config.js"></script>
+    <script src="sidebar-notifications.js"></script>
+    <script src="theme.js"></script>
+    
+    <script>
+        // Lógica de acordeón para desplegar / ocultar respuestas
+        document.querySelectorAll('.faq-question').forEach(button => {
+            button.addEventListener('click', () => {
+                const item = button.parentElement;
+                const isActive = item.classList.contains('active');
+                
+                document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('active'));
+
+                if (!isActive) {
+                    item.classList.add('active');
+                }
+            });
+        });
+
+        // Lógica para detectar el rol del usuario logueado en Firebase y mostrar solo sus FAQ
+        async function findUserRole(user) {
+            const database = firebase.firestore();
+            const collections = [
+                { name: 'pasantes', role: 'pasante' },
+                { name: 'estudiantes', role: 'estudiante' },
+                { name: 'profesores', role: 'profesor' },
+                { name: 'empresas', role: 'empresa' }
+            ];
+
+            for (const col of collections) {
+                const doc = await database.collection(col.name).doc(user.uid).get();
+                if (doc.exists) return col.role;
+            }
+            return null;
+        }
+
+        firebase.auth().onAuthStateChanged(async (user) => {
+            const secPasantes = document.getElementById('sectionPasantes');
+            const secProfesores = document.getElementById('sectionProfesores');
+            const secEmpresas = document.getElementById('sectionEmpresas');
+
+            if (!user) {
+                // Si no hay sesión iniciada, podés mostrar todas o ninguna. Por defecto mostramos todas:
+                return;
+            }
+
+            // Ocultar todas inicialmente para filtrar
+            secPasantes.classList.add('hidden-section');
+            secProfesores.classList.add('hidden-section');
+            secEmpresas.classList.add('hidden-section');
+
+            const role = await findUserRole(user);
+
+            if (role === 'pasante' || role === 'estudiante') {
+                secPasantes.classList.remove('hidden-section');
+            } else if (role === 'profesor') {
+                secProfesores.classList.remove('hidden-section');
+            } else if (role === 'empresa') {
+                secEmpresas.classList.remove('hidden-section');
+            } else {
+                // Si no tiene rol definido, mostrar todo por seguridad
+                secPasantes.classList.remove('hidden-section');
+                secProfesores.classList.remove('hidden-section');
+                secEmpresas.classList.remove('hidden-section');
+            }
+        });
+    </script>
+</body>
+</html>
