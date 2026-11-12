@@ -87,6 +87,7 @@
             position: absolute;
             right: -5px;
             top: -5px;
+            transition: opacity 0.3s ease;
         }
 
         .notification-count[hidden] { display: none; }
@@ -235,7 +236,6 @@
         .teacher-internships-section { margin-top: 34px; }
         .teacher-internships-note { color: #617386; font-size: 14px; margin: -8px 0 18px; }
         html.theme-dark .teacher-internships-note { color: #b5c7cb; }
-<<<<<<< Updated upstream
         .product-title-row { align-items: flex-start; display: flex; gap: 10px; justify-content: space-between; min-height: 58px; }
         .product-title-row .product-title {
             display: -webkit-box;
@@ -247,31 +247,6 @@
             overflow-wrap: anywhere;
         }
         .teacher-source-badge { background: #fff0d5; border: 1px solid #e4b45d; border-radius: 999px; color: #7a5200; display: inline-flex; flex: 0 0 auto; font-size: 12px; font-weight: 700; margin: 4px 0 0; padding: 5px 9px; white-space: nowrap; }
-=======
-        
-        /* Mayor separación vertical entre el badge de profesor y el título */
-        .product-title-row { 
-            display: flex; 
-            flex-direction: column; 
-            gap: 14px; 
-            margin-bottom: 16px; 
-        }
-        .product-title-row .product-title { 
-            margin: 0; 
-        }
-        .teacher-source-badge { 
-            background: #fff0d5; 
-            border: 1px solid #e4b45d; 
-            border-radius: 999px; 
-            color: #7a5200; 
-            display: inline-flex; 
-            align-self: flex-start;
-            font-size: 11px; 
-            font-weight: 700; 
-            padding: 4px 10px; 
-            white-space: nowrap; 
-        }
->>>>>>> Stashed changes
         html.theme-dark .teacher-source-badge { background: #4a3a20; border-color: #9d7942; color: #ffd98a; }
 
         .carousel img {
@@ -1391,6 +1366,14 @@
                 <a href="notificaciones.html" style="color: var(--blue); font-weight: 700; text-decoration: none; font-size: 14px;">Ver todas las notificaciones</a>
             </div>
         </section>
+        <a class="menu-item" href="preguntasfrecuentes.html" aria-label="Preguntas frecuentes" title="Preguntas frecuentes">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+            <span class="sr-only">Preguntas frecuentes</span>
+        </a>
     </nav>
 
 
@@ -1422,9 +1405,6 @@
 
         <section class="internship-section-home">
             <h2 class="recommendations-title">Recomendados</h2>
-<<<<<<< Updated upstream
-            <div class="product-grid official-internships-grid"></div>
-=======
             <div class="product-grid-container">
                 <button class="carousel-arrow carousel-arrow-left" type="button" aria-label="Anterior">&#10094;</button>
                 <div class="product-grid official-internships-grid">
@@ -1434,15 +1414,11 @@
                 </div>
                 <button class="carousel-arrow carousel-arrow-right" type="button" aria-label="Siguiente">&#10095;</button>
             </div>
->>>>>>> Stashed changes
         </section>
 
         <section class="internship-section-home teacher-internships-section">
             <h2 class="recommendations-title">Pasantías no oficiales</h2>
             <p class="teacher-internships-note">Información subida por profesores que creemos que te sería útil.</p>
-<<<<<<< Updated upstream
-            <div class="product-grid teacher-internships-grid"></div>
-=======
             <div class="product-grid-container">
                 <button class="carousel-arrow carousel-arrow-left" type="button" aria-label="Anterior">&#10094;</button>
                 <div class="product-grid teacher-internships-grid">
@@ -1452,7 +1428,6 @@
                 </div>
                 <button class="carousel-arrow carousel-arrow-right" type="button" aria-label="Siguiente">&#10095;</button>
             </div>
->>>>>>> Stashed changes
         </section>
 
     </div>
@@ -1481,7 +1456,7 @@
                     <div class="internship-skeleton-shape internship-skeleton-title"></div>
                     <div class="internship-skeleton-company">
                         <div class="internship-skeleton-shape internship-skeleton-avatar"></div>
-                        <div class="internship-skeleton-company-info">
+                        <div class="internship-skeleton-shape internship-skeleton-company-info">
                             <div class="internship-skeleton-shape internship-skeleton-line"></div>
                             <div class="internship-skeleton-shape internship-skeleton-line"></div>
                         </div>
@@ -1561,25 +1536,7 @@
         }
 
         async function loadPasantias() {
-<<<<<<< Updated upstream
             renderInternshipSkeletons();
-=======
-            document.querySelectorAll('.official-internships-grid, .teacher-internships-grid').forEach(grid => {
-                grid.innerHTML = Array.from({ length: 3 }, () => `
-                    <div class="internship-skeleton-card" aria-hidden="true">
-                        <div class="internship-skeleton-shape internship-skeleton-media"></div>
-                        <div class="internship-skeleton-shape internship-skeleton-title"></div>
-                        <div class="internship-skeleton-company">
-                            <div class="internship-skeleton-shape internship-skeleton-avatar"></div>
-                            <div class="internship-skeleton-shape internship-skeleton-company-info">
-                                <div class="internship-skeleton-shape internship-skeleton-line"></div>
-                                <div class="internship-skeleton-shape internship-skeleton-line"></div>
-                            </div>
-                        </div>
-                    </div>
-                `).join('');
-            });
->>>>>>> Stashed changes
 
             if (firebase && typeof firebase.firestore === 'function') {
                 try {
@@ -1979,14 +1936,9 @@
                     </div>
                     <div class="product-content">
                         <div class="product-title-row">
-<<<<<<< Updated upstream
                             <div class="product-title">${escapeHtml(p.title || 'Sin título')}</div>
                             ${!isTeacherPost ? `<span class="internship-position-status ${positionClosed ? 'closed' : 'open'}">${escapeHtml(openSlotsLabel)}</span>` : ''}
                             ${isTeacherPost ? '<div class="teacher-source-badge">Subida por profesor</div>' : ''}
-=======
-                            ${(p.source === 'profesor' || p.tipoPublicacion === 'profesor') ? '<div class="teacher-source-badge">Subida por profesor</div>' : ''}
-                            <div class="product-title">${escapeHtml(p.title || 'Sin título')}</div>
->>>>>>> Stashed changes
                         </div>
                         <div class="company-heading">
                             ${(p.source === 'profesor' || p.tipoPublicacion === 'profesor')
@@ -2232,7 +2184,6 @@
         }
 
         document.addEventListener('DOMContentLoaded', () => {
-<<<<<<< Updated upstream
             const principalFilterPanel = document.getElementById('principalFilterPanel');
             const principalFilterButton = document.getElementById('principalFilterButton');
             DromosInternshipFilters.mount(principalFilterPanel, allInternships);
@@ -2244,7 +2195,6 @@
             } else {
                 window.addEventListener('resize', renderInternshipSkeletons);
             }
-=======
             document.querySelectorAll('.product-grid-container').forEach(container => {
                 const grid = container.querySelector('.product-grid');
                 const btnLeft = container.querySelector('.carousel-arrow-left');
@@ -2274,7 +2224,6 @@
                 }
             });
 
->>>>>>> Stashed changes
             firebase.auth().onAuthStateChanged(async user => {
                 currentUser = user;
                 currentProfile = null;
@@ -2302,29 +2251,24 @@
                 event.preventDefault();
                 openSearchResults();
             });
-<<<<<<< Updated upstream
-=======
 
-            const principalFilterButton = document.getElementById('principalFilterButton');
-            const principalFilterPanel = document.getElementById('principalFilterPanel');
->>>>>>> Stashed changes
-            principalFilterButton.addEventListener('click', event => {
+            const principalFilterButtonRef = document.getElementById('principalFilterButton');
+            const principalFilterPanelRef = document.getElementById('principalFilterPanel');
+            principalFilterButtonRef.addEventListener('click', event => {
                 event.preventDefault();
                 event.stopPropagation();
-                const willOpen = principalFilterPanel.hidden;
-                principalFilterPanel.hidden = !willOpen;
-                principalFilterButton.setAttribute('aria-expanded', String(willOpen));
-                principalFilterButton.setAttribute('aria-label', willOpen ? 'Cerrar filtros' : 'Abrir filtros');
+                const willOpen = principalFilterPanelRef.hidden;
+                principalFilterPanelRef.hidden = !willOpen;
+                principalFilterButtonRef.setAttribute('aria-expanded', String(willOpen));
+                principalFilterButtonRef.setAttribute('aria-label', willOpen ? 'Cerrar filtros' : 'Abrir filtros');
             });
 
             document.addEventListener('click', event => {
                 if (!event.target.closest('.header-search-form') && !event.target.closest('.internship-filter-panel')) {
-                    principalFilterPanel.hidden = true;
-                    principalFilterButton.setAttribute('aria-expanded', 'false');
+                    principalFilterPanelRef.hidden = true;
+                    principalFilterButtonRef.setAttribute('aria-expanded', 'false');
                 }
             });
-<<<<<<< Updated upstream
-=======
 
             function setupPrincipalCustomSelect(select) {
                 if (!select || select.dataset.customized === 'true') return;
@@ -2393,9 +2337,6 @@
                     if (button) button.textContent = select.options[select.selectedIndex]?.textContent || 'Todas';
                 });
             });
-
-            populatePrincipalLocations();
->>>>>>> Stashed changes
         });
 
         document.addEventListener('keydown', event => {
@@ -2409,7 +2350,7 @@
         document.addEventListener('click', event => {
             const expandedCard = document.querySelector('.product-card.expanded');
             if (expandedCard && !expandedCard.contains(event.target)) {
-                expandedCard.classList.clear('expanded');
+                expandedCard.classList.remove('expanded');
                 document.body.classList.remove('detail-open');
             }
         });

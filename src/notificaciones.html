@@ -102,6 +102,14 @@
                 <a href="notificaciones.html" style="color: var(--blue); font-weight: 700; text-decoration: none; font-size: 14px;">Ver todas las notificaciones</a>
             </div>
         </section>
+        <a class="menu-item" href="preguntasfrecuentes.html" aria-label="Preguntas frecuentes" title="Preguntas frecuentes">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+        <span class="sr-only">Preguntas frecuentes</span>
+        </a>
     </nav>
     <main>
         <h1>Todas tus notificaciones</h1>
@@ -150,7 +158,8 @@
                     if (companyCheck.exists) roleCollection = 'empresas';
                 }
 
-                const snapshot = await db.collection(roleCollection).doc(user.uid).collection('notificaciones').get();
+                const notifRef = db.collection(roleCollection).doc(user.uid).collection('notificaciones');
+                const snapshot = await notifRef.get();
                 const items = snapshot.docs.map(doc => ({ id: doc.id, data: doc.data() }))
                     .sort((a, b) => (b.data.fecha?.toDate?.().getTime?.() || 0) - (a.data.fecha?.toDate?.().getTime?.() || 0));
 
@@ -160,8 +169,7 @@
                     const empty = document.createElement('p');
                     empty.className = 'empty-state';
                     empty.textContent = 'No tenés ninguna notificación registrada.';
-                    mainEl = document.querySelector('main');
-                    mainEl.appendChild(empty);
+                    document.querySelector('main').appendChild(empty);
                     return;
                 }
 
@@ -173,6 +181,20 @@
                         ${formatDate(data.fecha) ? `<time>${escapeHtml(formatDate(data.fecha))}</time>` : ''}
                     </article>
                 `).join('');
+
+                // Marcar automáticamente todas las notificaciones pendientes como leídas al entrar a la página
+                const batch = db.batch();
+                let hasUnread = false;
+                snapshot.docs.forEach(doc => {
+                    if (doc.data().leida !== true) {
+                        batch.update(notifRef.doc(doc.id), { leida: true });
+                        hasUnread = true;
+                    }
+                });
+                if (hasUnread) {
+                    await batch.commit();
+                }
+
             } catch (error) {
                 console.error('Error cargando todas las notificaciones:', error);
                 notifStatus.className = 'status';

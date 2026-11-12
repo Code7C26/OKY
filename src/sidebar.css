@@ -74,9 +74,11 @@ body.page-with-sidebar {
 
 .global-sidebar a:hover,
 .global-sidebar a[aria-current="page"] {
-    background: transparent;
+    background: #f87575;
     color: #ffd3c2;
 }
+
+.global-sidebar a[aria-current="page"],
 
 .global-sidebar .notification-menu-item {
     align-items: center;
@@ -100,6 +102,10 @@ body.page-with-sidebar {
     transform: translateY(-2px);
 }
 
+.global-sidebar .notification-menu-item[aria-current="page"] {
+    background: #f87575;
+    color: #ffd3c2;
+}
 .global-sidebar a:hover {
     transform: translateY(-2px);
 }
