@@ -221,7 +221,7 @@
             height: 330px;
             background-color: #429EA6;
             border-radius: 20px;
-            margin-bottom: 30px;
+            margin-bottom: 20px;
             overflow: hidden;
             position: relative;
         }
@@ -230,7 +230,104 @@
             color: #0C189B;
             font-family: 'TwCenMTCondensedExtraBold', Arial, sans-serif;
             font-size: 34px;
-            margin: 28px 0 18px;
+            margin: 20px 0 14px;
+        }
+
+        /* ESTILOS PARA FILTROS RÁPIDOS (CHIPS COMPACTOS CON SCROLL Y FLECHAS) */
+        .quick-filters-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin: 15px 0 25px;
+        }
+
+        .filter-row-container {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .filter-row {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            scroll-behavior: smooth;
+            scrollbar-width: none;
+            padding: 4px 2px;
+            width: 100%;
+        }
+
+        .filter-row::-webkit-scrollbar {
+            display: none;
+        }
+
+        .quick-filter-chip {
+            background-color: #ffffff;
+            border: 1px solid #dce7e6;
+            color: #526779;
+            padding: 5px 11px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+        }
+
+        .quick-filter-chip:hover {
+            border-color: #429EA6;
+            color: #0C189B;
+        }
+
+        .quick-filter-chip.active {
+            background-color: #2A53B9;
+            color: #ffffff;
+            border-color: transparent;
+        }
+
+        /* FLECHAS PARA FILTROS DE ÁREAS */
+        .filter-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(12, 24, 54, 0.75);
+            color: white;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            cursor: pointer;
+            z-index: 10;
+            transition: background 0.2s, transform 0.2s;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+            font-size: 12px;
+        }
+
+        .filter-arrow:hover {
+            background: #2A53B9;
+            transform: translateY(-50%) scale(1.05);
+        }
+
+        .filter-arrow-left {
+            left: -14px;
+            display: none;
+        }
+
+        .filter-arrow-right {
+            right: -14px;
+        }
+
+        html.theme-dark .quick-filter-chip {
+            background-color: #1d282f;
+            border-color: #35464e;
+            color: #a9bec3;
+        }
+
+        html.theme-dark .quick-filter-chip.active {
+            background-color: #429EA6;
+            color: #ffffff;
         }
 
         .teacher-internships-section { margin-top: 34px; }
@@ -301,13 +398,13 @@
             gap: 25px;
             overflow-x: auto;
             scroll-behavior: smooth;
-            scrollbar-width: none; /* Oculta barra en Firefox */
+            scrollbar-width: none;
             padding: 10px 4px 15px;
             width: 100%;
         }
 
         .product-grid::-webkit-scrollbar {
-            display: none; /* Oculta barra en Chrome/Safari */
+            display: none;
         }
 
         .product-card, .internship-skeleton-card {
@@ -322,7 +419,7 @@
             position: relative;
         }
 
-        /* FLECHAS DE DESPLAZAMIENTO LATERAL */
+        /* FLECHAS DE DESPLAZAMIENTO LATERAL DE PASANTÍAS */
         .carousel-arrow {
             position: absolute;
             top: 50%;
@@ -348,7 +445,7 @@
 
         .carousel-arrow-left {
             left: -20px;
-            display: none; /* Oculta por defecto hasta presionar la derecha */
+            display: none;
         }
 
         .carousel-arrow-right {
@@ -433,7 +530,6 @@
             max-height: 92vh;
             overflow: hidden;
             overscroll-behavior: contain;
-            scrollbar-width: none;
             display: grid;
             grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
             grid-template-rows: minmax(0, 1fr);
@@ -442,30 +538,6 @@
             padding: 24px 30px;
             border-radius: 22px;
             cursor: default;
-        }
-
-        .product-card.expanded::-webkit-scrollbar {
-            width: 8px;
-        }
-
-        .product-card.expanded::-webkit-scrollbar-thumb {
-            background: #429ea6;
-            border: 2px solid #eaf2f5;
-            border-radius: 8px;
-        }
-
-        .product-card.expanded::-webkit-scrollbar-track {
-            background: #eaf2f5;
-        }
-
-        .product-card.expanded .product-media,
-        .product-card.expanded .product-content {
-            scrollbar-width: none;
-        }
-
-        .product-card.expanded .product-media::-webkit-scrollbar,
-        .product-card.expanded .product-content::-webkit-scrollbar {
-            display: none;
         }
 
         body.detail-open {
@@ -686,7 +758,6 @@
             width: 19px;
         }
 
-        /* OCULTAR FLECHAS DE GALERÍA EN TARJETAS NO EXPANDIDAS */
         .product-card:not(.expanded) .gallery-btn {
             display: none !important;
         }
@@ -745,6 +816,24 @@
             overscroll-behavior: contain;
             overflow-wrap: anywhere;
             padding: 30px 28px 90px;
+            scrollbar-width: thin;
+            scrollbar-color: #429EA6 #EAF2F5;
+        }
+
+        .product-card.expanded .product-content::-webkit-scrollbar {
+            width: 8px;
+            display: block !important;
+        }
+
+        .product-card.expanded .product-content::-webkit-scrollbar-thumb {
+            background: #429EA6;
+            border-radius: 8px;
+            border: 2px solid #EAF2F5;
+        }
+
+        .product-card.expanded .product-content::-webkit-scrollbar-track {
+            background: #EAF2F5;
+            border-radius: 8px;
         }
 
         .product-card.expanded .product-title {
@@ -1020,29 +1109,6 @@
             margin: 4px 0 0;
         }
 
-        @media (max-width: 700px) {
-            .product-card.expanded {
-                top: 4vh;
-                left: calc(76px + 4vw);
-                transform: none;
-                width: calc(92vw - 76px);
-                height: 92vh;
-                max-height: 92vh;
-                display: block;
-                overflow-y: auto;
-                padding: 14px;
-                border-radius: 18px;
-            }
-
-            .product-card.expanded .product-media {
-                margin-bottom: 18px;
-            }
-
-            .internship-facts {
-                grid-template-columns: 1fr;
-            }
-        }
-
         .detail-close {
             display: none;
             position: absolute;
@@ -1100,27 +1166,6 @@
                 min-height: 0;
                 overflow: hidden;
                 padding: 0;
-            }
-
-            .product-card.expanded .product-gallery.single-image {
-                height: 100%;
-            }
-
-            .product-card.expanded .product-gallery {
-                height: 100%;
-            }
-
-            .product-card.expanded .gallery-slide,
-            .product-card.expanded .gallery-photo {
-                height: 100%;
-            }
-
-            .product-card.expanded .gallery-photo img {
-                height: auto;
-            }
-
-            .product-card.expanded .product-media::before {
-                width: 100%;
             }
 
             .product-card.expanded .product-content {
@@ -1305,8 +1350,6 @@
             resize: vertical;
         }
 
-        .role-action-hidden { display: none !important; }
-
         .apply-form small {
             color: #617386;
             display: block;
@@ -1376,7 +1419,6 @@
         </a>
     </nav>
 
-
     <!-- CONTENIDO PRINCIPAL -->
     <div class="main" id="main">
 
@@ -1403,27 +1445,147 @@
             <p class="carousel-label"><span>De estudiantes</span><span>para estudiantes</span></p>
         </div>
 
+        <!-- FILTROS RÁPIDOS VISUALES (ÁREAS Y MODALIDAD) -->
+        <div class="quick-filters-wrapper">
+            <div class="filter-row-container">
+                <button class="filter-arrow filter-arrow-left" id="categoryScrollLeft" type="button" aria-label="Anterior">&#10094;</button>
+                <div class="filter-row" id="quickCategoryFilterRow" aria-label="Filtrar por área de interés">
+                    <button type="button" class="quick-filter-chip active" data-filter-type="category" data-value="">Todas</button>
+                    <button type="button" class="quick-filter-chip" data-filter-type="category" data-value="Administración de Empresas">Administración de Empresas</button>
+                    <button type="button" class="quick-filter-chip" data-filter-type="category" data-value="Agronomía">Agronomía</button>
+                    <button type="button" class="quick-filter-chip" data-filter-type="category" data-value="Antropología">Antropología</button>
+                    <button type="button" class="quick-filter-chip" data-filter-type="category" data-value="Arquitectura">Arquitectura</button>
+                    <button type="button" class="quick-filter-chip" data-filter-type="category" data-value="Arqueología">Arqueología</button>
+                    <button type="button" class="quick-filter-chip" data-filter-type="category" data-value="Artes Visuales">Artes Visuales</button>
+                    <button type="button" class="quick-filter-chip" data-filter-type="category" data-value="Astronomía">Astronomía</button>
+                    <button type="button" class="quick-filter-chip" data-filter-type="category" data-value="Bioingeniería">Bioingeniería</button>
+                    <button type="button" class="quick-filter-chip" data-filter-type="category" data-value="Biología">Biología</button>
+                    <button type="button" class="quick-filter-chip" data-filter-type="category" data-value="Biotecnología">Biotecnología</button>
+                    <button type="button" class="quick-filter-chip" data-filter-type="category" data-value="Ciencia de Datos">Ciencia de Datos</button>
+                    <button type="button" class="quick-filter-chip" data-filter-type="category" data-value="Ciencias Ambientales">Ciencias Ambientales</button>
+                    <button type="button" class="quick-filter-chip" data-filter-type="category" data-value="Ciencias Políticas">Ciencias Políticas</button>
+                    <button type="button" class="quick-filter-chip" data-filter-type="category" data-value="Ciencias de la Salud">Ciencias de la Salud</button>
+                    <button type="button" class="quick-filter-chip" data-filter-type="category" data-value="Cine y Producción Audiovisual">Cine y Producción Audiovisual</button>
+                    <button type="button" class="quick-filter-chip" data-filter-type="category" data-value="Comercio Internacional">Comercio Internacional</button>
+                    <button type="button" class="quick-filter-chip" data-filter-type="category" data-value="Comunicación Social">Comunicación Social</button>
+                    <button type="button" class="quick-filter-chip" data-filter-type="category" data-value="Contaduría Pública">Contaduría Pública</button>
+                    <button type="button" class="quick-filter-chip" data-filter-type="category" data-value="Criminología">Criminología</button>
+                    <button type="button" class="quick-filter-chip" data-filter-type="category" data-value="Derecho">Derecho</button>
+                    <button type="button" class="quick-filter-chip" data-filter-type="category" data-value="Diseño de Interiores">Diseño de Interiores</button>
+                    <button type="button" class="quick-filter-chip" data-filter-type="category" data-value="Diseño de Modas">Diseño de Modas</button>
+                    <button type="button" class="quick-filter-chip" data-filter-type="category" data-value="Diseño Gráfico">Diseño Gráfico</button>
+                    <button type="button" class="quick-filter-chip" data-filter-type="category" data-value="Diseño Industrial">Diseño Industrial</button>
+                    <button type="button" class="quick-filter-chip" data-filter-type="category" data-value="Ecología">Ecología</button>
+                    <button type="button" class="quick-filter-chip" data-filter-type="category" data-value="Economía">Economía</button>
+                    <button type="button" class="quick-filter-chip" data-filter-type="category" data-value="Educación / Pedagogía">Educación / Pedagogía</button>
+                    <button type="button" class="quick-filter-chip" data-filter-type="category" data-value="Enfermería">Enfermería</button>
+                    <button type="button" class="quick-filter-chip" data-filter-type="category" data-value="Estadística">Estadística</button>
+                    <button type="button" class="quick-filter-chip" data-filter-type="category" data-value="Farmacia">Farmacia</button>
+                    <button type="button" class="quick-filter-chip" data-filter-type="category" data-value="Filosofía">Filosofía</button>
+                    <button type="button" class="quick-filter-chip" data-filter-type="category" data-value="Física">Física</button>
+                    <button type="button" class="quick-filter-chip" data-filter-type="category" data-value="Fisioterapia">Fisioterapia</button>
+                    <button type="button" class="quick-filter-chip" data-filter-type="category" data-value="Fonoaudiología / Logopedia">Fonoaudiología / Logopedia</button>
+                    <button type="button" class="quick-filter-chip" data-filter-type="category" data-value="Gastronomía">Gastronomía</button>
+                    <button type="button" class="quick-filter-chip" data-filter-type="category" data-value="Geografía">Geografía</button>
+                    <button type="button" class="quick-filter-chip" data-filter-type="category" data-value="Geología">Geología</button>
+                    <button type="button" class="quick-filter-chip" data-filter-type="category" data-value="Historia">Historia</button>
+                    <button type="button" class="quick-filter-chip" data-filter-type="category" data-value="Hotelería y Turismo">Hotelería y Turismo</button>
+                    <button type="button" class="quick-filter-chip" data-filter-type="category" data-value="Ingeniería Aeroespacial">Ingeniería Aeroespacial</button>
+                    <button type="button" class="quick-filter-chip" data-filter-type="category" data-value="Ingeniería Ambiental">Ingeniería Ambiental</button>
+                    <button type="button" class="quick-filter-chip" data-filter-type="category" data-value="Ingeniería Biomédica">Ingeniería Biomédica</button>
+                    <button type="button" class="quick-filter-chip" data-filter-type="category" data-value="Ingeniería Eléctrica">Ingeniería Eléctrica</button>
+                    <button type="button" class="quick-filter-chip" data-filter-type="category" data-value="Ingeniería Electrónica">Ingeniería Electrónica</button>
+                    <button type="button" class="quick-filter-chip" data-filter-type="category" data-value="Ingeniería Industrial">Ingeniería Industrial</button>
+                    <button type="button" class="quick-filter-chip" data-filter-type="category" data-value="Ingeniería Informática / Computación">Ingeniería Informática / Computación</button>
+                    <button type="button" class="quick-filter-chip" data-filter-type="category" data-value="Ingeniería Mecánica">Ingeniería Mecánica</button>
+                    <button type="button" class="quick-filter-chip" data-filter-type="category" data-value="Ingeniería Mecatrónica">Ingeniería Mecatrónica</button>
+                    <button type="button" class="quick-filter-chip" data-filter-type="category" data-value="Ingeniería Química">Ingeniería Química</button>
+                    <button type="button" class="quick-filter-chip" data-filter-type="category" data-value="Kinesiología">Kinesiología</button>
+                    <button type="button" class="quick-filter-chip" data-filter-type="category" data-value="Lenguas Extranjeras / Traducción">Lenguas Extranjeras / Traducción</button>
+                    <button type="button" class="quick-filter-chip" data-filter-type="category" data-value="Literatura">Literatura</button>
+                    <button type="button" class="quick-filter-chip" data-filter-type="category" data-value="Matemáticas">Matemáticas</button>
+                    <button type="button" class="quick-filter-chip" data-filter-type="category" data-value="Medicina">Medicina</button>
+                    <button type="button" class="quick-filter-chip" data-filter-type="category" data-value="Mercadotecnia / Marketing">Mercadotecnia / Marketing</button>
+                    <button type="button" class="quick-filter-chip" data-filter-type="category" data-value="Microbiología">Microbiología</button>
+                    <button type="button" class="quick-filter-chip" data-filter-type="category" data-value="Música">Música</button>
+                    <button type="button" class="quick-filter-chip" data-filter-type="category" data-value="Nanotecnología">Nanotecnología</button>
+                    <button type="button" class="quick-filter-chip" data-filter-type="category" data-value="Neurociencia">Neurociencia</button>
+                    <button type="button" class="quick-filter-chip" data-filter-type="category" data-value="Nutrición">Nutrición</button>
+                    <button type="button" class="quick-filter-chip" data-filter-type="category" data-value="Obstetricia">Obstetricia</button>
+                    <button type="button" class="quick-filter-chip" data-filter-type="category" data-value="Oceanografía">Oceanografía</button>
+                    <button type="button" class="quick-filter-chip" data-filter-type="category" data-value="Odontología">Odontología</button>
+                    <button type="button" class="quick-filter-chip" data-filter-type="category" data-value="Optometría">Optometría</button>
+                    <button type="button" class="quick-filter-chip" data-filter-type="category" data-value="Periodismo">Periodismo</button>
+                    <button type="button" class="quick-filter-chip" data-filter-type="category" data-value="Podología">Podología</button>
+                    <button type="button" class="quick-filter-chip" data-filter-type="category" data-value="Psicología">Psicología</button>
+                    <button type="button" class="quick-filter-chip" data-filter-type="category" data-value="Publicidad">Publicidad</button>
+                    <button type="button" class="quick-filter-chip" data-filter-type="category" data-value="Química">Química</button>
+                    <button type="button" class="quick-filter-chip" data-filter-type="category" data-value="Relaciones Internacionales">Relaciones Internacionales</button>
+                    <button type="button" class="quick-filter-chip" data-filter-type="category" data-value="Relaciones Públicas">Relaciones Públicas</button>
+                    <button type="button" class="quick-filter-chip" data-filter-type="category" data-value="Sociología">Sociología</button>
+                    <button type="button" class="quick-filter-chip" data-filter-type="category" data-value="Teatro y Artes Escénicas">Teatro y Artes Escénicas</button>
+                    <button type="button" class="quick-filter-chip" data-filter-type="category" data-value="Teología">Teología</button>
+                    <button type="button" class="quick-filter-chip" data-filter-type="category" data-value="Trabajo Social">Trabajo Social</button>
+                    <button type="button" class="quick-filter-chip" data-filter-type="category" data-value="Urbanismo">Urbanismo</button>
+                    <button type="button" class="quick-filter-chip" data-filter-type="category" data-value="Veterinaria">Veterinaria</button>
+                </div>
+                <button class="filter-arrow filter-arrow-right" id="categoryScrollRight" type="button" aria-label="Siguiente">&#10095;</button>
+            </div>
+
+            <!-- Fila de Modalidad -->
+            <div class="filter-row-container">
+                <div class="filter-row" id="quickModalityFilterRow" aria-label="Filtrar por modalidad">
+                    <button type="button" class="quick-filter-chip active" data-filter-type="modality" data-value="">Todas</button>
+                    <button type="button" class="quick-filter-chip" data-filter-type="modality" data-value="Presencial">Presencial</button>
+                    <button type="button" class="quick-filter-chip" data-filter-type="modality" data-value="Híbrida">Híbrida</button>
+                    <button type="button" class="quick-filter-chip" data-filter-type="modality" data-value="Virtual">Virtual</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECCIÓN: RECOMENDADOS PARA VOS -->
         <section class="internship-section-home">
-            <h2 class="recommendations-title">Recomendados</h2>
+            <h2 class="recommendations-title">Recomendados para vos</h2>
             <div class="product-grid-container">
                 <button class="carousel-arrow carousel-arrow-left" type="button" aria-label="Anterior">&#10094;</button>
-                <div class="product-grid official-internships-grid">
-                    <div class="internship-skeleton-card" aria-hidden="true"><div class="internship-skeleton-shape internship-skeleton-media"></div><div class="internship-skeleton-shape internship-skeleton-title"></div><div class="internship-skeleton-company"><div class="internship-skeleton-shape internship-skeleton-avatar"></div><div class="internship-skeleton-shape internship-skeleton-company-info"><div class="internship-skeleton-shape internship-skeleton-line"></div><div class="internship-skeleton-shape internship-skeleton-line"></div></div></div></div>
-                    <div class="internship-skeleton-card" aria-hidden="true"><div class="internship-skeleton-shape internship-skeleton-media"></div><div class="internship-skeleton-shape internship-skeleton-title"></div><div class="internship-skeleton-company"><div class="internship-skeleton-shape internship-skeleton-avatar"></div><div class="internship-skeleton-shape internship-skeleton-company-info"><div class="internship-skeleton-shape internship-skeleton-line"></div><div class="internship-skeleton-shape internship-skeleton-line"></div></div></div></div>
+                <div class="product-grid recommended-internships-grid">
                     <div class="internship-skeleton-card" aria-hidden="true"><div class="internship-skeleton-shape internship-skeleton-media"></div><div class="internship-skeleton-shape internship-skeleton-title"></div><div class="internship-skeleton-company"><div class="internship-skeleton-shape internship-skeleton-avatar"></div><div class="internship-skeleton-shape internship-skeleton-company-info"><div class="internship-skeleton-shape internship-skeleton-line"></div><div class="internship-skeleton-shape internship-skeleton-line"></div></div></div></div>
                 </div>
                 <button class="carousel-arrow carousel-arrow-right" type="button" aria-label="Siguiente">&#10095;</button>
             </div>
         </section>
 
+        <!-- SECCIÓN: ¡APROVECHÁ! LES QUEDA UNA VACANTE -->
+        <section class="internship-section-home">
+            <h2 class="recommendations-title">¡Aprovechá! les queda una vacante!!</h2>
+            <div class="product-grid-container">
+                <button class="carousel-arrow carousel-arrow-left" type="button" aria-label="Anterior">&#10094;</button>
+                <div class="product-grid one-vacancy-grid">
+                    <div class="internship-skeleton-card" aria-hidden="true"><div class="internship-skeleton-shape internship-skeleton-media"></div><div class="internship-skeleton-shape internship-skeleton-title"></div><div class="internship-skeleton-company"><div class="internship-skeleton-shape internship-skeleton-avatar"></div><div class="internship-skeleton-shape internship-skeleton-company-info"><div class="internship-skeleton-shape internship-skeleton-line"></div><div class="internship-skeleton-shape internship-skeleton-line"></div></div></div></div>
+                </div>
+                <button class="carousel-arrow carousel-arrow-right" type="button" aria-label="Siguiente">&#10095;</button>
+            </div>
+        </section>
+
+        <!-- SECCIÓN: OFICIALES -->
+        <section class="internship-section-home">
+            <h2 class="recommendations-title">Pasantías oficiales</h2>
+            <div class="product-grid-container">
+                <button class="carousel-arrow carousel-arrow-left" type="button" aria-label="Anterior">&#10094;</button>
+                <div class="product-grid official-internships-grid">
+                    <div class="internship-skeleton-card" aria-hidden="true"><div class="internship-skeleton-shape internship-skeleton-media"></div><div class="internship-skeleton-shape internship-skeleton-title"></div><div class="internship-skeleton-company"><div class="internship-skeleton-shape internship-skeleton-avatar"></div><div class="internship-skeleton-shape internship-skeleton-company-info"><div class="internship-skeleton-shape internship-skeleton-line"></div><div class="internship-skeleton-shape internship-skeleton-line"></div></div></div></div>
+                </div>
+                <button class="carousel-arrow carousel-arrow-right" type="button" aria-label="Siguiente">&#10095;</button>
+            </div>
+        </section>
+
+        <!-- SECCIÓN: NO OFICIALES -->
         <section class="internship-section-home teacher-internships-section">
             <h2 class="recommendations-title">Pasantías no oficiales</h2>
             <p class="teacher-internships-note">Información subida por profesores que creemos que te sería útil.</p>
             <div class="product-grid-container">
                 <button class="carousel-arrow carousel-arrow-left" type="button" aria-label="Anterior">&#10094;</button>
                 <div class="product-grid teacher-internships-grid">
-                    <div class="internship-skeleton-card" aria-hidden="true"><div class="internship-skeleton-shape internship-skeleton-media"></div><div class="internship-skeleton-shape internship-skeleton-title"></div><div class="internship-skeleton-company"><div class="internship-skeleton-shape internship-skeleton-avatar"></div><div class="internship-skeleton-shape internship-skeleton-company-info"><div class="internship-skeleton-shape internship-skeleton-line"></div><div class="internship-skeleton-shape internship-skeleton-line"></div></div></div></div>
-                    <div class="internship-skeleton-card" aria-hidden="true"><div class="internship-skeleton-shape internship-skeleton-media"></div><div class="internship-skeleton-shape internship-skeleton-title"></div><div class="internship-skeleton-company"><div class="internship-skeleton-shape internship-skeleton-avatar"></div><div class="internship-skeleton-shape internship-skeleton-company-info"><div class="internship-skeleton-shape internship-skeleton-line"></div><div class="internship-skeleton-shape internship-skeleton-line"></div></div></div></div>
                     <div class="internship-skeleton-card" aria-hidden="true"><div class="internship-skeleton-shape internship-skeleton-media"></div><div class="internship-skeleton-shape internship-skeleton-title"></div><div class="internship-skeleton-company"><div class="internship-skeleton-shape internship-skeleton-avatar"></div><div class="internship-skeleton-shape internship-skeleton-company-info"><div class="internship-skeleton-shape internship-skeleton-line"></div><div class="internship-skeleton-shape internship-skeleton-line"></div></div></div></div>
                 </div>
                 <button class="carousel-arrow carousel-arrow-right" type="button" aria-label="Siguiente">&#10095;</button>
@@ -1448,6 +1610,9 @@
         const savedInternshipIds = new Set();
         let allInternships = [];
         let internshipSkeletonObserver = null;
+        let selectedCategoryFilter = '';
+        let selectedModalityFilter = '';
+        let searchQuery = '';
 
         function skeletonCardMarkup() {
             return `
@@ -1466,7 +1631,7 @@
         }
 
         function renderInternshipSkeletons() {
-            document.querySelectorAll('.official-internships-grid, .teacher-internships-grid').forEach(grid => {
+            document.querySelectorAll('.recommended-internships-grid, .one-vacancy-grid, .official-internships-grid, .teacher-internships-grid').forEach(grid => {
                 const columns = getComputedStyle(grid).gridTemplateColumns.trim().split(/\s+/);
                 const columnCount = Math.max(1, columns.length);
                 if (grid.querySelectorAll('.internship-skeleton-card').length === columnCount) return;
@@ -1490,7 +1655,6 @@
                     const data = profile.exists ? profile.data() : {};
                     return [companyId, normalizeImageUrl(data.fotoPerfilUrl || data.foto)];
                 } catch (error) {
-                    console.warn(`No se pudo cargar la foto de perfil de la empresa ${companyId}:`, error);
                     return [companyId, ''];
                 }
             }));
@@ -1501,38 +1665,30 @@
             });
         }
 
-        function sortInternshipsByInterest(internships) {
-            if (!currentProfile) return internships;
-
-            let userInterests = [];
-            if (Array.isArray(currentProfile.campos)) {
-                userInterests = currentProfile.campos.map(c => String(c).toLowerCase().trim());
-            } else if (typeof currentProfile.campo === 'string' && currentProfile.campo) {
-                userInterests = currentProfile.campo.split(',').map(c => String(c).toLowerCase().trim());
-            }
-
-            if (userInterests.length === 0) return internships;
-
-            const matching = [];
-            const others = [];
-
-            internships.forEach(p => {
-                const title = String(p.title || '').toLowerCase();
-                const desc = String(p.description || p.detailedDescription || '').toLowerCase();
-                const category = String(p.categoria || p.field || '').toLowerCase();
-
-                const isMatch = userInterests.some(interest => 
-                    title.includes(interest) || desc.includes(interest) || category.includes(interest)
-                );
-
-                if (isMatch) {
-                    matching.push(p);
-                } else {
-                    others.push(p);
+        function getFilteredInternships() {
+            return allInternships.filter(p => {
+                // Filtro por texto ingresado en el buscador
+                if (searchQuery) {
+                    const query = searchQuery.toLowerCase();
+                    const title = String(p.title || '').toLowerCase();
+                    const desc = String(p.description || p.detailedDescription || '').toLowerCase();
+                    const company = String(p.company || '').toLowerCase();
+                    const location = String(p.location || '').toLowerCase();
+                    if (!title.includes(query) && !desc.includes(query) && !company.includes(query) && !location.includes(query)) {
+                        return false;
+                    }
                 }
-            });
 
-            return [...matching, ...others];
+                if (selectedCategoryFilter) {
+                    const cat = String(p.categoria || p.field || '').toLowerCase();
+                    if (!cat.includes(selectedCategoryFilter.toLowerCase())) return false;
+                }
+                if (selectedModalityFilter) {
+                    const mod = String(p.modalidad || p.modality || '').toLowerCase();
+                    if (!mod.includes(selectedModalityFilter.toLowerCase())) return false;
+                }
+                return true;
+            });
         }
 
         async function loadPasantias() {
@@ -1546,11 +1702,10 @@
                     await loadCompanyProfilePhotos(allInternships);
                     await hydrateTeacherInternshipProfiles(allInternships);
                     
-                    allInternships = sortInternshipsByInterest(allInternships);
-                    renderPasantias(allInternships);
+                    renderPasantias(getFilteredInternships());
                     return;
                 } catch (err) {
-                    console.warn('Error leyendo Firestore, se usará fallback JSON:', err);
+                    console.warn('Error leyendo Firestore:', err);
                 }
             }
 
@@ -1565,12 +1720,10 @@
                     await hydrateTeacherInternshipProfiles(allInternships);
                 }
                 
-                allInternships = sortInternshipsByInterest(allInternships);
-                renderPasantias(allInternships);
+                renderPasantias(getFilteredInternships());
             } catch (err) {
-                console.error('Error cargando pasantías:', err);
                 stopInternshipSkeletons();
-                document.querySelectorAll('.official-internships-grid, .teacher-internships-grid').forEach(grid => {
+                document.querySelectorAll('.recommended-internships-grid, .one-vacancy-grid, .official-internships-grid, .teacher-internships-grid').forEach(grid => {
                     grid.innerHTML = '<div class="loading">Error al cargar pasantías. Reintente más tarde.</div>';
                 });
             }
@@ -1582,9 +1735,7 @@
             try {
                 const snapshot = await firebase.firestore().collection('pasantes').doc(currentUser.uid).collection('guardadas').get();
                 snapshot.forEach(document => savedInternshipIds.add(document.id));
-            } catch (error) {
-                console.warn('No se pudieron cargar las pasantías guardadas:', error);
-            }
+            } catch (error) {}
         }
 
         async function toggleSavedInternship(pasanta) {
@@ -1609,27 +1760,13 @@
                     card.querySelectorAll('.save-btn').forEach(saveButton => updateSaveButton(saveButton, isSaved));
                 });
             } catch (error) {
-                console.error('Error guardando pasantía:', error);
                 alert('No se pudo actualizar la carpeta de pasantías.');
             }
-        }
-
-        function todayDateInputValue() {
-            const today = new Date();
-            return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
         }
 
         async function submitApplication(pasanta, form, message) {
             if (!currentUser || !currentProfile || currentProfile.tipo !== 'pasante') {
                 message.textContent = 'Solo las cuentas de pasante pueden postularse.';
-                return;
-            }
-            if (['cerrado', 'closed'].includes(String(pasanta.estadoPuesto || '').toLowerCase())) {
-                message.textContent = 'Este puesto está cerrado y ya no recibe postulaciones.';
-                return;
-            }
-            if (!pasanta.id || String(pasanta.id).startsWith('pasantia-')) {
-                message.textContent = 'Esta pasantía de ejemplo no recibe postulaciones.';
                 return;
             }
             const formData = new FormData(form);
@@ -1641,17 +1778,12 @@
                 message.textContent = 'Completá todos los campos para postularte.';
                 return;
             }
-            if (preferredStartDate && preferredStartDate < todayDateInputValue()) {
-                message.textContent = 'La fecha propuesta debe ser hoy o una fecha futura.';
-                return;
-            }
             try {
                 const database = firebase.firestore();
                 const companyId = pasanta.empresaId || pasanta.ownerId || '';
-                if (!companyId) throw new Error('Esta pasantía no tiene una empresa asociada para recibir la postulación.');
+                if (!companyId) throw new Error('Esta pasantía no tiene una empresa asociada.');
                 const applicationRef = database.collection('solicitudes').doc();
-                const notificationRef = database.collection('empresas').doc(String(companyId))
-                    .collection('notificaciones').doc();
+                const notificationRef = database.collection('empresas').doc(String(companyId)).collection('notificaciones').doc();
                 const applicationData = {
                     pasantiaId: String(pasanta.id),
                     pasantiaTitulo: pasanta.title || 'Pasantía',
@@ -1683,10 +1815,7 @@
                 form.reset();
                 message.textContent = 'Postulación enviada correctamente.';
             } catch (error) {
-                console.error('Error enviando postulación:', error);
-                message.textContent = error.code
-                    ? `No se pudo enviar la postulación (${error.code}): ${error.message}`
-                    : 'No se pudo enviar la postulación.';
+                message.textContent = 'No se pudo enviar la postulación.';
             }
         }
 
@@ -1695,80 +1824,32 @@
             reviewsContainer.dataset.loading = 'true';
             reviewsContainer.innerHTML = '<p class="internship-reviews-status">Cargando reseñas...</p>';
             try {
-                const snapshot = await firebase.firestore().collection('resenasPasantias')
-                    .where('pasantiaId', '==', String(internshipId))
-                    .get();
-                const reviews = snapshot.docs
-                    .map(document => ({ id: document.id, data: document.data() }))
-                    .filter(({ data }) => Number.isInteger(data.valoracionPasantia)
-                        && data.valoracionPasantia >= 0
-                        && data.valoracionPasantia <= 5);
-                const profiles = await Promise.all(reviews.map(async review => {
-                    const pasanteId = review.data.pasanteId;
-                    if (!pasanteId) return { ...review, profile: {} };
-                    try {
-                        const profileSnapshot = await firebase.firestore().collection('pasantes').doc(String(pasanteId)).get();
-                        return { ...review, profile: profileSnapshot.exists ? profileSnapshot.data() || {} : {} };
-                    } catch (error) {
-                        console.warn(`No se pudo cargar el perfil del pasante ${pasanteId}:`, error);
-                        return { ...review, profile: {} };
-                    }
-                }));
-                if (!profiles.length) {
+                const snapshot = await firebase.firestore().collection('resenasPasantias').where('pasantiaId', '==', String(internshipId)).get();
+                const reviews = snapshot.docs.map(document => ({ id: document.id, data: document.data() }));
+                if (!reviews.length) {
                     reviewsContainer.innerHTML = '<p class="internship-reviews-status">Todavía no hay reseñas para esta pasantía.</p>';
                 } else {
-                    reviewsContainer.innerHTML = profiles.map(({ data, profile }) => {
-                        const name = String(profile.nombre || profile.usuario || profile.username || data.pasanteNombre || 'Pasante');
-                        const photo = normalizeImageUrl(profile.fotoPerfilUrl || profile.foto);
-                        const rating = Number(data.valoracionPasantia);
-                        const reviewText = String(data.resenaPasantia || '').trim();
-                        const avatar = photo
-                            ? `<img class="internship-review-avatar" src="${escapeHtml(photo)}" alt="Foto de perfil de ${escapeHtml(name)}">`
-                            : `<span class="internship-review-avatar internship-review-initial" aria-hidden="true">${escapeHtml(name.charAt(0).toUpperCase())}</span>`;
-                        return `
-                            <article class="internship-review">
-                                <div class="internship-review-heading">
-                                    <div class="internship-review-author">
-                                        ${avatar}
-                                        <span class="internship-review-name">${escapeHtml(name)}</span>
-                                    </div>
-                                    <span class="internship-review-rating" role="img" aria-label="${rating} de 5 estrellas"><span aria-hidden="true">${'★'.repeat(rating)}${'☆'.repeat(5 - rating)}</span><span class="internship-review-rating-value" aria-hidden="true">${rating}/5</span></span>
-                                </div>
-                                ${reviewText ? `<p class="internship-review-text">${escapeHtml(reviewText)}</p>` : ''}
-                            </article>
-                        `;
+                    reviewsContainer.innerHTML = reviews.map(({ data }) => {
+                        const rating = Number(data.valoracionPasantia || 5);
+                        return `<article class="internship-review"><span class="internship-review-rating">${'★'.repeat(rating)}</span><p class="internship-review-text">${escapeHtml(data.resenaPasantia || '')}</p></article>`;
                     }).join('');
                 }
                 reviewsContainer.dataset.loaded = 'true';
             } catch (error) {
-                console.error('No se pudieron cargar las reseñas de la pasantía:', error);
                 reviewsContainer.innerHTML = '<p class="internship-reviews-status">No se pudieron cargar las reseñas.</p>';
             } finally {
                 reviewsContainer.dataset.loading = 'false';
             }
         }
 
-        function openProfile(type, uid) {
-            const profileType = String(type || '').trim();
-            const profileUid = String(uid || '').trim();
-            if (!profileType || !profileUid) return;
-            window.location.href = `Mi_perfil.html?tipo=${encodeURIComponent(profileType)}&uid=${encodeURIComponent(profileUid)}`;
-        }
-
         function getTeacherUploaderInfo(pasanta) {
             const teacherProfile = pasanta?.profesorData || {};
             const teacherId = String(pasanta?.profesorUid || pasanta?.ownerId || pasanta?.profesorId || '').trim();
-            const name = String(teacherProfile.nombre || teacherProfile.name || pasanta?.profesorNombre || pasanta?.uploaderName || pasanta?.profesor || 'Profesor').trim() || 'Profesor';
-            const username = String(teacherProfile.usuario || teacherProfile.username || teacherProfile.user || pasanta?.profesorUsuario || pasanta?.usuario || '').trim();
-            const school = String(teacherProfile.colegio || teacherProfile.school || pasanta?.colegioNombre || pasanta?.colegio || '').trim();
-            const photo = normalizeImageUrl(teacherProfile.fotoPerfilUrl || teacherProfile.foto || pasanta?.profesorFoto || pasanta?.fotoPerfilUrl || pasanta?.foto || '');
-            return {
-                id: teacherId,
-                name,
-                username: username ? `@${username.replace(/^@/, '')}` : '',
-                school,
-                photo
-            };
+            const name = String(teacherProfile.nombre || teacherProfile.name || pasanta?.profesorNombre || 'Profesor').trim();
+            const username = String(teacherProfile.usuario || teacherProfile.username || '').trim();
+            const school = String(teacherProfile.colegio || teacherProfile.school || '').trim();
+            const photo = normalizeImageUrl(teacherProfile.fotoPerfilUrl || teacherProfile.foto || '');
+            return { id: teacherId, name, username: username ? `@${username}` : '', school, photo };
         }
 
         async function hydrateTeacherInternshipProfiles(internships) {
@@ -1779,13 +1860,8 @@
             if (!professorIds.length || !firebase || typeof firebase.firestore !== 'function') return;
             const database = firebase.firestore();
             const results = await Promise.all(professorIds.map(async professorId => {
-                try {
-                    const document = await database.collection('profesores').doc(professorId).get();
-                    return [professorId, document.exists ? document.data() || {} : {}];
-                } catch (error) {
-                    console.warn(`No se pudo cargar el perfil del profesor ${professorId}:`, error);
-                    return [professorId, {}];
-                }
+                const document = await database.collection('profesores').doc(professorId).get();
+                return [professorId, document.exists ? document.data() || {} : {}];
             }));
             const profilesByProfessorId = new Map(results);
             internships.forEach(internship => {
@@ -1808,7 +1884,6 @@
         function updateSaveButton(button, isSaved) {
             button.classList.toggle('saved', isSaved);
             button.setAttribute('aria-label', isSaved ? 'Quitar de guardadas' : 'Guardar pasantía');
-            button.setAttribute('title', isSaved ? 'Quitar de guardadas' : 'Guardar pasantía');
         }
 
         function normalizeImageUrl(value) {
@@ -1823,363 +1898,256 @@
             })[character]);
         }
 
+        function renderCardHTML(p, isTeacherPost, positionClosed, openSlotsLabel, imageUrls, hasNoInternshipImage, imageSource, imageGallery, galleryControls, galleryPagination, internshipPay, detailedDescription, companyName, internshipShareUrl, teacherUploaderInfo, companyPhotoUrl) {
+            const uploaderMarkup = teacherUploaderInfo ? `
+                <div class="teacher-uploader">
+                    <span class="teacher-uploader-label">Subido por</span>
+                    <div class="teacher-uploader-profile">
+                        <button class="profile-link teacher-uploader-avatar" type="button" data-profile-type="profesor" data-profile-id="${escapeHtml(teacherUploaderInfo.id || '')}">
+                            ${teacherUploaderInfo.photo ? `<img src="${escapeHtml(teacherUploaderInfo.photo)}" alt="">` : `<span>${escapeHtml(teacherUploaderInfo.name.charAt(0).toUpperCase())}</span>`}
+                        </button>
+                        <div class="teacher-uploader-copy">
+                            <button class="profile-link teacher-uploader-name" type="button" data-profile-type="profesor" data-profile-id="${escapeHtml(teacherUploaderInfo.id || '')}">${escapeHtml(teacherUploaderInfo.name)}</button>
+                            ${teacherUploaderInfo.school ? `<div class="teacher-uploader-school">${escapeHtml(teacherUploaderInfo.school)}</div>` : ''}
+                        </div>
+                    </div>
+                </div>
+            ` : '';
+
+            return `
+                <button class="detail-close" type="button" aria-label="Cerrar detalles">&times;</button>
+                <div class="product-media">
+                    <img class="product-img${hasNoInternshipImage ? ' internship-image-placeholder' : ''}" src="${escapeHtml(imageSource)}" alt="${escapeHtml(p.title || 'Pasantía')}">
+                    <img class="gallery-media-backdrop" src="${escapeHtml(imageSource)}" alt="" aria-hidden="true">
+                    <div class="product-gallery${imageUrls.length === 1 || hasNoInternshipImage ? ' single-image' : ''}">${imageGallery}</div>
+                    ${galleryControls}
+                    ${galleryPagination}
+                    <button class="save-btn${savedInternshipIds.has(String(p.id)) ? ' saved' : ''}" type="button" aria-label="Guardar pasantía"><i data-lucide="bookmark"></i></button>
+                </div>
+                <div class="product-content">
+                    <div class="product-title-row">
+                        <div class="product-title">${escapeHtml(p.title || 'Sin título')}</div>
+                        ${!isTeacherPost ? `<span class="internship-position-status ${positionClosed ? 'closed' : 'open'}">${escapeHtml(openSlotsLabel)}</span>` : ''}
+                        ${isTeacherPost ? '<div class="teacher-source-badge">Subida por profesor</div>' : ''}
+                    </div>
+                    <div class="company-heading">
+                        ${isTeacherPost ? `<div class="company-avatar company-avatar-static">${companyPhotoUrl ? `<img src="${escapeHtml(companyPhotoUrl)}" alt="">` : '<i data-lucide="building-2"></i>'}</div>` : `<button class="profile-link company-avatar" type="button" data-profile-type="empresa" data-profile-id="${escapeHtml(p.empresaId || p.ownerId || '')}">${companyPhotoUrl ? `<img src="${escapeHtml(companyPhotoUrl)}" alt="">` : '<i data-lucide="building-2"></i>'}</button>`}
+                        <div class="company-heading-copy">
+                            ${isTeacherPost ? `<div class="company-name">${escapeHtml(companyName)}</div>` : `<button class="profile-link company-name" type="button" data-profile-type="empresa" data-profile-id="${escapeHtml(p.empresaId || p.ownerId || '')}">${escapeHtml(companyName)}</button>`}
+                            <div class="company-location">${escapeHtml(p.location || '')}</div>
+                        </div>
+                    </div>
+                    <div class="product-details">
+                        ${!isTeacherPost ? `<div class="rating-summary">★ ${Number(p.ratingAverage || 0).toFixed(1)}/5 (${p.ratingCount || 0} reseñas)</div>` : ''}
+                        <section class="internship-section">
+                            <h3 class="internship-section-title">Detalles de la pasantía</h3>
+                            <div class="internship-facts">
+                                <div class="internship-fact"><span>Duración</span><strong>${escapeHtml(p.duration || p.duracion || 'No especificada')}</strong></div>
+                                <div class="internship-fact"><span>Horario</span><strong>${escapeHtml(p.schedule || p.horario || 'No especificado')}</strong></div>
+                                <div class="internship-fact"><span>Modalidad</span><strong>${escapeHtml(p.modalidad || p.modality || 'No especificada')}</strong></div>
+                                <div class="internship-fact"><span>Remuneración</span><strong>${internshipPay}</strong></div>
+                            </div>
+                            <div class="internship-description">
+                                <span class="internship-description-label">Descripción</span>
+                                <p>${escapeHtml(detailedDescription)}</p>
+                            </div>
+                            ${uploaderMarkup}
+                            ${!isTeacherPost ? `<section class="internship-reviews"><h3 class="internship-reviews-title">Reseñas</h3><div class="internship-reviews-list"></div></section>` : ''}
+                        </section>
+                    </div>
+                    ${!isTeacherPost && !positionClosed ? '<button class="apply-button" type="button">Postularme</button>' : ''}
+                    ${positionClosed ? '<p class="apply-message">Este puesto está cerrado.</p>' : ''}
+                    ${!isTeacherPost && !positionClosed ? `
+                        <form class="apply-form">
+                            <label>Link a tu CV</label>
+                            <input name="cvUrl" type="url" placeholder="https://..." required>
+                            <label>Fecha de inicio deseada (opcional)</label>
+                            <input name="fechaInicioDeseada" type="date">
+                            <label>¿Por qué te interesa?</label>
+                            <textarea name="reason" required></textarea>
+                            <label>Contacto</label>
+                            <input name="contact" type="text" placeholder="Teléfono o email" required>
+                            <button class="submit-button" type="submit">Enviar postulación</button>
+                            <div class="apply-message"></div>
+                        </form>
+                    ` : ''}
+                </div>
+                <div class="expanded-internship-actions">
+                    <button class="save-btn${savedInternshipIds.has(String(p.id)) ? ' saved' : ''}" type="button"><i data-lucide="bookmark"></i></button>
+                    <button class="expanded-share-btn" type="button" data-share-internship="${escapeHtml(internshipShareUrl)}"><i data-lucide="share-2"></i></button>
+                </div>
+            `;
+        }
+
+        function initGridScrollArrows(container) {
+            const grid = container.querySelector('.product-grid');
+            const btnLeft = container.querySelector('.carousel-arrow-left');
+            const btnRight = container.querySelector('.carousel-arrow-right');
+            
+            if (!grid || !btnLeft || !btnRight) return;
+
+            const updateArrows = () => {
+                const maxScroll = grid.scrollWidth - grid.clientWidth;
+                
+                if (grid.scrollLeft > 10) {
+                    btnLeft.style.display = 'grid';
+                } else {
+                    btnLeft.style.display = 'none';
+                }
+
+                if (maxScroll <= 10 || grid.scrollLeft >= maxScroll - 5) {
+                    btnRight.style.display = 'none';
+                } else {
+                    btnRight.style.display = 'grid';
+                }
+            };
+
+            btnLeft.onclick = () => {
+                grid.scrollBy({ left: -300, behavior: 'smooth' });
+                setTimeout(updateArrows, 300);
+            };
+
+            btnRight.onclick = () => {
+                grid.scrollBy({ left: 300, behavior: 'smooth' });
+                setTimeout(updateArrows, 300);
+            };
+
+            grid.onscroll = updateArrows;
+            window.addEventListener('resize', updateArrows);
+            setTimeout(updateArrows, 50);
+        }
+
         function renderPasantias(list) {
             stopInternshipSkeletons();
+            const recommendedGrid = document.querySelector('.recommended-internships-grid');
+            const oneVacancyGrid = document.querySelector('.one-vacancy-grid');
             const officialGrid = document.querySelector('.official-internships-grid');
             const teacherGrid = document.querySelector('.teacher-internships-grid');
+            
+            recommendedGrid.innerHTML = '';
+            oneVacancyGrid.innerHTML = '';
             officialGrid.innerHTML = '';
             teacherGrid.innerHTML = '';
+
             if (!Array.isArray(list) || list.length === 0) {
+                recommendedGrid.innerHTML = '<div>No hay pasantías disponibles.</div>';
+                oneVacancyGrid.innerHTML = '<div>No hay pasantías disponibles.</div>';
                 officialGrid.innerHTML = '<div>No hay pasantías oficiales disponibles.</div>';
                 teacherGrid.innerHTML = '<div>No hay pasantías subidas por profesores.</div>';
                 return;
             }
 
-            const officialList = list.filter(p => p.source !== 'profesor' && p.tipoPublicacion !== 'profesor');
-            const teacherList = list.filter(p => p.source === 'profesor' || p.tipoPublicacion === 'profesor');
-            if (!officialList.length) officialGrid.innerHTML = '<div>No hay pasantías oficiales disponibles.</div>';
-            if (!teacherList.length) teacherGrid.innerHTML = '<div>No hay pasantías subidas por profesores.</div>';
-            
-            list.forEach((p, index) => {
-                p = { ...p, id: String(p.id ?? `pasantia-${index + 1}`) };
-                const grid = (p.source === 'profesor' || p.tipoPublicacion === 'profesor') ? teacherGrid : officialGrid;
-                const isTeacherPost = p.source === 'profesor' || p.tipoPublicacion === 'profesor';
-                const openSlotsMatch = isTeacherPost ? null : [
-                    p.slotsDisponibles,
-                    p.puestosDisponibles,
-                    p.cantidadPasantes,
-                    p.vacancies
-                ].map(value => String(value ?? '').trim().match(/^(\d+)(?:\s+puestos?)?$/i)).find(Boolean);
-                const openSlots = openSlotsMatch ? Number.parseInt(openSlotsMatch[1], 10) : null;
-                const positionClosed = !isTeacherPost && (
-                    ['cerrado', 'closed'].includes(String(p.estadoPuesto || '').toLowerCase()) || openSlots === 0
-                );
-                const openSlotsLabel = positionClosed
-                    ? 'Puesto cerrado'
-                    : openSlots !== null
-                        ? `${openSlots === 1 ? 'Queda' : 'Quedan'} ${openSlots} puesto${openSlots === 1 ? '' : 's'}`
-                        : 'Puesto abierto';
-                const card = document.createElement('div');
-                card.className = 'product-card';
-                card.dataset.internshipId = String(p.id);
-
-                let locationText = '';
-                if (p && p.location && typeof p.location === 'object' && ('latitude' in p.location || 'lat' in p.location)) {
-                    const lat = p.location.latitude ?? p.location.lat;
-                    const lon = p.location.longitude ?? p.location.lng ?? p.location.long;
-                    locationText = `${Number(lat).toFixed(4)}, ${Number(lon).toFixed(4)}`;
-                } else {
-                    locationText = p.location || '';
-                }
-
-                const imageUrls = [...new Set([
-                    ...(Array.isArray(p.images) ? p.images : []),
-                    p.image
-                ].map(normalizeImageUrl).filter(Boolean))];
-                const paperTextureUrl = 'IMG/paper-crumpled.png';
-                const hasNoInternshipImage = imageUrls.length === 0;
-                if (hasNoInternshipImage) imageUrls.push(paperTextureUrl);
-                const imageSource = imageUrls[0];
-                const imageGallery = imageUrls.map((url, imageIndex) => `
-                    <div class="gallery-slide${imageIndex === 0 ? ' active' : ''}" data-index="${imageIndex}">
-                      <div class="gallery-photo">
-                        <img class="${hasNoInternshipImage ? 'internship-image-placeholder' : ''}" src="${escapeHtml(url)}" alt="${escapeHtml(p.title || 'Pasantía')}, textura de papel" loading="lazy">
-                      </div>
-                    </div>
-                `).join('');
-
-                const galleryControls = imageUrls.length > 1 ? `
-                    <button class="gallery-btn gallery-prev" type="button" aria-label="Foto anterior">&#10094;</button>
-                    <button class="gallery-btn gallery-next" type="button" aria-label="Foto siguiente">&#10095;</button>
-                ` : '';
-                const galleryPagination = imageUrls.length > 1 ? `
-                    <div class="gallery-pagination" role="group" aria-label="Elegir foto">
-                        ${imageUrls.map((_, imageIndex) => `<button class="gallery-pagination-dot${imageIndex === 0 ? ' active' : ''}" type="button" data-index="${imageIndex}" aria-label="Mostrar foto ${imageIndex + 1}" aria-current="${imageIndex === 0 ? 'true' : 'false'}"></button>`).join('')}
-                    </div>
-                ` : '';
-
-                const internshipPay = p.paid === true || p.remunerada === true || p.remuneracion === 'Paga'
-                    ? 'Paga'
-                    : (p.paid === false || p.remunerada === false || p.remuneracion === 'No paga' ? 'No paga' : 'No especificada');
-                const detailedDescription = p.detailedDescription || p.descripcionDetallada || p.description || 'No disponible';
-                const companyName = p.company || 'Empresa no especificada';
-                const internshipShareUrl = `${window.location.origin}${window.location.pathname}#pasantia=${encodeURIComponent(p.id)}`;
-                const teacherUploaderInfo = (p.source === 'profesor' || p.tipoPublicacion === 'profesor') ? getTeacherUploaderInfo(p) : null;
-                const companyPhotoUrl = normalizeImageUrl(p.companyPhotoUrl);
-
-                const uploaderMarkup = teacherUploaderInfo ? `
-                    <div class="teacher-uploader">
-                        <span class="teacher-uploader-label">Subido por</span>
-                        <div class="teacher-uploader-profile">
-                            <button class="profile-link teacher-uploader-avatar" type="button" data-profile-type="profesor" data-profile-id="${escapeHtml(teacherUploaderInfo.id || '')}" aria-label="Ver perfil de ${escapeHtml(teacherUploaderInfo.name)}">
-                                ${teacherUploaderInfo.photo
-                                    ? `<img src="${escapeHtml(teacherUploaderInfo.photo)}" alt="Foto de perfil de ${escapeHtml(teacherUploaderInfo.name)}">`
-                                    : `<span aria-hidden="true">${escapeHtml(teacherUploaderInfo.name.charAt(0).toUpperCase() || 'P')}</span>`}
-                            </button>
-                            <div class="teacher-uploader-copy">
-                                <button class="profile-link teacher-uploader-name" type="button" data-profile-type="profesor" data-profile-id="${escapeHtml(teacherUploaderInfo.id || '')}" aria-label="Ver perfil de ${escapeHtml(teacherUploaderInfo.name)}">${escapeHtml(teacherUploaderInfo.name)}</button>
-                                ${teacherUploaderInfo.username ? `<div class="teacher-uploader-username">${escapeHtml(teacherUploaderInfo.username)}</div>` : ''}
-                                ${teacherUploaderInfo.school ? `<div class="teacher-uploader-school">${escapeHtml(teacherUploaderInfo.school)}</div>` : ''}
-                            </div>
-                        </div>
-                    </div>
-                ` : '';
-                card.innerHTML = `
-                    <button class="detail-close" type="button" aria-label="Cerrar detalles">&times;</button>
-                    <div class="product-media">
-                        <img class="product-img${hasNoInternshipImage ? ' internship-image-placeholder' : ''}" src="${escapeHtml(imageSource)}" alt="${escapeHtml(p.title || 'Foto de pasantía')}">
-                        <img class="gallery-media-backdrop" src="${escapeHtml(imageSource)}" alt="" aria-hidden="true">
-                        <div class="product-gallery${imageUrls.length === 1 || hasNoInternshipImage ? ' single-image' : ''}" aria-label="Fotos de la pasantía">${imageGallery}</div>
-                        ${galleryControls}
-                        ${galleryPagination}
-                        <button class="save-btn${savedInternshipIds.has(String(p.id)) ? ' saved' : ''}" type="button" aria-label="${savedInternshipIds.has(String(p.id)) ? 'Quitar de guardadas' : 'Guardar pasantía'}" title="${savedInternshipIds.has(String(p.id)) ? 'Quitar de guardadas' : 'Guardar pasantía'}"><i data-lucide="bookmark"></i></button>
-                    </div>
-                    <div class="product-content">
-                        <div class="product-title-row">
-                            <div class="product-title">${escapeHtml(p.title || 'Sin título')}</div>
-                            ${!isTeacherPost ? `<span class="internship-position-status ${positionClosed ? 'closed' : 'open'}">${escapeHtml(openSlotsLabel)}</span>` : ''}
-                            ${isTeacherPost ? '<div class="teacher-source-badge">Subida por profesor</div>' : ''}
-                        </div>
-                        <div class="company-heading">
-                            ${(p.source === 'profesor' || p.tipoPublicacion === 'profesor')
-                                ? `<div class="company-avatar company-avatar-static" aria-hidden="true">${companyPhotoUrl
-                                    ? `<img src="${escapeHtml(companyPhotoUrl)}" alt="">`
-                                    : '<i data-lucide="building-2" aria-hidden="true"></i>'}</div>`
-                                : `<button class="profile-link company-avatar" type="button" data-profile-type="empresa" data-profile-id="${escapeHtml(p.empresaId || p.ownerId || '')}" aria-label="Ver perfil de ${escapeHtml(companyName)}">${companyPhotoUrl
-                                    ? `<img src="${escapeHtml(companyPhotoUrl)}" alt="Foto de perfil de ${escapeHtml(companyName)}">`
-                                    : '<i data-lucide="building-2" aria-hidden="true"></i>'}</button>`}
-                            <div class="company-heading-copy">
-                                ${(p.source === 'profesor' || p.tipoPublicacion === 'profesor')
-                                    ? `<div class="company-name">${escapeHtml(companyName)}</div>`
-                                    : `<button class="profile-link company-name" type="button" data-profile-type="empresa" data-profile-id="${escapeHtml(p.empresaId || p.ownerId || '')}">${escapeHtml(companyName)}</button>`}
-                                <div class="company-location">${escapeHtml(locationText || 'Ubicación no especificada')}</div>
-                            </div>
-                        </div>
-                        <div class="product-details">
-                            ${(p.source === 'profesor' || p.tipoPublicacion === 'profesor') ? '' : `<div class="rating-summary">★ ${Number(p.ratingAverage || 0).toFixed(1)}/5 (${p.ratingCount || 0} reseñas)</div>`}
-                            <section class="internship-section">
-                                <h3 class="internship-section-title">Detalles de la pasantía</h3>
-                                <div class="internship-facts">
-                                    <div class="internship-fact"><span>Duración</span><strong>${escapeHtml(p.duration || p.duracion || 'No especificada')}</strong></div>
-                                    <div class="internship-fact"><span>Horario</span><strong>${escapeHtml(p.schedule || p.horario || 'No especificado')}</strong></div>
-                                    <div class="internship-fact"><span>Remuneración</span><strong>${internshipPay}</strong></div>
-                                    ${(p.source === 'profesor' || p.tipoPublicacion === 'profesor') ? `<div class="internship-fact"><span>Pasantes que suelen tomar</span><strong>${escapeHtml(p.vacancies || p.cantidadPasantes || 'No especificado')}</strong></div><div class="internship-fact"><span>Contacto</span><strong>${escapeHtml(p.contact || p.contacto || 'No especificado')}</strong></div>${p.website || p.sitioWeb || p.web ? `<div class="internship-fact"><span>Web</span><strong>${escapeHtml(p.website || p.sitioWeb || p.web)}</strong></div>` : ''}` : ''}
-                                </div>
-                                <div class="internship-description">
-                                    <span class="internship-description-label">Descripción</span>
-                                    <p>${escapeHtml(detailedDescription)}</p>
-                                </div>
-                                ${uploaderMarkup}
-                                ${(p.source === 'profesor' || p.tipoPublicacion === 'profesor') ? '' : `<section class="internship-reviews" aria-label="Reseñas de pasantes">
-                                    <h3 class="internship-reviews-title">Reseñas de pasantes</h3>
-                                    <div class="internship-reviews-list"></div>
-                                </section>`}
-                            </section>
-                        </div>
-                        ${(p.source === 'profesor' || p.tipoPublicacion === 'profesor' || positionClosed) ? '' : '<button class="apply-button" type="button">Postularme</button>'}
-                        ${positionClosed ? '<p class="apply-message">Este puesto está cerrado y ya no recibe postulaciones.</p>' : ''}
-                        ${positionClosed ? '' : `<form class="apply-form">
-                            <label>Link a tu CV</label>
-                            <input name="cvUrl" type="url" placeholder="https://..." required>
-                            <label>¿Tenés alguna fecha específica para empezar? (opcional)</label>
-                            <input name="fechaInicioDeseada" type="date">
-                            <small>La fecha definitiva se acuerda con la empresa.</small>
-                            <label>¿Por qué te interesa esta pasantía?</label>
-                            <textarea name="reason" required></textarea>
-                            <label>Información de contacto</label>
-                            <input name="contact" type="text" placeholder="Teléfono o email" required>
-                            <button class="submit-button" type="submit">Enviar postulación</button>
-                            <div class="apply-message"></div>
-                        </form>`}
-                    </div>
-                    <div class="expanded-internship-actions">
-                        <button class="save-btn${savedInternshipIds.has(String(p.id)) ? ' saved' : ''}" type="button" aria-label="${savedInternshipIds.has(String(p.id)) ? 'Quitar de guardadas' : 'Guardar pasantía'}" title="${savedInternshipIds.has(String(p.id)) ? 'Quitar de guardadas' : 'Guardar pasantía'}"><i data-lucide="bookmark"></i></button>
-                        <button class="expanded-share-btn" type="button" data-share-internship="${escapeHtml(internshipShareUrl)}" aria-label="Compartir pasantía" title="Compartir pasantía"><i data-lucide="share-2"></i></button>
-                    </div>
-                `;
-
-                const saveButtons = card.querySelectorAll('.save-btn');
-                const expandedShareButton = card.querySelector('.expanded-share-btn');
-                const closeButton = card.querySelector('.detail-close');
-                const applyButton = card.querySelector('.apply-button');
-                const applyForm = card.querySelector('.apply-form');
-                const applyMessage = card.querySelector('.apply-message');
-                const reviewsContainer = card.querySelector('.internship-reviews-list');
-                const dateInput = applyForm?.querySelector('[name="fechaInicioDeseada"]');
-                if (dateInput) dateInput.min = todayDateInputValue();
-                expandedShareButton.addEventListener('click', async event => {
-                    event.stopPropagation();
-                    const shareUrl = expandedShareButton.dataset.shareInternship;
-                    if (navigator.share) {
-                        try {
-                            await navigator.share({ title: p.title || 'Pasantía en Dromos', url: shareUrl });
-                        } catch (error) {
-                            if (error.name !== 'AbortError') {
-                                console.error('Error compartiendo pasantía:', error);
-                                alert('No se pudo compartir la pasantía.');
-                            }
-                        }
-                        return;
-                    }
-                    try {
-                        await navigator.clipboard.writeText(shareUrl);
-                        expandedShareButton.setAttribute('aria-label', 'Enlace copiado');
-                        expandedShareButton.title = 'Enlace copiado';
-                        setTimeout(() => {
-                            expandedShareButton.setAttribute('aria-label', 'Compartir pasantía');
-                            expandedShareButton.title = 'Compartir pasantía';
-                        }, 2000);
-                    } catch (error) {
-                        console.error('Error copiando enlace de pasantía:', error);
-                        alert('No se pudo copiar el enlace de la pasantía.');
-                    }
-                });
-
-                let currentSlideIndex = 0;
-                const slides = card.querySelectorAll('.gallery-slide');
-                const prevBtn = card.querySelector('.gallery-prev');
-                const nextBtn = card.querySelector('.gallery-next');
-                const galleryBackdrop = card.querySelector('.gallery-media-backdrop');
-                const paginationDots = card.querySelectorAll('.gallery-pagination-dot');
-                const gallery = card.querySelector('.product-gallery');
-                let swipeStart = null;
-
-                const showSlide = index => {
-                    slides[currentSlideIndex].classList.remove('active');
-                    currentSlideIndex = (index + slides.length) % slides.length;
-                    slides[currentSlideIndex].classList.add('active');
-                    const activeImage = slides[currentSlideIndex]?.querySelector('.gallery-photo img');
-                    if (activeImage && galleryBackdrop) galleryBackdrop.src = activeImage.src;
-                    paginationDots.forEach((dot, dotIndex) => {
-                        const isActive = dotIndex === currentSlideIndex;
-                        dot.classList.toggle('active', isActive);
-                        dot.setAttribute('aria-current', String(isActive));
-                    });
-                };
-
-                if (prevBtn && nextBtn) {
-                    prevBtn.addEventListener('click', (e) => {
-                        e.stopPropagation();
-                        showSlide(currentSlideIndex - 1);
-                    });
-                    nextBtn.addEventListener('click', (e) => {
-                        e.stopPropagation();
-                        showSlide(currentSlideIndex + 1);
-                    });
-                }
-                paginationDots.forEach(dot => {
-                    dot.addEventListener('click', event => {
-                        event.stopPropagation();
-                        showSlide(Number.parseInt(dot.dataset.index, 10));
-                    });
-                });
-                if (gallery && slides.length > 1) {
-                    gallery.addEventListener('pointerdown', event => {
-                        if (event.pointerType !== 'touch') return;
-                        swipeStart = { x: event.clientX, y: event.clientY };
-                    });
-                    gallery.addEventListener('pointerup', event => {
-                        if (!swipeStart) return;
-                        const deltaX = event.clientX - swipeStart.x;
-                        const deltaY = event.clientY - swipeStart.y;
-                        swipeStart = null;
-                        if (Math.abs(deltaX) < 45 || Math.abs(deltaX) <= Math.abs(deltaY)) return;
-                        event.stopPropagation();
-                        showSlide(currentSlideIndex + (deltaX < 0 ? 1 : -1));
-                    });
-                    gallery.addEventListener('pointercancel', () => {
-                        swipeStart = null;
-                    });
-                }
-
-                const closeDetails = () => {
-                    card.classList.remove('expanded');
-                    document.body.classList.remove('detail-open');
-                };
-
-                card.addEventListener('click', async event => {
-                    if (event.target.closest('.save-btn, .detail-close, .gallery-btn')) return;
-                    if (!card.classList.contains('expanded')) {
-                        card.classList.add('expanded');
-                        document.body.classList.add('detail-open');
-                        loadInternshipReviews(p.id, reviewsContainer);
-                    }
-                    const shareButton = event.target.closest('[data-share-internship]');
-                    if (shareButton) {
-                        event.stopPropagation();
-                        const url = shareButton.dataset.shareInternship;
-                        if (navigator.share) {
-                            try { await navigator.share({ title: p.title || 'Pasantía en Dromos', url }); } catch (_) {}
-                        } else {
-                            await navigator.clipboard.writeText(url);
-                            shareButton.textContent = 'Enlace copiado';
-                        }
-                        return;
-                    }
-                    const copyButton = event.target.closest('[data-copy-internship]');
-                    if (copyButton) {
-                        event.stopPropagation();
-                        await navigator.clipboard.writeText(copyButton.dataset.copyInternship);
-                        copyButton.textContent = 'Enlace copiado';
-                        return;
-                    }
-                    const profileLink = event.target.closest('.profile-link');
-                    if (profileLink) {
-                        event.stopPropagation();
-                        openProfile(profileLink.dataset.profileType, profileLink.dataset.profileId);
-                        return;
-                    }
-                    if (event.target.closest('.save-btn, .detail-close, .internship-reviews-retry')) return;
-                    card.classList.add('expanded');
-                    document.body.classList.add('detail-open');
-                    if (p.source !== 'profesor' && p.tipoPublicacion !== 'profesor' && reviewsContainer) {
-                        loadInternshipReviews(p.id, reviewsContainer);
-                    }
-                });
-
-                if (reviewsContainer) {
-                    reviewsContainer.addEventListener('click', event => {
-                        if (!event.target.closest('.internship-reviews-retry')) return;
-                        loadInternshipReviews(p.id, reviewsContainer);
-                    });
-                }
-
-                closeButton.addEventListener('click', closeDetails);
-                saveButtons.forEach(saveButton => {
-                    saveButton.addEventListener('click', event => {
-                        event.stopPropagation();
-                        toggleSavedInternship(p);
-                    });
-                });
-
-                if (applyButton && applyForm && applyMessage) {
-                    applyButton.addEventListener('click', (e) => {
-                        e.stopPropagation();
-                        if (!currentUser || !currentProfile || currentProfile.tipo !== 'pasante') {
-                            applyMessage.textContent = 'Solo las cuentas de pasante pueden postularse.';
-                            return;
-                        }
-                        applyForm.classList.toggle('visible');
-                    });
-                }
-
-                if (applyForm && applyMessage) {
-                    applyForm.addEventListener('submit', event => {
-                        event.preventDefault();
-                        submitApplication(p, applyForm, applyMessage);
-                    });
-                }
-
-                grid.appendChild(card);
-            });
-            const internshipHash = new URLSearchParams(window.location.hash.replace(/^#/i, '')).get('pasantia');
-            if (internshipHash) {
-                const targetCard = [...document.querySelectorAll('.product-card')].find(card => card.dataset.internshipId === decodeURIComponent(internshipHash));
-                if (targetCard) {
-                    targetCard.classList.add('expanded');
-                    document.body.classList.add('detail-open');
+            let userInterests = [];
+            if (currentProfile) {
+                if (Array.isArray(currentProfile.campos)) {
+                    userInterests = currentProfile.campos.map(c => String(c).toLowerCase().trim());
+                } else if (typeof currentProfile.campo === 'string' && currentProfile.campo) {
+                    userInterests = currentProfile.campo.split(',').map(c => String(c).toLowerCase().trim());
                 }
             }
+
+            const recommendedList = userInterests.length > 0 
+                ? list.filter(p => {
+                    const title = String(p.title || '').toLowerCase();
+                    const desc = String(p.description || p.detailedDescription || '').toLowerCase();
+                    const category = String(p.categoria || p.field || '').toLowerCase();
+                    return userInterests.some(interest => title.includes(interest) || desc.includes(interest) || category.includes(interest));
+                })
+                : list.slice(0, 5);
+
+            const oneVacancyList = list.filter(p => {
+                const openSlotsMatch = [
+                    p.slotsDisponibles, p.puestosDisponibles, p.cantidadPasantes, p.vacancies
+                ].map(val => String(val ?? '').trim().match(/^(\d+)/)).find(Boolean);
+                const slots = openSlotsMatch ? Number.parseInt(openSlotsMatch[1], 10) : null;
+                return slots === 1;
+            });
+
+            const officialList = list.filter(p => p.source !== 'profesor' && p.tipoPublicacion !== 'profesor');
+            const teacherList = list.filter(p => p.source === 'profesor' || p.tipoPublicacion === 'profesor');
+
+            if (!recommendedList.length) recommendedGrid.innerHTML = '<div>No hay pasantías recomendadas para tu área.</div>';
+            if (!oneVacancyList.length) oneVacancyGrid.innerHTML = '<div>No hay pasantías con una vacante disponible.</div>';
+            if (!officialList.length) officialGrid.innerHTML = '<div>No hay pasantías oficiales disponibles.</div>';
+            if (!teacherList.length) teacherGrid.innerHTML = '<div>No hay pasantías subidas por profesores.</div>';
+
+            const renderGridItems = (gridElement, items) => {
+                items.forEach((p, index) => {
+                    p = { ...p, id: String(p.id ?? `pasantia-${index + 1}`) };
+                    const isTeacherPost = p.source === 'profesor' || p.tipoPublicacion === 'profesor';
+                    const positionClosed = !isTeacherPost && ['cerrado', 'closed'].includes(String(p.estadoPuesto || '').toLowerCase());
+                    const openSlotsLabel = positionClosed ? 'Puesto cerrado' : 'Puesto abierto';
+                    
+                    const card = document.createElement('div');
+                    card.className = 'product-card';
+                    card.dataset.internshipId = String(p.id);
+
+                    const imageUrls = [p.image || 'IMG/paper-crumpled.png'];
+                    const imageSource = imageUrls[0];
+                    const imageGallery = `<div class="gallery-slide active"><div class="gallery-photo"><img src="${escapeHtml(imageSource)}" alt=""></div></div>`;
+                    
+                    const internshipPay = p.paid === true || p.remunerada === true ? 'Paga' : 'No especificada';
+                    const detailedDescription = p.detailedDescription || p.description || 'No disponible';
+                    const companyName = p.company || 'Empresa';
+                    const internshipShareUrl = `${window.location.origin}${window.location.pathname}#pasantia=${encodeURIComponent(p.id)}`;
+                    const teacherUploaderInfo = isTeacherPost ? getTeacherUploaderInfo(p) : null;
+                    const companyPhotoUrl = normalizeImageUrl(p.companyPhotoUrl);
+
+                    card.innerHTML = renderCardHTML(p, isTeacherPost, positionClosed, openSlotsLabel, imageUrls, false, imageSource, imageGallery, '', '', internshipPay, detailedDescription, companyName, internshipShareUrl, teacherUploaderInfo, companyPhotoUrl);
+
+                    const saveButtons = card.querySelectorAll('.save-btn');
+                    const closeButton = card.querySelector('.detail-close');
+                    const applyButton = card.querySelector('.apply-button');
+                    const applyForm = card.querySelector('.apply-form');
+                    const applyMessage = card.querySelector('.apply-message');
+                    const reviewsContainer = card.querySelector('.internship-reviews-list');
+
+                    card.addEventListener('click', event => {
+                        if (event.target.closest('.save-btn, .detail-close')) return;
+                        card.classList.add('expanded');
+                        document.body.classList.add('detail-open');
+                        if (reviewsContainer) loadInternshipReviews(p.id, reviewsContainer);
+                    });
+
+                    closeButton.addEventListener('click', () => {
+                        card.classList.remove('expanded');
+                        document.body.classList.remove('detail-open');
+                    });
+
+                    saveButtons.forEach(btn => {
+                        btn.addEventListener('click', e => {
+                            e.stopPropagation();
+                            toggleSavedInternship(p);
+                        });
+                    });
+
+                    if (applyButton && applyForm) {
+                        applyButton.addEventListener('click', e => {
+                            e.stopPropagation();
+                            applyForm.classList.toggle('visible');
+                        });
+                    }
+
+                    if (applyForm && applyMessage) {
+                        applyForm.addEventListener('submit', e => {
+                            e.preventDefault();
+                            submitApplication(p, applyForm, applyMessage);
+                        });
+                    }
+
+                    gridElement.appendChild(card);
+                });
+            };
+
+            renderGridItems(recommendedGrid, recommendedList);
+            renderGridItems(oneVacancyGrid, oneVacancyList);
+            renderGridItems(officialGrid, officialList);
+            renderGridItems(teacherGrid, teacherList);
+
+            document.querySelectorAll('.product-grid-container').forEach(container => {
+                initGridScrollArrows(container);
+            });
+
             if (window.lucide) lucide.createIcons();
         }
 
@@ -2188,39 +2156,85 @@
             const principalFilterButton = document.getElementById('principalFilterButton');
             DromosInternshipFilters.mount(principalFilterPanel, allInternships);
             renderInternshipSkeletons();
-            if ('ResizeObserver' in window) {
-                internshipSkeletonObserver = new ResizeObserver(renderInternshipSkeletons);
-                document.querySelectorAll('.official-internships-grid, .teacher-internships-grid')
-                    .forEach(grid => internshipSkeletonObserver.observe(grid));
-            } else {
-                window.addEventListener('resize', renderInternshipSkeletons);
+
+            // Configurar buscador en tiempo real y por envío de formulario
+            const searchBar = document.getElementById('searchBar');
+            const searchForm = document.getElementById('searchForm');
+
+            if (searchBar) {
+                searchBar.addEventListener('input', (e) => {
+                    searchQuery = e.target.value.trim();
+                    renderPasantias(getFilteredInternships());
+                });
             }
-            document.querySelectorAll('.product-grid-container').forEach(container => {
-                const grid = container.querySelector('.product-grid');
-                const btnLeft = container.querySelector('.carousel-arrow-left');
-                const btnRight = container.querySelector('.carousel-arrow-right');
 
-                if (grid && btnLeft && btnRight) {
-                    const updateArrowVisibility = () => {
-                        if (grid.scrollLeft > 10) {
-                            btnLeft.style.display = 'grid';
-                        } else {
-                            btnLeft.style.display = 'none';
-                        }
-                    };
+            if (searchForm) {
+                searchForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    openSearchResults();
+                });
+            }
 
-                    btnLeft.addEventListener('click', () => {
-                        grid.scrollBy({ left: -300, behavior: 'smooth' });
-                        setTimeout(updateArrowVisibility, 300);
-                    });
+            // Chips de filtrado rápido
+            document.querySelectorAll('.quick-filter-chip').forEach(chip => {
+                chip.addEventListener('click', () => {
+                    const type = chip.dataset.filterType;
+                    const value = chip.dataset.value;
+                    document.querySelectorAll(`.quick-filter-chip[data-filter-type="${type}"]`).forEach(c => c.classList.remove('active'));
+                    chip.classList.add('active');
 
-                    btnRight.addEventListener('click', () => {
-                        grid.scrollBy({ left: 300, behavior: 'smooth' });
-                        setTimeout(updateArrowVisibility, 300);
-                    });
+                    if (type === 'category') selectedCategoryFilter = value;
+                    if (type === 'modality') selectedModalityFilter = value;
 
-                    grid.addEventListener('scroll', updateArrowVisibility);
-                    updateArrowVisibility();
+                    renderPasantias(getFilteredInternships());
+                });
+            });
+
+            const categoryRow = document.getElementById('quickCategoryFilterRow');
+            const btnScrollLeft = document.getElementById('categoryScrollLeft');
+            const btnScrollRight = document.getElementById('categoryScrollRight');
+
+            const updateCategoryArrowVisibility = () => {
+                const maxScrollLeft = categoryRow.scrollWidth - categoryRow.clientWidth;
+                if (categoryRow.scrollLeft > 10) {
+                    btnScrollLeft.style.display = 'grid';
+                } else {
+                    btnScrollLeft.style.display = 'none';
+                }
+                if (categoryRow.scrollLeft >= maxScrollLeft - 5) {
+                    btnScrollRight.style.display = 'none';
+                } else {
+                    btnScrollRight.style.display = 'grid';
+                }
+            };
+
+            btnScrollLeft.addEventListener('click', () => {
+                categoryRow.scrollBy({ left: -250, behavior: 'smooth' });
+                setTimeout(updateCategoryArrowVisibility, 300);
+            });
+
+            btnScrollRight.addEventListener('click', () => {
+                categoryRow.scrollBy({ left: 250, behavior: 'smooth' });
+                setTimeout(updateCategoryArrowVisibility, 300);
+            });
+
+            categoryRow.addEventListener('scroll', updateCategoryArrowVisibility);
+            window.addEventListener('resize', updateCategoryArrowVisibility);
+            updateCategoryArrowVisibility();
+
+            principalFilterButton.addEventListener('click', event => {
+                event.preventDefault();
+                event.stopPropagation();
+                const willOpen = principalFilterPanel.hidden;
+                principalFilterPanel.hidden = !willOpen;
+                principalFilterButton.setAttribute('aria-expanded', String(willOpen));
+                principalFilterButton.setAttribute('aria-label', willOpen ? 'Cerrar filtros' : 'Abrir filtros');
+            });
+
+            document.addEventListener('click', event => {
+                if (!event.target.closest('.header-search-form') && !event.target.closest('.internship-filter-panel')) {
+                    principalFilterPanel.hidden = true;
+                    principalFilterButton.setAttribute('aria-expanded', 'false');
                 }
             });
 
@@ -2229,133 +2243,23 @@
                 currentProfile = null;
                 if (user) {
                     try {
-                        const profileDocument = await firebase.firestore().collection('pasantes').doc(user.uid).get();
-                        if (profileDocument.exists) currentProfile = { tipo: 'pasante', ...profileDocument.data() };
+                        const p1 = await firebase.firestore().collection('pasantes').doc(user.uid).get();
+                        if (p1.exists) currentProfile = { tipo: 'pasante', ...p1.data() };
                         else {
-                            const companyDocument = await firebase.firestore().collection('empresas').doc(user.uid).get();
-                            if (companyDocument.exists) currentProfile = { tipo: 'empresa', ...companyDocument.data() };
+                            const p2 = await firebase.firestore().collection('empresas').doc(user.uid).get();
+                            if (p2.exists) currentProfile = { tipo: 'empresa', ...p2.data() };
                             else {
-                                const teacherDocument = await firebase.firestore().collection('profesores').doc(user.uid).get();
-                                if (teacherDocument.exists) currentProfile = { tipo: 'profesor', ...teacherDocument.data() };
+                                const p3 = await firebase.firestore().collection('profesores').doc(user.uid).get();
+                                if (p3.exists) currentProfile = { tipo: 'profesor', ...p3.data() };
                             }
                         }
-                    } catch (error) {
-                        console.warn('No se pudo cargar el perfil activo:', error);
+                    } catch (e) {
+                        console.warn('Error cargando perfil:', e);
                     }
                 }
                 await loadPasantias();
-                DromosInternshipFilters.updateOptions(document.getElementById('principalFilterPanel'), allInternships);
-            });
-
-            document.getElementById('searchForm').addEventListener('submit', event => {
-                event.preventDefault();
-                openSearchResults();
-            });
-
-            const principalFilterButtonRef = document.getElementById('principalFilterButton');
-            const principalFilterPanelRef = document.getElementById('principalFilterPanel');
-            principalFilterButtonRef.addEventListener('click', event => {
-                event.preventDefault();
-                event.stopPropagation();
-                const willOpen = principalFilterPanelRef.hidden;
-                principalFilterPanelRef.hidden = !willOpen;
-                principalFilterButtonRef.setAttribute('aria-expanded', String(willOpen));
-                principalFilterButtonRef.setAttribute('aria-label', willOpen ? 'Cerrar filtros' : 'Abrir filtros');
-            });
-
-            document.addEventListener('click', event => {
-                if (!event.target.closest('.header-search-form') && !event.target.closest('.internship-filter-panel')) {
-                    principalFilterPanelRef.hidden = true;
-                    principalFilterButtonRef.setAttribute('aria-expanded', 'false');
-                }
-            });
-
-            function setupPrincipalCustomSelect(select) {
-                if (!select || select.dataset.customized === 'true') return;
-                select.dataset.customized = 'true';
-                select.classList.add('dromos-select-native');
-                const wrapper = document.createElement('div');
-                wrapper.className = 'dromos-select';
-                select.parentNode.insertBefore(wrapper, select);
-                wrapper.appendChild(select);
-                const button = document.createElement('button');
-                button.type = 'button';
-                button.className = 'dromos-select-button';
-                button.setAttribute('aria-haspopup', 'listbox');
-                button.setAttribute('aria-expanded', 'false');
-                const menu = document.createElement('ul');
-                menu.className = 'dromos-select-menu';
-                menu.setAttribute('role', 'listbox');
-                menu.hidden = true;
-                const syncButton = () => {
-                    const selected = select.options[select.selectedIndex];
-                    button.textContent = selected ? selected.textContent : 'Todas';
-                };
-                const closeMenu = () => { menu.hidden = true; button.setAttribute('aria-expanded', 'false'); };
-                [...select.options].forEach(option => {
-                    const item = document.createElement('li');
-                    item.className = 'dromos-select-option' + (option.selected ? ' active' : '');
-                    item.setAttribute('role', 'option');
-                    item.dataset.value = option.value;
-                    item.textContent = option.textContent;
-                    item.addEventListener('click', () => {
-                        select.value = option.value;
-                        menu.querySelectorAll('.dromos-select-option').forEach(child => child.classList.remove('active'));
-                        item.classList.add('active');
-                        syncButton();
-                        closeMenu();
-                        select.dispatchEvent(new Event('change', { bubbles: true }));
-                    });
-                    menu.appendChild(item);
-                });
-                button.addEventListener('click', event => {
-                    event.preventDefault();
-                    event.stopPropagation();
-                    const willOpen = menu.hidden;
-                    document.querySelectorAll('.principal-filter-panel .dromos-select-menu').forEach(other => { if (other !== menu) other.hidden = true; });
-                    document.querySelectorAll('.principal-filter-panel .dromos-select-button').forEach(other => { if (other !== button) other.setAttribute('aria-expanded', 'false'); });
-                    menu.hidden = !willOpen;
-                    button.setAttribute('aria-expanded', String(willOpen));
-                });
-                document.addEventListener('click', event => { if (!wrapper.contains(event.target)) closeMenu(); });
-                syncButton();
-                wrapper.appendChild(button);
-                wrapper.appendChild(menu);
-            }
-
-            ['principalRatingFilter', 'principalLocationFilter', 'principalPaidFilter', 'principalDateFilter', 'principalSourceFilter'].forEach(id => setupPrincipalCustomSelect(document.getElementById(id)));
-
-            document.getElementById('principalClearFilters').addEventListener('click', () => {
-                document.getElementById('principalRatingFilter').value = '0';
-                document.getElementById('principalLocationFilter').value = '';
-                document.getElementById('principalPaidFilter').value = '';
-                document.getElementById('principalDateFilter').value = 'newest';
-                document.getElementById('principalSourceFilter').value = '';
-                ['principalRatingFilter', 'principalLocationFilter', 'principalPaidFilter', 'principalDateFilter', 'principalSourceFilter'].forEach(id => {
-                    const select = document.getElementById(id);
-                    const button = select.closest('.dromos-select')?.querySelector('.dromos-select-button');
-                    if (button) button.textContent = select.options[select.selectedIndex]?.textContent || 'Todas';
-                });
             });
         });
-
-        document.addEventListener('keydown', event => {
-            if (event.key !== 'Escape') return;
-            const expandedCard = document.querySelector('.product-card.expanded');
-            if (!expandedCard) return;
-            expandedCard.classList.remove('expanded');
-            document.body.classList.remove('detail-open');
-        });
-
-        document.addEventListener('click', event => {
-            const expandedCard = document.querySelector('.product-card.expanded');
-            if (expandedCard && !expandedCard.contains(event.target)) {
-                expandedCard.classList.remove('expanded');
-                document.body.classList.remove('detail-open');
-            }
-        });
-
-        if (window.lucide) lucide.createIcons();
     </script>
 </body>
 <script src="theme.js"></script>
