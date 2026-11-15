@@ -113,6 +113,17 @@
         html.public-profile-loaded #profileLoading,
         html:not(.public-profile-route):not(.profile-route-loading) #profileLoading { display: none; }
         #profileLoading.is-error { color: var(--muted); min-height: 40vh; padding-top: 20vh; text-align: center; }
+        html.teacher-internships-route #profileContent { grid-template-columns: minmax(0, 1fr); }
+        html.teacher-internships-route #profileForm,
+        html.teacher-internships-route #profileSideContent,
+        html.teacher-internships-route #teacherAgreementPanel,
+        html.teacher-internships-route #companyAgreementPanel,
+        html.teacher-internships-route #notificationsPanel,
+        html.teacher-internships-route #rejectedPanel,
+        html.teacher-internships-route #finishedPanel { display: none !important; }
+        html.teacher-internships-route #companyPanel { background: transparent; border: 0; box-shadow: none; display: contents; padding: 0; }
+        html.teacher-internships-route #companyPanel .panel-header { display: contents; }
+        html.teacher-internships-route #companyPanel .panel-header h2 { display: none; }
         .profile-skeleton-hero { background: var(--card); border: 1px solid var(--line); border-radius: 16px; margin-bottom: 22px; overflow: hidden; }
         .profile-skeleton-cover { height: 180px; }
         .profile-skeleton-identity { align-items: flex-start; display: flex; gap: 22px; padding: 0 30px 26px; }
@@ -325,7 +336,7 @@
         .agreement-company-suggestion:last-child { border-bottom: 0; }
         .agreement-company-suggestion:hover, .agreement-company-suggestion.active { background: rgba(32, 180, 181, .09); }
         .agreement-dialog { border: 0; border-radius: 14px; max-height: 90vh; max-width: 760px; padding: 0; width: calc(100% - 32px); }
-        .agreement-dialog-content { padding: 20px; }
+        .agreement-dialog-content { box-sizing: border-box; max-height: 90vh; overflow-y: auto; padding: 20px; }
         .agreement-dialog-header { align-items: center; display: flex; justify-content: space-between; }
         .agreement-dialog-header h2 { margin: 0; }
         @media (max-width: 700px) { .agreement-form-grid { grid-template-columns: 1fr; } }
@@ -373,6 +384,15 @@
         .photo-editor::backdrop { background: rgba(15, 38, 52, .48); backdrop-filter: blur(2px); }
         .photo-editor img { display: block; max-height: min(65vh, 520px); max-width: 100%; width: 100%; }
         .photo-editor-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
+        .internship-dialog { background: var(--card); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 24px 70px rgba(6,16,24,.4); color: var(--ink); margin: auto; max-height: min(92vh, 900px); max-width: 920px; overflow: auto; padding: clamp(20px, 4vw, 34px); width: calc(100% - 32px); }
+        .internship-dialog::backdrop { background: rgba(6,16,24,.72); backdrop-filter: blur(3px); }
+        .internship-dialog-header { align-items: center; border-bottom: 1px solid var(--line); display: flex; gap: 16px; justify-content: space-between; margin-bottom: 24px; padding-bottom: 14px; }
+        .internship-dialog-header h2 { margin: 0; }
+        .internship-dialog-close { background: var(--paper); color: var(--ink); font-size: 24px; height: 40px; line-height: 1; padding: 0; width: 40px; }
+        .internship-dialog form, .internship-dialog .form-grid, .internship-dialog .field, .internship-dialog .schedule-slot { min-width: 0; }
+        .internship-dialog .form-grid { gap: 20px 24px; }
+        .internship-dialog .schedule-days { row-gap: 10px; }
+        .internship-dialog .actions { border-top: 1px solid var(--line); justify-content: flex-end; padding-top: 18px; }
         .upload-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin: 0 0 24px; }
         .upload-card { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 18px; }
         .upload-card h3 { color: var(--ink); font-family: 'Space Grotesk', 'DM Sans', Arial, sans-serif; font-size: 17px; letter-spacing: -.02em; margin: 0 0 6px; }
@@ -582,6 +602,25 @@
         .internship-list { display: grid; gap: 12px; }
         .saved-panel, #companyPanel, #notificationsPanel, #rejectedPanel, #finishedPanel { grid-column: 1 / -1; }
         .internship { border: 1px solid var(--line); border-left: 4px solid var(--teal); border-radius: 8px; padding: 16px; }
+        html.teacher-internships-route .internship-list { gap: 20px; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+        html.teacher-internships-route .internship-card { background: var(--card); border: 1px solid var(--line); border-radius: 15px; box-shadow: 0 4px 10px rgba(0,0,0,.1); display: flex; flex-direction: column; overflow: hidden; padding: 0; transition: box-shadow .2s, transform .2s; }
+        html.teacher-internships-route .internship-card:hover { box-shadow: 0 8px 20px rgba(0,0,0,.14); transform: translateY(-3px); }
+        .internship-card-image { aspect-ratio: 16 / 10; background: var(--paper); display: block; object-fit: cover; width: 100%; }
+        .internship-card-content { display: flex; flex: 1; flex-direction: column; padding: 18px; }
+        .internship-card-heading { align-items: flex-start; display: flex; gap: 10px; justify-content: space-between; margin-bottom: 10px; }
+        html.teacher-internships-route .internship-card h3 { color: var(--blue); font-family: 'DM Sans', Arial, sans-serif; font-size: 18px; line-height: 1.35; margin: 0; overflow-wrap: anywhere; }
+        .internship-card p { margin: 7px 0; }
+        .internship-card .internship-description-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+        .internship-card .internship-actions { border-top: 1px solid var(--line); flex-wrap: wrap; margin-top: auto; padding-top: 12px; }
+        .new-internship-plus { display: none; }
+        html.teacher-internships-route .new-internship-plus { display: inline; }
+        html.teacher-internships-route #newInternshipButton { align-items: center; border-radius: 50%; bottom: 26px; box-shadow: 0 8px 22px rgba(23,50,77,.28); display: grid; font-size: 36px; height: 62px; justify-items: center; line-height: 1; padding: 0; position: fixed; right: 28px; width: 62px; z-index: 1200; }
+        html.teacher-internships-route .new-internship-label { display: none; }
+        html.teacher-internships-route #newInternshipButton:hover { box-shadow: 0 10px 26px rgba(23,50,77,.34); transform: translateY(-2px); }
+        html.teacher-internships-route #newInternshipButton:focus-visible { outline: 3px solid rgba(66,158,166,.4); outline-offset: 3px; }
+        @media (max-width: 700px) {
+            html.teacher-internships-route #newInternshipButton { bottom: 20px; height: 56px; right: 20px; width: 56px; }
+        }
         .internship h3 { font-family: 'TwCenMTCondensedExtraBold', Arial, sans-serif; margin: 0 0 5px; font-weight: 700; }
         .teacher-source-badge { background: #fff0d5; border: 1px solid #e4b45d; border-radius: 999px; color: #7a5200; display: inline-flex; font-size: 12px; font-weight: 700; margin: 0 0 10px; padding: 5px 9px; }
         html.theme-dark .teacher-source-badge { background: #4a3a20; border-color: #9d7942; color: #ffd98a; }
@@ -663,6 +702,9 @@
             .profile-form-actions { grid-column: 1; }
             .field.full { grid-column: auto; }
             .panel { padding: 20px; }
+            .internship-dialog { max-height: 94vh; padding: 20px; }
+            .internship-dialog .form-grid { grid-template-columns: 1fr; }
+            .internship-dialog .field.full { grid-column: auto; }
             #loginNotice { gap: 16px; grid-template-columns: 1fr; }
             .login-notice-icon { height: 48px; width: 48px; }
             .login-notice-icon svg { height: 24px; width: 24px; }
@@ -673,6 +715,7 @@
     <link rel="stylesheet" href="sidebar.css">
     <script>
         const profileParams = new URLSearchParams(window.location.search);
+        let isTeacherInternshipsRoute = profileParams.get('seccion') === 'pasantias';
         const publicProfileTypes = ['empresa', 'pasante', 'profesor', 'estudiante'];
         document.documentElement.classList.add('profile-route-loading');
         if (publicProfileTypes.includes(profileParams.get('tipo')) && profileParams.get('uid')) {
@@ -736,7 +779,7 @@
             </div>
         </div>
         <section class="intro">
-            <h1>Mi perfil</h1>
+            <h1 id="profilePageTitle">Mi perfil</h1>
             <span id="roleBadge" class="role-badge" hidden>Pasante</span>
             <span id="accountLabel">Cuenta de pasante</span>
             <span id="welcome">Actualizá tus datos y mantené tu perfil listo para nuevas oportunidades.</span>
@@ -925,9 +968,15 @@
             <section id="companyPanel" class="panel hidden">
                 <div class="panel-header">
                     <h2>Mis pasantías</h2>
-                    <button id="newInternshipButton" class="primary" type="button">Nueva pasantía</button>
+                    <button id="newInternshipButton" class="primary" type="button" aria-label="Nueva pasantía" title="Nueva pasantía"><span class="new-internship-plus" aria-hidden="true">+</span><span class="new-internship-label">Nueva pasantía</span></button>
                 </div>
-                <form id="internshipForm" class="hidden">
+                <dialog id="internshipDialog" class="internship-dialog" aria-labelledby="internshipDialogTitle">
+                    <div class="internship-dialog-header">
+                        <h2 id="internshipDialogTitle">Nueva pasantía</h2>
+                        <button id="closeInternshipDialog" class="internship-dialog-close" type="button" aria-label="Cerrar formulario">&times;</button>
+                    </div>
+                    <div id="internshipMessage" class="message" role="status"></div>
+                    <form id="internshipForm">
                     <input id="internshipId" type="hidden">
                     <div class="form-grid">
                         <div class="field full"><label for="internshipTitle">Título</label><input id="internshipTitle" required></div>
@@ -977,8 +1026,8 @@
                         </div>
                     </div>
                     <div class="actions"><button id="saveInternshipButton" class="primary" type="submit">Guardar pasantía</button><button id="cancelInternshipButton" class="secondary" type="button">Cancelar</button></div>
-                </form>
-                <div id="internshipMessage" class="message" role="status"></div>
+                    </form>
+                </dialog>
             </section>
             
             <div id="internshipList" class="internship-list hidden"></div>
@@ -1266,9 +1315,10 @@
             agreementSuggestionIndex = -1;
         }
 
-        function selectAgreementCompany(company) {
+        async function selectAgreementCompany(company) {
             get('agreementCompany').value = company.id;
             get('agreementCompanySearch').value = company.name;
+            get('agreementFormMessage').textContent = '';
             closeAgreementCompanySuggestions();
         }
 
@@ -1314,7 +1364,7 @@
                 ? linkedStudents.map(document => {
                     const data = document.data() || {};
                     const name = data.nombre || data.username || 'Alumno';
-                    return `<label><span>${escapeHtml(name)}</span><input type="checkbox" name="agreementStudent" value="${escapeHtml(document.id)}"></label>`;
+                    return `<label><span>${escapeHtml(name)}</span><input type="checkbox" name="agreementStudent" value="${escapeHtml(document.id)}" data-student-name="${escapeHtml(name)}"></label>`;
                 }).join('')
                 : '<p class="empty">Todavía no hay alumnos vinculados con tu cuenta.</p>';
         }
@@ -1333,7 +1383,11 @@
                     actions.push(`<button class="danger" type="button" data-agreement-action="reject" data-agreement-id="${escapeHtml(id)}">Rechazar</button>`);
                 }
             } else if (role === 'profesor' && status === 'pendiente_colegio') {
-                actions.push(`<button class="primary" type="button" data-agreement-action="activate" data-agreement-id="${escapeHtml(id)}">Confirmar y activar</button>`);
+                if (!data.documentUrl) {
+                    actions.push(`<button class="secondary" type="button" data-agreement-action="attach" data-agreement-id="${escapeHtml(id)}">Adjuntar anexo firmado</button>`);
+                } else {
+                    actions.push(`<button class="primary" type="button" data-agreement-action="activate" data-agreement-id="${escapeHtml(id)}">Confirmar y activar</button>`);
+                }
             }
             if (data.documentUrl) {
                 actions.push(`<a class="secondary" href="${escapeHtml(data.documentUrl)}" target="_blank" rel="noopener noreferrer">Ver documento</a>`);
@@ -1386,7 +1440,8 @@
             const start = get('agreementStart').value;
             const end = get('agreementEnd').value;
             const documentUrl = get('agreementDocumentUrl').value.trim();
-            const studentIds = [...get('agreementStudents').querySelectorAll('input[name="agreementStudent"]:checked')].map(input => input.value);
+            const selectedStudents = [...get('agreementStudents').querySelectorAll('input[name="agreementStudent"]:checked')];
+            const studentIds = selectedStudents.map(input => input.value);
             const message = get('agreementFormMessage');
             if (!companyId || !start || !end || end < start || !studentIds.length) {
                 showMessage(message, 'Seleccioná una empresa, fechas válidas y al menos un alumno.', 'error');
@@ -1450,7 +1505,7 @@
                     } else if (action === 'activate') {
                         if (data.profesorUid !== currentUser.uid || data.estado !== 'pendiente_colegio') throw new Error('El convenio ya no está pendiente del colegio.');
                         const today = todayDateInputValue();
-                        if (!data.documentUrl) throw new Error('Primero agregá el link al convenio firmado desde la solicitud de creación.');
+                        if (!data.documentUrl) throw new Error('Primero adjuntá el anexo firmado desde la tarjeta del convenio.');
                         if (data.fechaFin && data.fechaFin < today) throw new Error('La vigencia del convenio ya venció.');
                         transaction.update(agreementRef, { estado: 'activo', fechaActivacion: firebase.firestore.FieldValue.serverTimestamp(), fechaActualizacion: firebase.firestore.FieldValue.serverTimestamp() });
                     } else {
@@ -1462,6 +1517,32 @@
             } catch (error) {
                 console.error('No se pudo actualizar el convenio:', error);
                 alert(error.message || 'No se pudo actualizar el convenio.');
+            }
+        }
+
+        async function attachAgreementDocument(id) {
+            const value = prompt('Pegá el enlace al anexo firmado (por ejemplo, un PDF compartido con la empresa):');
+            if (value === null) return;
+            let url;
+            try {
+                url = new URL(value.trim());
+            } catch {
+                alert('Ingresá un enlace válido que comience con https://.');
+                return;
+            }
+            if (url.protocol !== 'https:') {
+                alert('Por seguridad, el enlace al documento debe usar https://.');
+                return;
+            }
+            try {
+                await firebase.firestore().collection('convenios').doc(id).update({
+                    documentUrl: url.href,
+                    fechaActualizacion: firebase.firestore.FieldValue.serverTimestamp()
+                });
+                await loadTeacherAgreements();
+            } catch (error) {
+                console.error('No se pudo adjuntar el documento firmado:', error);
+                alert(error.message || 'No se pudo guardar el enlace al documento.');
             }
         }
 
@@ -2026,7 +2107,8 @@
             pendingInternshipImages = [];
             savedInternshipImages = [];
             renderInternshipImagePreview();
-            get('internshipForm').classList.add('hidden');
+            get('internshipDialogTitle').textContent = 'Nueva pasantía';
+            if (get('internshipDialog').open) get('internshipDialog').close();
         }
 
         function createScheduleSlot(slotData = {}) {
@@ -2165,20 +2247,21 @@
             list.innerHTML = internshipDocuments.map(({ id, data }) => {
                 const slots = Number.parseInt(String(data.slotsDisponibles ?? data.puestosDisponibles ?? data.cantidadPasantes ?? data.vacancies ?? '0'), 10);
                 const openSlots = Number.isFinite(slots) ? slots : 0;
-                const statusText = data.estadoPuesto === 'cerrado' || openSlots <= 0 ? 'Puesto cerrado' : 'Puesto abierto';
-                const slotsText = data.estadoPuesto === 'cerrado' || openSlots <= 0
-                    ? 'Sin puestos disponibles'
-                    : `${openSlots} puesto${openSlots === 1 ? '' : 's'} disponible${openSlots === 1 ? '' : 's'}`;
+                const isClosed = data.estadoPuesto === 'cerrado' || openSlots <= 0;
+                const statusText = isClosed ? 'Puesto cerrado' : 'Puesto abierto';
+                const internshipImage = data.image || data.imagen || (Array.isArray(data.images) ? data.images[0] : '') || 'IMG/paper-crumpled.png';
                 return `
-                <article class="internship">
-                    ${data.source === 'profesor' ? '<p class="teacher-source-badge">Subida por profesor</p>' : ''}
-                    <h3>${escapeHtml(data.title || 'Sin título')}</h3>
-                    <span class="internship-status ${data.estadoPuesto === 'cerrado' || openSlots <= 0 ? 'closed' : 'open'}">${statusText}</span>
-                    ${data.source === 'profesor' ? `<p><strong>Empresa u organización:</strong> ${escapeHtml(data.company || data.empresa || 'No especificada')}</p><p><strong>Pasantes que suelen tomar:</strong> ${escapeHtml(data.vacancies || data.cantidadPasantes || 'No especificado')}</p><p><strong>Puestos abiertos:</strong> ${escapeHtml(slotsText)}</p><p><strong>Contacto:</strong> ${escapeHtml(data.contact || data.contacto || 'No especificado')}</p>${data.website || data.sitioWeb || data.web ? `<p><strong>Web:</strong> ${escapeHtml(data.website || data.sitioWeb || data.web)}</p>` : ''}` : ''}
-                    <p><strong>${escapeHtml(data.duration || data.duracion || 'Sin duración')}</strong> · ${escapeHtml(data.schedule || data.horario || 'Sin horario')} · ${escapeHtml(data.location || 'Sin ubicación')}</p>
-                    <p>${escapeHtml(data.remuneracion || 'Remuneración no especificada')}</p>
-                    <p class="internship-description-text">${escapeHtml(data.detailedDescription || data.description || 'Sin descripción')}</p>
-                    <div class="internship-actions"><button class="secondary" type="button" data-edit="${escapeHtml(id)}">Editar</button>${data.source === 'profesor' ? '' : `<button class="secondary" type="button" data-notify-open-spots="${escapeHtml(id)}">Avisar nuevos lugares</button>`}<button class="danger" type="button" data-delete="${escapeHtml(id)}">Eliminar</button></div>
+                <article class="internship internship-card">
+                    <img class="internship-card-image" src="${escapeHtml(internshipImage)}" alt="" loading="lazy">
+                    <div class="internship-card-content">
+                        <div class="internship-card-heading">
+                            <h3>${escapeHtml(data.title || 'Sin título')}</h3>
+                            <span class="internship-status ${isClosed ? 'closed' : 'open'}">${statusText}</span>
+                        </div>
+                        <p><strong>${escapeHtml(data.company || data.empresa || 'Organización no especificada')}</strong></p>
+                        <p>${escapeHtml(data.location || 'Ubicación no especificada')} · ${escapeHtml(data.duration || data.duracion || 'Duración no especificada')}</p>
+                        <div class="internship-actions"><button class="secondary" type="button" data-edit="${escapeHtml(id)}">Editar</button>${data.source === 'profesor' ? '' : `<button class="secondary" type="button" data-notify-open-spots="${escapeHtml(id)}">Avisar nuevos lugares</button>`}<button class="danger" type="button" data-delete="${escapeHtml(id)}">Eliminar</button></div>
+                    </div>
                 </article>
             `;
             }).join('');
@@ -2780,7 +2863,8 @@
             get('internshipImages').value = '';
             get('internshipImagesMessage').textContent = '';
             renderInternshipImagePreview();
-            get('internshipForm').classList.remove('hidden');
+            get('internshipDialogTitle').textContent = 'Editar pasantía';
+            get('internshipDialog').showModal();
             get('internshipTitle').focus();
         }
 
@@ -3519,6 +3603,10 @@
                 if (!user) {
                     stopProfileSkeletons();
                     document.documentElement.classList.remove('profile-route-loading');
+                    if (isTeacherInternshipsRoute) {
+                        history.replaceState(null, '', 'Mi_perfil.html');
+                        isTeacherInternshipsRoute = false;
+                    }
                     currentAccountRole = null;
                     syncPublicInternshipSaveVisibility();
                     get('loginNotice').classList.remove('hidden');
@@ -3532,6 +3620,19 @@
                     const profile = await findProfile(user);
                     currentRole = profile.role;
                     currentAccountRole = profile.role;
+                    const showTeacherInternships = currentRole === 'profesor' && isTeacherInternshipsRoute;
+                    if (isTeacherInternshipsRoute && !showTeacherInternships) {
+                        history.replaceState(null, '', 'Mi_perfil.html');
+                        isTeacherInternshipsRoute = false;
+                    }
+                    document.documentElement.classList.toggle('teacher-internships-route', showTeacherInternships);
+                    get('profilePageTitle').textContent = showTeacherInternships ? 'Mis pasantías' : 'Mi perfil';
+                    document.title = showTeacherInternships ? 'Mis pasantías - Dromos' : 'Mi perfil - Dromos';
+                    const profileMenuLink = document.querySelector('.global-sidebar a[href="Mi_perfil.html"]');
+                    if (profileMenuLink) {
+                        if (showTeacherInternships) profileMenuLink.removeAttribute('aria-current');
+                        else profileMenuLink.setAttribute('aria-current', 'page');
+                    }
                     syncPublicInternshipSaveVisibility();
                     currentProfileData = profile.data || {};
                     profileCollection = profile.collection;
@@ -3549,7 +3650,9 @@
                         : currentRole === 'estudiante' ? 'Cuenta de alumno' : 'Cuenta de empresa';
                     get('cvUploadCard').classList.toggle('hidden', currentRole !== 'pasante');
                     get('experiencePhotosCard').classList.toggle('hidden', currentRole !== 'pasante');
-                    get('welcome').textContent = `Hola, ${profile.data.nombre || user.email || 'bienvenido/a'}.`;
+                    get('welcome').textContent = showTeacherInternships
+                        ? 'Administrá tus publicaciones, editá sus datos o cerrá las vacantes.'
+                        : `Hola, ${profile.data.nombre || user.email || 'bienvenido/a'}.`;
                     renderProfileFields(profile.data);
                     await renderProfilePhoto(profile.data);
                     renderProfileBanner(profile.data);
@@ -3580,12 +3683,15 @@
                             if (field) field.classList.remove('hidden');
                         });
                         get('internshipCompany').required = true;
-                        get('companyPanel').classList.remove('hidden');
-                        get('internshipList').classList.remove('hidden');
-                        get('teacherAgreementPanel').classList.remove('hidden');
-                        await loadInternships();
-                        await loadAgreementOptions();
-                        await loadTeacherAgreements();
+                        get('companyPanel').classList.toggle('hidden', !showTeacherInternships);
+                        get('internshipList').classList.toggle('hidden', !showTeacherInternships);
+                        get('teacherAgreementPanel').classList.toggle('hidden', showTeacherInternships);
+                        if (showTeacherInternships) {
+                            await loadInternships();
+                        } else {
+                            await loadAgreementOptions();
+                            await loadTeacherAgreements();
+                        }
                     }
                     get('profileContent').classList.remove('hidden');
                     stopProfileSkeletons();
@@ -3741,7 +3847,11 @@
 
         get('newInternshipButton').addEventListener('click', () => {
             resetInternshipForm();
-            get('internshipForm').classList.remove('hidden');
+            get('internshipDialog').showModal();
+        });
+        get('closeInternshipDialog').addEventListener('click', resetInternshipForm);
+        get('internshipDialog').addEventListener('click', event => {
+            if (event.target === get('internshipDialog')) resetInternshipForm();
         });
 
         get('internshipScheduleFlexible').addEventListener('change', updateScheduleControls);
@@ -3821,10 +3931,18 @@
             }
         });
 
+        function resetAgreementForm() {
+            get('agreementForm').reset();
+            get('agreementCompany').value = '';
+            get('agreementCompanySearch').value = '';
+            get('agreementFormMessage').textContent = '';
+            get('agreementStudents').querySelectorAll('input[name="agreementStudent"]').forEach(input => { input.checked = false; });
+            closeAgreementCompanySuggestions();
+        }
+
         get('newAgreementButton').addEventListener('click', async () => {
             await loadAgreementOptions();
-            get('agreementForm').reset();
-            get('agreementFormMessage').textContent = '';
+            resetAgreementForm();
             get('agreementDialog').showModal();
         });
         get('agreementForm').addEventListener('submit', createAgreement);
@@ -3870,6 +3988,10 @@
                 const button = event.target.closest('[data-agreement-action]');
                 if (!button) return;
                 const action = button.dataset.agreementAction;
+                if (action === 'attach') {
+                    attachAgreementDocument(button.dataset.agreementId);
+                    return;
+                }
                 const label = action === 'accept' ? '¿Querés aceptar este convenio?' : action === 'reject' ? '¿Querés rechazar este convenio?' : '¿Confirmás que el convenio está firmado y querés activarlo?';
                 if (confirm(label)) respondToAgreement(button.dataset.agreementId, action);
             });

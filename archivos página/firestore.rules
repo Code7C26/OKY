@@ -199,6 +199,113 @@ service cloud.firestore {
             application.fechaConfirmacion == request.time));
     }
 
+    function isValidAgreementCreate() {
+      let professorPath = /databases/$(database)/documents/profesores/$(request.auth.uid);
+      let companyPath = /databases/$(database)/documents/empresas/$(request.resource.data.empresaId);
+      let professor = get(professorPath).data;
+      let professorName = professor.get('nombre', '');
+      let professorUsername = professor.get('username', '');
+      let expectedProfessorName = (professorName is string && professorName != '') ? professorName :
+        ((professorUsername is string && professorUsername != '') ? professorUsername : request.auth.token.email);
+      return isVerifiedUser() &&
+        exists(professorPath) &&
+        exists(companyPath) &&
+        request.resource.data.keys().hasAll([
+          'profesorUid', 'profesorNombre', 'colegioNombre', 'colegioUbicacion',
+          'empresaId', 'empresaNombre', 'studentIds', 'fechaInicio', 'fechaFin',
+          'documentUrl', 'estado', 'fechaCreacion', 'fechaActualizacion'
+        ]) &&
+        request.resource.data.keys().hasOnly([
+          'profesorUid', 'profesorNombre', 'colegioNombre', 'colegioUbicacion',
+          'empresaId', 'empresaNombre', 'studentIds', 'fechaInicio', 'fechaFin',
+          'documentUrl', 'estado', 'fechaCreacion', 'fechaActualizacion'
+        ]) &&
+        request.resource.data.profesorUid == request.auth.uid &&
+        request.resource.data.profesorNombre == expectedProfessorName &&
+        request.resource.data.colegioNombre ==
+          (professor.get('colegio', '') is string ? professor.get('colegio', '') : '') &&
+        request.resource.data.colegioUbicacion ==
+          (professor.get('ubicacion', '') is string ? professor.get('ubicacion', '') : '') &&
+        request.resource.data.empresaId is string &&
+        request.resource.data.empresaNombre is string &&
+        request.resource.data.empresaNombre.size() > 0 &&
+        request.resource.data.studentIds is list &&
+        request.resource.data.studentIds.size() > 0 &&
+        request.resource.data.fechaInicio is string &&
+        request.resource.data.fechaInicio.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+        request.resource.data.fechaFin is string &&
+        request.resource.data.fechaFin.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+        request.resource.data.fechaFin >= request.resource.data.fechaInicio &&
+        request.resource.data.documentUrl is string &&
+        request.resource.data.documentUrl.size() <= 2048 &&
+        (request.resource.data.documentUrl == '' ||
+          request.resource.data.documentUrl.matches('https?://.+')) &&
+        request.resource.data.estado == 'pendiente_empresa' &&
+        request.resource.data.fechaCreacion == request.time &&
+        request.resource.data.fechaActualizacion == request.time;
+    }
+
+    function canCreateCompanyAgreementNotification(userId) {
+      let agreementId = request.resource.data.get('convenioId', '');
+      let agreementPath = /databases/$(database)/documents/convenios/$(agreementId);
+      let agreement = getAfter(agreementPath).data;
+      return request.auth != null &&
+        request.resource.data.keys().hasAll([
+          'tipo', 'convenioId', 'profesorUid', 'colegioNombre', 'mensaje', 'fecha', 'leida'
+        ]) &&
+        request.resource.data.keys().hasOnly([
+          'tipo', 'convenioId', 'profesorUid', 'colegioNombre', 'mensaje', 'fecha', 'leida'
+        ]) &&
+        request.resource.data.tipo == 'convenio_nuevo' &&
+        request.resource.data.profesorUid == request.auth.uid &&
+        request.resource.data.mensaje is string &&
+        request.resource.data.mensaje.size() <= 500 &&
+        request.resource.data.fecha == request.time &&
+        request.resource.data.leida == false &&
+        existsAfter(agreementPath) &&
+        agreement.profesorUid == request.auth.uid &&
+        agreement.empresaId == userId &&
+        request.resource.data.colegioNombre == agreement.colegioNombre &&
+        agreement.estado == 'pendiente_empresa';
+    }
+
+    function canUpdateAgreement() {
+      return request.auth != null &&
+        (
+          (resource.data.empresaId == request.auth.uid &&
+            resource.data.estado == 'pendiente_empresa' &&
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'estado', 'fechaAceptacionEmpresa', 'fechaActualizacion', 'fechaRechazoEmpresa'
+            ]) &&
+            request.resource.data.fechaActualizacion == request.time &&
+            ((request.resource.data.estado == 'pendiente_colegio' &&
+                request.resource.data.fechaAceptacionEmpresa == request.time &&
+                !('fechaRechazoEmpresa' in request.resource.data)) ||
+              (request.resource.data.estado == 'rechazado' &&
+                request.resource.data.fechaRechazoEmpresa == request.time &&
+                !('fechaAceptacionEmpresa' in request.resource.data)))) ||
+          (resource.data.profesorUid == request.auth.uid &&
+            resource.data.estado == 'pendiente_colegio' &&
+            resource.data.get('documentUrl', '') is string &&
+            resource.data.get('documentUrl', '') != '' &&
+            request.resource.data.estado == 'activo' &&
+            request.resource.data.fechaActivacion == request.time &&
+            request.resource.data.fechaActualizacion == request.time &&
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'estado', 'fechaActivacion', 'fechaActualizacion'
+            ])) ||
+          (resource.data.profesorUid == request.auth.uid &&
+            resource.data.estado == 'pendiente_colegio' &&
+            request.resource.data.get('documentUrl', '') is string &&
+            request.resource.data.documentUrl.matches('https://.+') &&
+            request.resource.data.documentUrl.size() <= 2048 &&
+            request.resource.data.fechaActualizacion == request.time &&
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'documentUrl', 'fechaActualizacion'
+            ]))
+        );
+    }
+
     function canCreateApplicationLinkedPasanteNotification(userId, notificationType) {
       let applicationId = request.resource.data.get('solicitudId', '');
       let applicationPath = /databases/$(database)/documents/solicitudes/$(applicationId);
@@ -334,6 +441,8 @@ service cloud.firestore {
         resource.data.profesorUid == request.auth.uid ||
         resource.data.empresaId == request.auth.uid
       );
+      allow create: if isValidAgreementCreate();
+      allow update: if canUpdateAgreement();
     }
 
     match /profesores/{userId}/notificaciones/{notificationId} {
@@ -350,7 +459,11 @@ service cloud.firestore {
 
     match /empresas/{userId}/notificaciones/{notificationId} {
       allow read, delete: if request.auth != null && request.auth.uid == userId;
-      allow create: if canCreateCompanyNotification(userId);
+      allow create: if
+        (request.resource.data.get('tipo', '') == 'convenio_nuevo' &&
+          canCreateCompanyAgreementNotification(userId)) ||
+        (request.resource.data.get('tipo', '') != 'convenio_nuevo' &&
+          canCreateCompanyNotification(userId));
       allow update: if request.auth != null &&
         request.auth.uid == userId &&
         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['leida']) &&
