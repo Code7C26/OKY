@@ -1594,6 +1594,16 @@
 
     </div>
 
+    <script>
+        document.querySelectorAll('.recommended-internships-grid, .one-vacancy-grid, .official-internships-grid, .teacher-internships-grid').forEach(grid => {
+            const skeleton = grid.querySelector('.internship-skeleton-card');
+            if (!skeleton) return;
+            while (grid.querySelectorAll('.internship-skeleton-card').length < 4) {
+                grid.appendChild(skeleton.cloneNode(true));
+            }
+        });
+    </script>
+
     <!-- Firebase SDK (v8 compat) -->
     <script src="https://www.gstatic.com/firebasejs/13.0.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/13.0.0/firebase-auth-compat.js"></script>
@@ -1632,10 +1642,9 @@
 
         function renderInternshipSkeletons() {
             document.querySelectorAll('.recommended-internships-grid, .one-vacancy-grid, .official-internships-grid, .teacher-internships-grid').forEach(grid => {
-                const columns = getComputedStyle(grid).gridTemplateColumns.trim().split(/\s+/);
-                const columnCount = Math.max(1, columns.length);
-                if (grid.querySelectorAll('.internship-skeleton-card').length === columnCount) return;
-                grid.innerHTML = skeletonCardMarkup().repeat(columnCount);
+                const skeletonCount = 4;
+                if (grid.querySelectorAll('.internship-skeleton-card').length === skeletonCount) return;
+                grid.innerHTML = skeletonCardMarkup().repeat(skeletonCount);
             });
         }
 
@@ -2017,6 +2026,10 @@
             setTimeout(updateArrows, 50);
         }
 
+        function isTeacherPostedInternship(p) {
+            return Boolean(p && (p.source === 'profesor' || p.tipoPublicacion === 'profesor'));
+        }
+
         function renderPasantias(list) {
             stopInternshipSkeletons();
             const recommendedGrid = document.querySelector('.recommended-internships-grid');
@@ -2046,16 +2059,18 @@
                 }
             }
 
+            const nonTeacherList = list.filter(p => !isTeacherPostedInternship(p));
+
             const recommendedList = userInterests.length > 0 
-                ? list.filter(p => {
+                ? nonTeacherList.filter(p => {
                     const title = String(p.title || '').toLowerCase();
                     const desc = String(p.description || p.detailedDescription || '').toLowerCase();
                     const category = String(p.categoria || p.field || '').toLowerCase();
                     return userInterests.some(interest => title.includes(interest) || desc.includes(interest) || category.includes(interest));
                 })
-                : list.slice(0, 5);
+                : nonTeacherList.slice(0, 5);
 
-            const oneVacancyList = list.filter(p => {
+            const oneVacancyList = nonTeacherList.filter(p => {
                 const openSlotsMatch = [
                     p.slotsDisponibles, p.puestosDisponibles, p.cantidadPasantes, p.vacancies
                 ].map(val => String(val ?? '').trim().match(/^(\d+)/)).find(Boolean);
@@ -2063,8 +2078,8 @@
                 return slots === 1;
             });
 
-            const officialList = list.filter(p => p.source !== 'profesor' && p.tipoPublicacion !== 'profesor');
-            const teacherList = list.filter(p => p.source === 'profesor' || p.tipoPublicacion === 'profesor');
+            const officialList = nonTeacherList;
+            const teacherList = list.filter(isTeacherPostedInternship);
 
             if (!recommendedList.length) recommendedGrid.innerHTML = '<div>No hay pasantías recomendadas para tu área.</div>';
             if (!oneVacancyList.length) oneVacancyGrid.innerHTML = '<div>No hay pasantías con una vacante disponible.</div>';
