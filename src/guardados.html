@@ -558,11 +558,29 @@
         .list-view-header { align-items: center; display: flex; gap: 12px; justify-content: space-between; margin-bottom: 18px; }
         .list-view-header h2 { color: #0C189B; font-size: 30px; margin: 0; font-family: 'TwCenMTCondensedExtraBold'; }
         .back-list-button, .edit-list-button { background: #EAF2F5; border: 1px solid #dce7e6; color: #17324d; padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: bold; }
-        .teacher-list-cards { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
-        .teacher-list-card { align-items: center; background: white; border: 1px solid #dce7e6; border-radius: 14px; cursor: pointer; display: flex; gap: 14px; justify-content: space-between; padding: 18px; transition: border-color .18s, box-shadow .18s; }
+        .teacher-list-cards { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); width: 100%; }
+        .teacher-list-card { align-items: center; background: white; border: 1px solid #dce7e6; border-radius: 14px; cursor: pointer; display: flex; gap: 14px; justify-content: space-between; min-width: 0; padding: 18px; transition: border-color .18s, box-shadow .18s; width: 100%; }
         .teacher-list-card:hover { border-color: #429EA6; box-shadow: 0 10px 24px rgba(12,24,54,.08); }
-        .teacher-list-card h2 { color: #0C189B; font-size: 22px; margin: 0 0 4px; }
+        .teacher-list-card-copy { flex: 1; min-width: 0; }
+        .teacher-list-card h2 { color: #0C189B; font-size: 22px; margin: 0 0 4px; overflow-wrap: anywhere; }
         .list-count { color: #617386; font-size: 13px; }
+        .teacher-list-card-avatars { align-items: center; display: flex; flex: 0 0 auto; padding-left: 8px; }
+        .teacher-list-avatar { align-items: center; background: #EAF2F5; border: 2px solid white; border-radius: 50%; display: grid; flex: 0 0 42px; font-size: 14px; font-weight: 700; height: 42px; justify-items: center; margin-left: -10px; overflow: hidden; width: 42px; }
+        .teacher-list-avatar:first-child { margin-left: 0; }
+        .teacher-list-avatar img { height: 100%; object-fit: cover; width: 100%; }
+        .teacher-list-avatar-more { align-items: center; background: #EAF2F5; border: 2px solid white; border-radius: 50%; color: #17324d; display: grid; flex: 0 0 42px; font-size: 12px; font-weight: 700; height: 42px; justify-items: center; margin-left: 5px; width: 42px; }
+        .teacher-all-students { border-top: 1px solid #dce7e6; margin-top: 8px; padding-top: 22px; }
+        .teacher-all-students-header { align-items: baseline; display: flex; gap: 12px; justify-content: space-between; margin-bottom: 16px; }
+        .teacher-all-students-header h2 { color: #0C189B; font-family: 'TwCenMTCondensedExtraBold'; font-size: 30px; margin: 0; }
+        .teacher-all-students-header span { color: #617386; font-size: 13px; }
+        .teacher-all-students-grid { display: grid; gap: 14px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .teacher-student-profile-card { align-items: center; background: white; border: 1px solid #dce7e6; border-radius: 12px; color: #17324d; display: flex; gap: 12px; min-width: 0; padding: 14px; text-decoration: none; transition: border-color .18s, box-shadow .18s, transform .18s; }
+        .teacher-student-profile-card:hover { border-color: #429EA6; box-shadow: 0 8px 20px rgba(12,24,54,.08); transform: translateY(-2px); }
+        .teacher-student-profile-avatar { align-items: center; background: #EAF2F5; border-radius: 50%; display: grid; flex: 0 0 54px; font-size: 18px; font-weight: 700; height: 54px; justify-items: center; overflow: hidden; width: 54px; }
+        .teacher-student-profile-avatar img { height: 100%; object-fit: cover; width: 100%; }
+        .teacher-student-profile-copy { display: grid; gap: 4px; min-width: 0; }
+        .teacher-student-profile-copy strong { color: #17324d; overflow-wrap: anywhere; }
+        .teacher-student-profile-copy span { color: #617386; font-size: 12px; overflow-wrap: anywhere; }
         .student-picker-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
         .student-picker-card { align-items: center; background: white; border: 1px solid #dce7e6; border-radius: 12px; color: #17324d; cursor: pointer; display: flex; gap: 12px; padding: 12px; width: 100%; text-align: left; }
         .student-picker-card:hover { background: #f5f8f7; }
@@ -585,6 +603,10 @@
         .dialog-actions .secondary { background: #EAF2F5; color: #17324d; }
         .dialog-actions .danger { background: transparent; border: 1px solid #d9534f; color: #d9534f; margin-right: auto; }
 
+        @media (max-width: 900px) {
+            .teacher-all-students-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+
         html.theme-dark .list-view-header h2,
         html.theme-dark .selected-student-header h2 { color: #67c8c1; }
         html.theme-dark .teacher-list-card,
@@ -601,13 +623,32 @@
         }
         html.theme-dark .teacher-list-card h2,
         html.theme-dark .student-picker-copy strong { color: #edf5f5; }
+        html.theme-dark .teacher-all-students { border-color: #35464e; }
+        html.theme-dark .teacher-all-students-header h2,
+        html.theme-dark .teacher-student-profile-copy strong { color: #67c8c1; }
+        html.theme-dark .teacher-student-profile-card { background: #1d282f; border-color: #35464e; color: #edf5f5; }
+        html.theme-dark .teacher-student-profile-card:hover { background: #24343b; border-color: #67c8c1; }
+        html.theme-dark .teacher-student-profile-avatar { background: #24343b; color: #9ce0d8; }
+        html.theme-dark .teacher-student-profile-copy span,
+        html.theme-dark .teacher-all-students-header span { color: #a9bec3; }
         html.theme-dark .list-count,
         html.theme-dark .student-picker-copy span { color: #a9bec3; }
         html.theme-dark .student-picker-avatar { background: #24343b; color: #9ce0d8; }
+        html.theme-dark .teacher-list-avatar,
+        html.theme-dark .teacher-list-avatar-more { background: #24343b; border-color: #1d282f; color: #9ce0d8; }
         html.theme-dark .back-list-button,
         html.theme-dark .edit-list-button { background: #24343b; border-color: #35464e; color: #edf5f5; }
         html.theme-dark .back-list-button:hover,
         html.theme-dark .edit-list-button:hover { background: #2d454d; border-color: #67c8c1; }
+        @media (max-width: 520px) {
+            .teacher-all-students-grid { grid-template-columns: 1fr; }
+            .teacher-list-card { gap: 8px; padding: 14px; }
+            .teacher-list-card h2 { font-size: 19px; }
+            .teacher-list-avatar,
+            .teacher-list-avatar-more { flex-basis: 34px; height: 34px; width: 34px; }
+            .teacher-list-avatar { margin-left: -9px; }
+            .teacher-list-avatar-more { font-size: 10px; margin-left: 2px; }
+        }
         html.theme-dark .status,
         html.theme-dark .empty-state,
         html.theme-dark .list-dialog { background: #1d282f; border-color: #35464e; color: #edf5f5; }
@@ -676,10 +717,11 @@
 
     <!-- CONTENIDO PRINCIPAL -->
     <main class="main">
-        <h1>Pasantías guardadas</h1>
+        <h1 id="savedPageTitle" hidden>Pasantías guardadas</h1>
         <p class="status" id="savedStatus" role="status" aria-live="polite">Cargando tus pasantías guardadas...</p>
         <section id="savedGrid" class="saved-grid" aria-label="Pasantías guardadas" hidden></section>
         <section id="teacherLists" class="teacher-lists" aria-label="Listas de alumnos" hidden></section>
+        <section id="teacherAllStudents" class="teacher-all-students" aria-label="Todos mis alumnos" hidden></section>
         <button id="createListFab" class="create-list-fab" type="button" aria-label="Crear nueva lista" title="Crear nueva lista" hidden>+</button>
         <section id="createListModal" class="create-list-modal" role="dialog" aria-modal="true" aria-labelledby="listDialogTitle" hidden>
             <form id="listForm" class="list-dialog">
@@ -708,7 +750,9 @@
     <script>
         const savedStatus = document.getElementById('savedStatus');
         const savedGrid = document.getElementById('savedGrid');
+        const savedPageTitle = document.getElementById('savedPageTitle');
         const teacherLists = document.getElementById('teacherLists');
+        const teacherAllStudents = document.getElementById('teacherAllStudents');
         const createListFab = document.getElementById('createListFab');
         let currentUser = null;
         let currentProfile = null;
@@ -1050,7 +1094,6 @@
         }
 
         async function loadTeacherSavedInternships(profesor) {
-            document.querySelector('h1').textContent = 'Pasantías guardadas por mis alumnos';
             savedStatus.textContent = 'Buscando alumnos vinculados...';
             const teacherId = String(profesor.codigo || profesor.idProfesor || profesor.id || '').trim().toUpperCase();
             const teacherUid = profesor.uid || currentUser.uid;
@@ -1067,6 +1110,8 @@
                     teacherStudents.set(studentDoc.id, {
                         id: studentDoc.id,
                         name: student.nombre || student.username || 'Alumno',
+                        username: student.username || '',
+                        field: Array.isArray(student.campos) ? student.campos.join(', ') : student.campo || student.carrera || '',
                         photo: normalizeImageUrl(student.fotoPerfilUrl || student.foto || ''),
                         saved: null
                     });
@@ -1076,6 +1121,7 @@
             if (!teacherStudents.size) {
                 savedGrid.hidden = true;
                 teacherLists.hidden = true;
+                teacherAllStudents.hidden = true;
                 createListFab.hidden = true;
                 savedStatus.className = 'empty-state';
                 savedStatus.textContent = 'No hay alumnos vinculados con este profesor.';
@@ -1095,25 +1141,88 @@
             renderTeacherStudentLists();
         }
 
+        function renderTeacherAllStudents() {
+            const students = [...teacherStudents.values()]
+                .sort((a, b) => a.name.localeCompare(b.name, 'es'));
+            if (!students.length) {
+                teacherAllStudents.hidden = true;
+                return;
+            }
+            teacherAllStudents.hidden = false;
+            teacherAllStudents.innerHTML = `
+                <div class="teacher-all-students-header">
+                    <h2>Todos mis alumnos</h2>
+                    <span>${students.length} alumno${students.length === 1 ? '' : 's'}</span>
+                </div>
+                <div class="teacher-all-students-grid">
+                    ${students.map(student => {
+                        const initial = (student.name || 'A').trim().charAt(0).toLocaleUpperCase('es') || 'A';
+                        const username = String(student.username || '').trim();
+                        const field = String(student.field || '').trim();
+                        return `
+                            <a class="teacher-student-profile-card" href="Mi_perfil.html?tipo=pasante&uid=${encodeURIComponent(student.id)}">
+                                <span class="teacher-student-profile-avatar">${student.photo
+                                    ? `<img src="${escapeHtml(student.photo)}" alt="" data-fallback-initial="${escapeHtml(initial)}" loading="lazy">`
+                                    : escapeHtml(initial)}</span>
+                                <span class="teacher-student-profile-copy">
+                                    <strong>${escapeHtml(student.name)}</strong>
+                                    ${username && username !== student.name ? `<span>@${escapeHtml(username)}</span>` : ''}
+                                    <span>${field ? escapeHtml(field) : 'Perfil de alumno'}</span>
+                                </span>
+                            </a>`;
+                    }).join('')}
+                </div>`;
+            teacherAllStudents.querySelectorAll('.teacher-student-profile-avatar img').forEach(image => {
+                image.addEventListener('error', () => {
+                    const avatar = image.closest('.teacher-student-profile-avatar');
+                    if (avatar) avatar.textContent = image.dataset.fallbackInitial || 'A';
+                }, { once: true });
+            });
+        }
+
         function renderTeacherStudentLists() {
             createListFab.hidden = false;
             const assignedIds = new Set(studentLists.flatMap(list => list.studentIds || []));
             const unassigned = [...teacherStudents.values()].filter(student => !assignedIds.has(student.id));
             const cards = [];
+            const renderStudentAvatars = students => {
+                const visibleStudents = students.slice(0, 4);
+                const remainingCount = students.length - visibleStudents.length;
+                const names = visibleStudents.map(student => student.name).join(', ');
+                const moreLabel = remainingCount ? ` y ${remainingCount} más` : '';
+                const avatars = visibleStudents.map(student => {
+                    const initial = (student.name || 'A').trim().charAt(0).toLocaleUpperCase('es') || 'A';
+                    return `<span class="teacher-list-avatar" title="${escapeHtml(student.name)}">${student.photo
+                        ? `<img src="${escapeHtml(student.photo)}" alt="" data-fallback-initial="${escapeHtml(initial)}" loading="lazy">`
+                        : escapeHtml(initial)}</span>`;
+                }).join('');
+                const more = remainingCount
+                    ? `<span class="teacher-list-avatar-more" aria-label="${remainingCount} alumnos más">+${remainingCount}</span>`
+                    : '';
+                return `<div class="teacher-list-card-avatars" role="img" aria-label="${escapeHtml(`Alumnos: ${names}${moreLabel}`)}">${avatars}${more}</div>`;
+            };
             if (unassigned.length) {
-                cards.push(`<article class="teacher-list-card" tabindex="0" role="button" data-open-list="__unassigned"><div class="teacher-list-card-copy"><h2>Sin lista</h2><span class="list-count">${unassigned.length} alumno${unassigned.length === 1 ? '' : 's'}</span></div></article>`);
+                cards.push(`<article class="teacher-list-card" tabindex="0" role="button" data-open-list="__unassigned"><div class="teacher-list-card-copy"><h2>Sin lista</h2><span class="list-count">${unassigned.length} alumno${unassigned.length === 1 ? '' : 's'}</span></div>${renderStudentAvatars(unassigned)}</article>`);
             }
             studentLists.forEach(list => {
                 const students = (list.studentIds || []).map(id => teacherStudents.get(id)).filter(Boolean);
-                cards.push(`<article class="teacher-list-card" tabindex="0" role="button" data-open-list="${escapeHtml(list.id)}"><div class="teacher-list-card-copy"><h2>${escapeHtml(list.name || 'Lista')}</h2><span class="list-count">${students.length} alumno${students.length === 1 ? '' : 's'}</span></div></article>`);
+                cards.push(`<article class="teacher-list-card" tabindex="0" role="button" data-open-list="${escapeHtml(list.id)}"><div class="teacher-list-card-copy"><h2>${escapeHtml(list.name || 'Lista')}</h2><span class="list-count">${students.length} alumno${students.length === 1 ? '' : 's'}</span></div>${renderStudentAvatars(students)}</article>`);
             });
             teacherLists.innerHTML = cards.length
                 ? `<div class="list-view-header"><h2>Mis listas</h2><span></span></div><div class="teacher-list-cards">${cards.join('')}</div>`
                 : '<p class="empty-state">Todavía no hay alumnos para organizar en listas.</p>';
+            teacherLists.querySelectorAll('.teacher-list-avatar img').forEach(image => {
+                image.addEventListener('error', () => {
+                    const avatar = image.closest('.teacher-list-avatar');
+                    if (avatar) avatar.textContent = image.dataset.fallbackInitial || 'A';
+                }, { once: true });
+            });
+            renderTeacherAllStudents();
         }
 
         async function openStudentList(listId) {
             createListFab.hidden = true;
+            teacherAllStudents.hidden = true;
             const list = listId === '__unassigned' ? null : studentLists.find(item => item.id === listId);
             const assignedIds = new Set(studentLists.flatMap(item => item.studentIds || []));
             const students = list
@@ -1127,6 +1236,7 @@
         async function openStudentSaved(studentId) {
             const student = teacherStudents.get(studentId);
             if (!student) return;
+            teacherAllStudents.hidden = true;
             const studentHeader = `<div class="list-view-header"><button class="back-list-button" type="button" data-back-students>← Volver a los alumnos</button></div><div class="selected-student-header"><h2>${escapeHtml(student.name)}</h2></div>`;
             teacherLists.innerHTML = `${studentHeader}<p class="status">Cargando pasantías guardadas...</p>`;
             
@@ -1241,17 +1351,6 @@
                                             </div>
                                         </div>
 
-                                        <!-- SECCIÓN: POSTULAR ALUMNO -->
-                                        <div class="internship-section" style="margin-top: 20px;">
-                                            <h3 class="internship-section-title">Gestión del profesor</h3>
-                                            ${positionClosed ? '<p class="apply-message">El puesto está cerrado, no se pueden enviar postulaciones.</p>' : `
-                                                <button class="apply-button teacher-nominate-btn" type="button" data-student-id="${escapeHtml(student.id)}" data-student-name="${escapeHtml(student.name)}" data-internship-id="${escapeHtml(id)}" data-internship-title="${escapeHtml(data.title || 'Pasantía')}" data-empresa-id="${escapeHtml(data.empresaId || data.ownerId || '')}" data-empresa-name="${escapeHtml(companyName)}">
-                                                    Postular alumno a la pasantía
-                                                </button>
-                                                <div class="apply-message" style="margin-top: 8px;"></div>
-                                            `}
-                                        </div>
-
                                         <section class="internship-reviews" aria-label="Reseñas de pasantes" style="margin-top: 20px;">
                                             <h3 class="internship-reviews-title" style="color: #0C189B; font-size: 16px; margin: 15px 0 8px;">Reseñas de pasantes</h3>
                                             <div class="internship-reviews-list"></div>
@@ -1263,7 +1362,7 @@
                     `;
                 }).join('')}</div>`;
 
-                bindTeacherCardInteractions(student.id, student.name);
+                bindTeacherCardInteractions();
                 if (window.lucide) lucide.createIcons();
             } catch (error) {
                 console.error('Error cargando pasantías del alumno:', error);
@@ -1271,12 +1370,11 @@
             }
         }
 
-        function bindTeacherCardInteractions(studentId, studentName) {
+        function bindTeacherCardInteractions() {
             teacherLists.querySelectorAll('.product-card').forEach(card => {
                 const internshipId = card.dataset.internshipId;
                 const closeButton = card.querySelector('.detail-close');
                 const reviewsContainer = card.querySelector('.internship-reviews-list');
-                const nominateBtn = card.querySelector('.teacher-nominate-btn');
 
                 let currentSlideIndex = 0;
                 const slides = card.querySelectorAll('.gallery-slide');
@@ -1325,37 +1423,6 @@
                     card.classList.remove('expanded');
                     document.body.classList.remove('detail-open');
                 });
-
-                if (nominateBtn) {
-                    nominateBtn.addEventListener('click', async event => {
-                        event.stopPropagation();
-                        const messageDiv = card.querySelector('.apply-message');
-                        nominateBtn.disabled = true;
-                        try {
-                            await firebase.firestore().collection('solicitudes').add({
-                                pasantiaId: internshipId,
-                                pasantiaTitulo: nominateBtn.dataset.internshipTitle,
-                                empresaId: nominateBtn.dataset.empresaId,
-                                empresa: nominateBtn.dataset.empresaName,
-                                pasanteId: studentId,
-                                pasanteNombre: studentName,
-                                profesorId: currentUser.uid,
-                                cvUrl: 'Postulado por el profesor',
-                                motivo: `Postulación formal realizada por el profesor a cargo en nombre de ${studentName}.`,
-                                contacto: 'Vía profesor tutor',
-                                estado: 'pendiente',
-                                fecha: new Date()
-                            });
-                            messageDiv.textContent = '¡Alumno postulado correctamente a la pasantía!';
-                            messageDiv.style.color = '#176b36';
-                        } catch (err) {
-                            console.error('Error al postular alumno:', err);
-                            messageDiv.textContent = 'No se pudo enviar la postulación. Intentá nuevamente.';
-                            messageDiv.style.color = '#9c2525';
-                            nominateBtn.disabled = false;
-                        }
-                    });
-                }
             });
         }
 
@@ -1421,6 +1488,8 @@
         firebase.auth().onAuthStateChanged(async user => {
             currentUser = user;
             if (!user) {
+                savedPageTitle.textContent = 'Pasantías guardadas';
+                savedPageTitle.hidden = false;
                 savedGrid.hidden = true;
                 savedStatus.className = 'status';
                 savedStatus.innerHTML = 'Iniciá sesión para ver tus pasantías guardadas. <a href="iniciosesion.html">Iniciar sesión</a>';
@@ -1429,6 +1498,8 @@
             try {
                 const teacherProfile = await firebase.firestore().collection('profesores').doc(user.uid).get();
                 if (teacherProfile.exists) {
+                    savedPageTitle.textContent = 'Pasantías guardadas por mis alumnos';
+                    savedPageTitle.hidden = false;
                     savedStatus.hidden = false;
                     await loadTeacherSavedInternships({ uid: user.uid, ...teacherProfile.data() });
                     return;
@@ -1436,14 +1507,20 @@
 
                 const profile = await firebase.firestore().collection('pasantes').doc(user.uid).get();
                 if (!profile.exists) {
+                    savedPageTitle.textContent = 'Pasantías guardadas';
+                    savedPageTitle.hidden = false;
                     savedGrid.hidden = true;
                     savedStatus.textContent = 'Esta sección está disponible para cuentas de pasante o profesor.';
                     return;
                 }
+                savedPageTitle.textContent = 'Pasantías guardadas';
+                savedPageTitle.hidden = false;
                 currentProfile = { tipo: 'pasante', ...profile.data() };
                 await loadSavedInternships();
             } catch (error) {
                 console.error('Error cargando guardadas:', error);
+                savedPageTitle.textContent = 'Pasantías guardadas';
+                savedPageTitle.hidden = false;
                 savedStatus.textContent = 'No se pudieron cargar tus pasantías guardadas.';
             }
         });
