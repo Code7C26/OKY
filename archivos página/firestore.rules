@@ -149,12 +149,57 @@ service cloud.firestore {
       return request.auth != null &&
         resource.data.pasanteId == request.auth.uid &&
         resource.data.estado == 'propuesta' &&
-        resource.data.estadoPrePropuesta in ['nuevo', 'aceptada'] &&
         request.resource.data.estado == 'aceptada' &&
-        !('estadoPrePropuesta' in request.resource.data) &&
         request.resource.data.fechaConfirmacion == request.time &&
+        request.resource.data.fechaInicio is string &&
+        request.resource.data.fechaInicio.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+        request.resource.data.fechaInicio ==
+          (resource.data.get('fechaInicio', '') != '' ?
+            resource.data.get('fechaInicio', '') :
+            resource.data.get('fechaInicioAcordada', '')) &&
+        request.resource.data.fechaFin is string &&
+        request.resource.data.fechaFin.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+        request.resource.data.fechaFin == resource.data.get('fechaFin', '') &&
+        request.resource.data.fechaFin >= request.resource.data.fechaInicio &&
         request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-          'estado', 'estadoPrePropuesta', 'fechaConfirmacion'
+          'estado', 'fechaConfirmacion', 'fechaInicio', 'fechaFin'
+        ]);
+    }
+
+    function canPasanteConfirmInternshipSlots(internshipId) {
+      let applicationId = request.resource.data.get('ultimaSolicitudAceptadaId', '__invalid__');
+      let applicationPath = /databases/$(database)/documents/solicitudes/$(applicationId);
+      let previousApplication = get(applicationPath).data;
+      let application = getAfter(applicationPath).data;
+      let previousSlots = resource.data.get(
+        'slotsDisponibles',
+        resource.data.get('puestosDisponibles', resource.data.get('cantidadPasantes', 1))
+      );
+      let nextSlots = request.resource.data.get('slotsDisponibles', -1);
+      return request.auth != null &&
+        exists(applicationPath) &&
+        existsAfter(applicationPath) &&
+        previousApplication.pasanteId == request.auth.uid &&
+        previousApplication.pasantiaId == internshipId &&
+        previousApplication.empresaId == resource.data.empresaId &&
+        previousApplication.estado == 'propuesta' &&
+        application.pasanteId == request.auth.uid &&
+        application.pasantiaId == internshipId &&
+        application.empresaId == resource.data.empresaId &&
+        application.estado == 'aceptada' &&
+        application.fechaConfirmacion == request.time &&
+        previousSlots is int &&
+        previousSlots > 0 &&
+        resource.data.get('estadoPuesto', 'abierto') != 'cerrado' &&
+        nextSlots is int &&
+        nextSlots == previousSlots - 1 &&
+        request.resource.data.get('puestosDisponibles', -1) == nextSlots &&
+        request.resource.data.get('cantidadPasantes', -1) == nextSlots &&
+        request.resource.data.estadoPuesto == (nextSlots > 0 ? 'abierto' : 'cerrado') &&
+        request.resource.data.ultimaSolicitudAceptadaId == applicationId &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'slotsDisponibles', 'puestosDisponibles', 'cantidadPasantes',
+          'estadoPuesto', 'ultimaSolicitudAceptadaId'
         ]);
     }
 
@@ -199,50 +244,198 @@ service cloud.firestore {
             application.fechaConfirmacion == request.time));
     }
 
-    function isValidAgreementCreate() {
-      let professorPath = /databases/$(database)/documents/profesores/$(request.auth.uid);
-      let companyPath = /databases/$(database)/documents/empresas/$(request.resource.data.empresaId);
+    function isValidAnnexText(annex, field, maxLength, required) {
+      let value = annex.get(field, null);
+      return value is string &&
+        value.size() <= maxLength &&
+        (!required || value.size() > 0);
+    }
+
+    function isValidAgreementAnnexData() {
+      let annex = request.resource.data.get('anexoDatos', {});
+      return annex is map &&
+        annex.keys().hasAll([
+          'annexSchoolName', 'annexSchoolRepresentative', 'annexSchoolRepresentativeDni',
+          'annexSchoolRepresentativeRole', 'annexSchoolAddress', 'annexSchoolLocality',
+          'annexFrameworkNumber', 'annexCompanyCuit', 'annexCompanyAddress',
+          'annexCompanyRepresentative', 'annexCompanyRepresentativeDni',
+          'annexCompanyRepresentativeRole', 'annexCompanyLocality', 'annexStudentName',
+          'annexStudentDni', 'annexStudentAddress', 'annexStudentLocality', 'annexStudentAge',
+          'annexStudentYear', 'annexStudentDivision', 'annexStudentSpecialty', 'annexStudentShift',
+          'annexGuardianName', 'annexGuardianDni', 'annexPracticeType', 'annexDurationHours',
+          'annexWorkplace', 'annexScheduleDescription',
+          'annexStipend', 'annexTutorName', 'annexTutorDni', 'annexInstructorName',
+          'annexInstructorDni', 'annexSigningCity', 'annexSigningDate'
+        ]) &&
+        annex.keys().hasOnly([
+          'annexSchoolName', 'annexSchoolRepresentative', 'annexSchoolRepresentativeDni',
+          'annexSchoolRepresentativeRole', 'annexSchoolAddress', 'annexSchoolLocality',
+          'annexFrameworkNumber', 'annexCompanyCuit', 'annexCompanyAddress',
+          'annexCompanyRepresentative', 'annexCompanyRepresentativeDni',
+          'annexCompanyRepresentativeRole', 'annexCompanyLocality', 'annexStudentName',
+          'annexStudentDni', 'annexStudentAddress', 'annexStudentLocality', 'annexStudentAge',
+          'annexStudentYear', 'annexStudentDivision', 'annexStudentSpecialty', 'annexStudentShift',
+          'annexGuardianName', 'annexGuardianDni', 'annexPracticeType', 'annexDurationHours',
+          'annexWorkplace', 'annexScheduleDescription',
+          'annexStipend', 'annexTutorName', 'annexTutorDni', 'annexInstructorName',
+          'annexInstructorDni', 'annexSigningCity', 'annexSigningDate'
+        ]) &&
+        isValidAnnexText(annex, 'annexSchoolName', 160, true) &&
+        isValidAnnexText(annex, 'annexSchoolRepresentative', 120, true) &&
+        isValidAnnexText(annex, 'annexSchoolRepresentativeDni', 20, true) &&
+        isValidAnnexText(annex, 'annexSchoolRepresentativeRole', 80, true) &&
+        isValidAnnexText(annex, 'annexSchoolAddress', 200, true) &&
+        isValidAnnexText(annex, 'annexSchoolLocality', 100, true) &&
+        isValidAnnexText(annex, 'annexFrameworkNumber', 40, false) &&
+        isValidAnnexText(annex, 'annexCompanyCuit', 13, true) &&
+        isValidAnnexText(annex, 'annexCompanyAddress', 200, true) &&
+        isValidAnnexText(annex, 'annexCompanyRepresentative', 120, true) &&
+        isValidAnnexText(annex, 'annexCompanyRepresentativeDni', 20, true) &&
+        isValidAnnexText(annex, 'annexCompanyRepresentativeRole', 120, true) &&
+        isValidAnnexText(annex, 'annexCompanyLocality', 100, true) &&
+        isValidAnnexText(annex, 'annexStudentName', 120, true) &&
+        isValidAnnexText(annex, 'annexStudentDni', 20, true) &&
+        isValidAnnexText(annex, 'annexStudentAddress', 200, true) &&
+        isValidAnnexText(annex, 'annexStudentLocality', 100, true) &&
+        isValidAnnexText(annex, 'annexStudentAge', 2, true) &&
+        annex.annexStudentAge.matches('^[1-9][0-9]?$') &&
+        isValidAnnexText(annex, 'annexStudentYear', 20, true) &&
+        isValidAnnexText(annex, 'annexStudentDivision', 20, true) &&
+        isValidAnnexText(annex, 'annexStudentSpecialty', 100, true) &&
+        isValidAnnexText(annex, 'annexStudentShift', 50, true) &&
+        isValidAnnexText(annex, 'annexGuardianName', 120, false) &&
+        isValidAnnexText(annex, 'annexGuardianDni', 20, false) &&
+        isValidAnnexText(annex, 'annexPracticeType', 10, true) &&
+        annex.annexPracticeType in ['PRACTICA', 'PASANTIA'] &&
+        isValidAnnexText(annex, 'annexDurationHours', 4, true) &&
+        annex.annexDurationHours.matches('^[1-9][0-9]{0,3}$') &&
+        isValidAnnexText(annex, 'annexWorkplace', 200, true) &&
+        isValidAnnexText(annex, 'annexScheduleDescription', 1000, true) &&
+        isValidAnnexText(annex, 'annexStipend', 20, true) &&
+        isValidAnnexText(annex, 'annexTutorName', 120, true) &&
+        isValidAnnexText(annex, 'annexTutorDni', 20, true) &&
+        isValidAnnexText(annex, 'annexInstructorName', 120, true) &&
+        isValidAnnexText(annex, 'annexInstructorDni', 20, true) &&
+        isValidAnnexText(annex, 'annexSigningCity', 100, true) &&
+        isValidAnnexText(annex, 'annexSigningDate', 10, true) &&
+        annex.annexSigningDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    function agreementProfessorName(professor) {
+      let name = professor.get('nombre', '');
+      let username = professor.get('username', '');
+      let email = professor.get('email', '');
+      return (name is string && name != '') ? name :
+        ((username is string && username != '') ? username : email);
+    }
+
+    function isValidPendingAgreementCreate(convenioId) {
+      let applicationId = request.resource.data.get('solicitudId', '');
+      let applicationPath = /databases/$(database)/documents/solicitudes/$(applicationId);
+      let previousApplication = get(applicationPath).data;
+      let application = getAfter(applicationPath).data;
+      let studentPath = /databases/$(database)/documents/pasantes/$(request.resource.data.studentIds[0]);
+      let student = get(studentPath).data;
+      let professorPath = /databases/$(database)/documents/profesores/$(request.resource.data.profesorUid);
       let professor = get(professorPath).data;
-      let professorName = professor.get('nombre', '');
-      let professorUsername = professor.get('username', '');
-      let expectedProfessorName = (professorName is string && professorName != '') ? professorName :
-        ((professorUsername is string && professorUsername != '') ? professorUsername : request.auth.token.email);
-      return isVerifiedUser() &&
-        exists(professorPath) &&
-        exists(companyPath) &&
+      let companyPath = /databases/$(database)/documents/empresas/$(request.resource.data.empresaId);
+      let annex = request.resource.data.get('anexoDatos', {});
+      return request.auth != null &&
         request.resource.data.keys().hasAll([
-          'profesorUid', 'profesorNombre', 'colegioNombre', 'colegioUbicacion',
-          'empresaId', 'empresaNombre', 'studentIds', 'fechaInicio', 'fechaFin',
-          'documentUrl', 'estado', 'fechaCreacion', 'fechaActualizacion'
+          'solicitudId', 'pasantiaId', 'profesorUid', 'profesorNombre',
+          'colegioNombre', 'colegioUbicacion', 'empresaId', 'empresaNombre',
+          'studentIds', 'fechaInicio', 'fechaFin', 'documentUrl',
+          'convenioMarcoUrl', 'anexoDatos', 'estado', 'fechaCreacion',
+          'fechaActualizacion'
         ]) &&
         request.resource.data.keys().hasOnly([
-          'profesorUid', 'profesorNombre', 'colegioNombre', 'colegioUbicacion',
-          'empresaId', 'empresaNombre', 'studentIds', 'fechaInicio', 'fechaFin',
-          'documentUrl', 'estado', 'fechaCreacion', 'fechaActualizacion'
+          'solicitudId', 'pasantiaId', 'profesorUid', 'profesorNombre',
+          'colegioNombre', 'colegioUbicacion', 'empresaId', 'empresaNombre',
+          'studentIds', 'fechaInicio', 'fechaFin', 'documentUrl',
+          'convenioMarcoUrl', 'anexoDatos', 'estado', 'fechaCreacion',
+          'fechaActualizacion'
         ]) &&
-        request.resource.data.profesorUid == request.auth.uid &&
-        request.resource.data.profesorNombre == expectedProfessorName &&
-        request.resource.data.colegioNombre ==
-          (professor.get('colegio', '') is string ? professor.get('colegio', '') : '') &&
-        request.resource.data.colegioUbicacion ==
-          (professor.get('ubicacion', '') is string ? professor.get('ubicacion', '') : '') &&
+        request.resource.data.solicitudId == convenioId &&
+        request.resource.data.studentIds is list &&
+        request.resource.data.studentIds.size() == 1 &&
+        request.resource.data.studentIds[0] == request.auth.uid &&
+        request.resource.data.profesorUid == student.get('profesorUid', '') &&
+        request.resource.data.profesorNombre == agreementProfessorName(professor) &&
+        request.resource.data.colegioNombre == professor.get('colegio', '') &&
+        request.resource.data.colegioUbicacion == professor.get('ubicacion', '') &&
+        exists(studentPath) &&
+        exists(professorPath) &&
+        exists(companyPath) &&
+        exists(applicationPath) &&
+        existsAfter(applicationPath) &&
+        previousApplication.pasanteId == request.auth.uid &&
+        previousApplication.estado == 'propuesta' &&
+        application.pasanteId == request.auth.uid &&
+        application.estado == 'aceptada' &&
+        application.fechaConfirmacion == request.time &&
+        application.pasantiaId == request.resource.data.pasantiaId &&
+        application.empresaId == request.resource.data.empresaId &&
+        application.fechaInicio == request.resource.data.fechaInicio &&
+        application.fechaFin == request.resource.data.fechaFin &&
+        request.resource.data.solicitudId is string &&
+        request.resource.data.pasantiaId is string &&
+        request.resource.data.profesorUid is string &&
+        request.resource.data.profesorNombre is string &&
+        request.resource.data.colegioNombre is string &&
+        request.resource.data.colegioUbicacion is string &&
         request.resource.data.empresaId is string &&
         request.resource.data.empresaNombre is string &&
         request.resource.data.empresaNombre.size() > 0 &&
-        request.resource.data.studentIds is list &&
-        request.resource.data.studentIds.size() > 0 &&
         request.resource.data.fechaInicio is string &&
         request.resource.data.fechaInicio.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
         request.resource.data.fechaFin is string &&
         request.resource.data.fechaFin.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
         request.resource.data.fechaFin >= request.resource.data.fechaInicio &&
-        request.resource.data.documentUrl is string &&
-        request.resource.data.documentUrl.size() <= 2048 &&
-        (request.resource.data.documentUrl == '' ||
-          request.resource.data.documentUrl.matches('https?://.+')) &&
-        request.resource.data.estado == 'pendiente_empresa' &&
+        request.resource.data.documentUrl == '' &&
+        request.resource.data.convenioMarcoUrl == '' &&
+        annex is map &&
+        annex.keys().hasAll(['annexStudentName', 'annexWorkplace', 'annexScheduleDescription']) &&
+        annex.keys().hasOnly(['annexStudentName', 'annexWorkplace', 'annexScheduleDescription']) &&
+        isValidAnnexText(annex, 'annexStudentName', 120, false) &&
+        isValidAnnexText(annex, 'annexWorkplace', 200, false) &&
+        isValidAnnexText(annex, 'annexScheduleDescription', 1000, false) &&
+        request.resource.data.estado == 'pendiente_profesor' &&
         request.resource.data.fechaCreacion == request.time &&
         request.resource.data.fechaActualizacion == request.time;
+    }
+
+    function canCreateTeacherAgreementNotification(userId) {
+      let agreementId = request.resource.data.get('convenioId', '');
+      let agreementPath = /databases/$(database)/documents/convenios/$(agreementId);
+      let agreement = getAfter(agreementPath).data;
+      let applicationId = request.resource.data.get('solicitudId', '');
+      let applicationPath = /databases/$(database)/documents/solicitudes/$(applicationId);
+      let application = getAfter(applicationPath).data;
+      return request.auth != null &&
+        request.resource.data.keys().hasAll([
+          'tipo', 'solicitudId', 'convenioId', 'pasantiaId', 'alumnoId',
+          'empresaId', 'mensaje', 'fecha', 'leida'
+        ]) &&
+        request.resource.data.keys().hasOnly([
+          'tipo', 'solicitudId', 'convenioId', 'pasantiaId', 'alumnoId',
+          'empresaId', 'mensaje', 'fecha', 'leida'
+        ]) &&
+        request.resource.data.tipo == 'convenio_pendiente' &&
+        request.resource.data.alumnoId == request.auth.uid &&
+        request.resource.data.mensaje is string &&
+        request.resource.data.mensaje.size() <= 500 &&
+        request.resource.data.fecha == request.time &&
+        request.resource.data.leida == false &&
+        existsAfter(agreementPath) &&
+        existsAfter(applicationPath) &&
+        agreement.profesorUid == userId &&
+        agreement.estado == 'pendiente_profesor' &&
+        agreement.solicitudId == applicationId &&
+        agreement.studentIds[0] == request.auth.uid &&
+        application.estado == 'aceptada' &&
+        application.fechaConfirmacion == request.time &&
+        application.pasantiaId == request.resource.data.pasantiaId &&
+        application.empresaId == request.resource.data.empresaId;
     }
 
     function canCreateCompanyAgreementNotification(userId) {
@@ -270,6 +463,8 @@ service cloud.firestore {
     }
 
     function canUpdateAgreement() {
+      let companyAgreementPath = /databases/$(database)/documents/empresas/$(resource.data.empresaId)/datosConvenios/empresa;
+      let companyAgreement = get(companyAgreementPath).data;
       return request.auth != null &&
         (
           (resource.data.empresaId == request.auth.uid &&
@@ -284,6 +479,21 @@ service cloud.firestore {
               (request.resource.data.estado == 'rechazado' &&
                 request.resource.data.fechaRechazoEmpresa == request.time &&
                 !('fechaAceptacionEmpresa' in request.resource.data)))) ||
+          (resource.data.profesorUid == request.auth.uid &&
+            resource.data.estado == 'pendiente_profesor' &&
+            request.resource.data.estado == 'pendiente_empresa' &&
+            request.resource.data.fechaActualizacion == request.time &&
+            request.resource.data.convenioMarcoUrl is string &&
+            request.resource.data.convenioMarcoUrl.matches('https://.+') &&
+            request.resource.data.convenioMarcoUrl.size() <= 2048 &&
+            exists(companyAgreementPath) &&
+            companyAgreement.get('convenioMarcoUrl', '') == request.resource.data.convenioMarcoUrl &&
+            isValidAgreementAnnexData() &&
+            request.resource.data.anexoDatos.annexStudentName ==
+              resource.data.anexoDatos.annexStudentName &&
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'estado', 'anexoDatos', 'convenioMarcoUrl', 'fechaActualizacion'
+            ])) ||
           (resource.data.profesorUid == request.auth.uid &&
             resource.data.estado == 'pendiente_colegio' &&
             resource.data.get('documentUrl', '') is string &&
@@ -419,7 +629,8 @@ service cloud.firestore {
       allow create, update: if request.auth != null &&
         request.auth.uid == userId &&
         request.resource.data.keys().hasOnly([
-          'cuit', 'domicilioLegal', 'representanteDni', 'representanteCargo', 'fechaActualizacion'
+          'cuit', 'domicilioLegal', 'representanteDni', 'representanteCargo',
+          'convenioMarcoUrl', 'fechaActualizacion'
         ]) &&
         request.resource.data.cuit is string &&
         request.resource.data.cuit.size() > 0 &&
@@ -432,7 +643,12 @@ service cloud.firestore {
         request.resource.data.representanteDni.size() <= 20 &&
         request.resource.data.representanteCargo is string &&
         request.resource.data.representanteCargo.size() > 0 &&
-        request.resource.data.representanteCargo.size() <= 120;
+        request.resource.data.representanteCargo.size() <= 120 &&
+        (!('convenioMarcoUrl' in request.resource.data) ||
+          (request.resource.data.convenioMarcoUrl is string &&
+            request.resource.data.convenioMarcoUrl.size() <= 2048 &&
+            (request.resource.data.convenioMarcoUrl == '' ||
+              request.resource.data.convenioMarcoUrl.matches('https://.+'))));
       allow delete: if false;
     }
 
@@ -441,16 +657,18 @@ service cloud.firestore {
         resource.data.profesorUid == request.auth.uid ||
         resource.data.empresaId == request.auth.uid
       );
-      allow create: if isValidAgreementCreate();
+      allow create: if isValidPendingAgreementCreate(convenioId);
       allow update: if canUpdateAgreement();
     }
 
     match /profesores/{userId}/notificaciones/{notificationId} {
       allow read, delete: if request.auth != null && request.auth.uid == userId;
       allow create: if request.auth != null &&
-        request.resource.data.tipo == 'alumno_vinculado' &&
-        request.resource.data.alumnoId == request.auth.uid &&
-        request.resource.data.profesorId == userId;
+        ((request.resource.data.tipo == 'alumno_vinculado' &&
+          request.resource.data.alumnoId == request.auth.uid &&
+          request.resource.data.profesorId == userId) ||
+        (request.resource.data.tipo == 'convenio_pendiente' &&
+          canCreateTeacherAgreementNotification(userId)));
       allow update: if request.auth != null &&
         request.auth.uid == userId &&
         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['leida']) &&
@@ -482,7 +700,9 @@ service cloud.firestore {
           request.resource.data.ownerId == request.auth.uid
         )
       );
-      allow update: if (isVerifiedUser() &&
+      allow update: if (request.resource.data.diff(resource.data).affectedKeys().hasAny(['ultimaSolicitudAceptadaId']) &&
+        canPasanteConfirmInternshipSlots(internshipId)) ||
+        (isVerifiedUser() &&
         (resource.data.empresaId == request.auth.uid || resource.data.ownerId == request.auth.uid || resource.data.profesorUid == request.auth.uid)) ||
         isValidInternshipRating(internshipId);
       allow delete: if isVerifiedUser() &&

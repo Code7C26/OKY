@@ -34,7 +34,6 @@
     themeButton.type = 'button';
     logoutButton.className = 'sidebar-action sidebar-logout';
     logoutButton.type = 'button';
-    logoutButton.hidden = true;
     logoutButton.setAttribute('aria-label', 'Cerrar sesión');
     logoutButton.title = 'Cerrar sesión';
     logoutButton.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5"></path><path d="M15 12H3"></path><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"></path></svg>';

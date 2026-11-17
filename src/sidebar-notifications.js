@@ -1,10 +1,98 @@
+window.DromosNotificationProfiles = (() => {
+    const profileCache = new Map();
+
+    function relatedProfile(data, recipientCollection) {
+        const studentId = String(data.alumnoId || data.pasanteId || data.studentId || '').trim();
+        const companyId = String(data.empresaId || data.companyId || data.companyUid || '').trim();
+        const teacherId = String(data.profesorUid || data.teacherId || '').trim();
+        const isStudentRecipient = recipientCollection === 'pasantes';
+        const reference = isStudentRecipient && companyId
+            ? { collection: 'empresas', id: companyId }
+            : studentId
+                ? { collection: 'pasantes', id: studentId }
+                : companyId ? { collection: 'empresas', id: companyId }
+                    : teacherId ? { collection: 'profesores', id: teacherId } : null;
+        const photo = isStudentRecipient
+            ? data.empresaFotoUrl || data.fotoEmpresaUrl || data.logoEmpresaUrl
+            : data.alumnoFotoUrl || data.pasanteFotoUrl || data.fotoAlumnoUrl || data.studentPhotoUrl ||
+                data.profesorFotoUrl || data.teacherPhotoUrl;
+        const name = isStudentRecipient && companyId
+            ? data.empresa || data.empresaNombre || data.companyName || 'Empresa'
+            : studentId
+                ? data.alumnoNombre || data.pasanteNombre || data.studentName || 'Estudiante'
+                : companyId
+                    ? data.empresa || data.empresaNombre || data.companyName || 'Empresa'
+                    : data.colegioNombre || data.profesorNombre || 'Profesor/a';
+        return { reference, photo: String(photo || '').trim(), name: String(name).trim() };
+    }
+
+    function loadProfile(reference) {
+        const key = `${reference.collection}/${reference.id}`;
+        if (!profileCache.has(key)) {
+            const request = firebase.firestore().collection(reference.collection).doc(reference.id).get()
+                .then(snapshot => {
+                    if (!snapshot.exists) return {};
+                    const profile = snapshot.data() || {};
+                    return {
+                        photo: String(profile.fotoPerfilUrl || profile.fotoPerfil || profile.foto ||
+                            profile.logo || profile.logoUrl || profile.image || '').trim(),
+                        name: String(profile.nombre || profile.username || profile.razonSocial ||
+                            profile.empresa || profile.name || '').trim()
+                    };
+                })
+                .catch(error => {
+                    console.error(`No se pudo cargar el perfil relacionado (${key}):`, error);
+                    return {};
+                });
+            profileCache.set(key, request);
+        }
+        return profileCache.get(key);
+    }
+
+    async function resolve(items, recipientCollection) {
+        return Promise.all(items.map(async ({ data }) => {
+            const related = relatedProfile(data || {}, recipientCollection);
+            if (related.photo || !related.reference) return related;
+            const profile = await loadProfile(related.reference);
+            return { photo: profile.photo || '', name: profile.name || related.name };
+        }));
+    }
+
+    function createAvatar(photo, name) {
+        const initials = String(name || 'Usuario').trim().split(/\s+/).slice(0, 2)
+            .map(part => part.charAt(0)).join('').toLocaleUpperCase('es');
+        const fallback = () => {
+            const avatar = document.createElement('span');
+            avatar.className = 'notification-avatar-fallback';
+            avatar.setAttribute('aria-hidden', 'true');
+            avatar.textContent = initials || 'U';
+            return avatar;
+        };
+        if (!photo) return fallback();
+        const image = document.createElement('img');
+        image.className = 'notification-avatar';
+        image.alt = `Foto de perfil de ${name || 'usuario'}`;
+        image.loading = 'lazy';
+        image.src = photo;
+        image.addEventListener('error', () => image.replaceWith(fallback()), { once: true });
+        return image;
+    }
+
+    return { resolve, createAvatar };
+})();
+
 (() => {
     const button = document.getElementById('notificationMenuItem');
     const badge = document.getElementById('notificationCount');
+    const popover = document.getElementById('notificationPopover');
+    const popoverCloseButton = document.getElementById('closeNotificationPopover');
+    const notificationItems = document.getElementById('notificationItems');
+    const notificationFooter = document.getElementById('notificationFooter');
     if (!button || !badge || !window.firebase?.auth || !window.firebase?.firestore) return;
 
     let currentUser = null;
     let currentRole = '';
+    let profileResolved = false;
     let unsubscribeNotifications = null;
     let unsubscribeProposals = null;
     let authGeneration = 0;
@@ -16,11 +104,93 @@
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
     })[character]);
 
-    // 1. Al tocar el logo en el menú, redireccionar directamente a notificaciones.html
-    button.addEventListener('click', (event) => {
+    function setPopoverOpen(isOpen) {
+        if (!popover) return;
+        popover.hidden = !isOpen;
+        button.setAttribute('aria-expanded', String(isOpen));
+    }
+
+    button.addEventListener('click', event => {
         event.preventDefault();
-        window.location.href = 'notificaciones.html';
+        setPopoverOpen(popover?.hidden ?? false);
     });
+    popoverCloseButton?.addEventListener('click', () => setPopoverOpen(false));
+    document.addEventListener('click', event => {
+        if (!popover || popover.hidden || popover.contains(event.target) || button.contains(event.target)) return;
+        setPopoverOpen(false);
+    });
+    document.addEventListener('keydown', event => {
+        if (event.key !== 'Escape' || !popover || popover.hidden) return;
+        setPopoverOpen(false);
+        button.focus();
+    });
+
+    function notificationTimestamp(value) {
+        if (value && typeof value.toMillis === 'function') return value.toMillis();
+        if (value && typeof value.toDate === 'function') return value.toDate().getTime();
+        if (value && value.seconds) return value.seconds * 1000;
+        const parsed = Date.parse(String(value ?? ''));
+        return Number.isNaN(parsed) ? 0 : parsed;
+    }
+
+    let popoverRenderVersion = 0;
+    async function renderNotificationPopover(notificationsList, proposalsList) {
+        if (!notificationItems) return;
+        const renderVersion = ++popoverRenderVersion;
+        const entries = [
+            ...notificationsList.map(item => ({ ...item, isProposal: false })),
+            ...proposalsList.map(item => ({ ...item, isProposal: true }))
+        ].sort((a, b) => notificationTimestamp(b.data.fecha || b.data.createdAt || b.data.timestamp) -
+            notificationTimestamp(a.data.fecha || a.data.createdAt || a.data.timestamp));
+
+        if (!entries.length) {
+            const emptyMessage = document.createElement('p');
+            emptyMessage.className = 'notification-empty';
+            emptyMessage.textContent = 'No tenés ninguna notificación registrada.';
+            notificationItems.replaceChildren(emptyMessage);
+            if (notificationFooter) notificationFooter.hidden = true;
+            return;
+        }
+
+        const visibleEntries = entries.slice(0, 5);
+        const recipientCollection = currentRole === 'profesor' ? 'profesores'
+            : currentRole === 'empresa' ? 'empresas' : 'pasantes';
+        const avatars = await window.DromosNotificationProfiles.resolve(visibleEntries, recipientCollection);
+        if (renderVersion !== popoverRenderVersion) return;
+
+        notificationItems.replaceChildren(...visibleEntries.map(({ data, isProposal }, index) => {
+            const entry = document.createElement('article');
+            entry.className = `notification-entry notification-student-link${isProposal || data.leida !== true ? ' unread' : ''}`;
+            const copy = document.createElement('div');
+            copy.className = 'notification-copy';
+            const message = document.createElement('p');
+            message.textContent = isProposal
+                ? data.mensaje || `La empresa ${data.empresa || 'a la que te postulaste'} te envió una propuesta para ${data.pasantiaTitulo || 'la pasantía'}.`
+                : data.mensaje || 'Actualización en Dromos';
+            copy.appendChild(message);
+
+            const dateValue = data.fecha || data.createdAt || data.timestamp;
+            const date = dateValue && typeof dateValue.toDate === 'function'
+                ? dateValue.toDate()
+                : dateValue ? new Date(dateValue.seconds ? dateValue.seconds * 1000 : dateValue) : null;
+            if (date && !Number.isNaN(date.getTime())) {
+                const time = document.createElement('time');
+                time.dateTime = date.toISOString();
+                time.textContent = date.toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' });
+                copy.appendChild(time);
+            }
+
+            if (currentRole === 'profesor' && data.tipo === 'convenio_pendiente' && data.convenioId) {
+                const action = document.createElement('a');
+                action.href = `convenio.html?id=${encodeURIComponent(String(data.convenioId))}`;
+                action.textContent = 'Completar anexo';
+                copy.appendChild(action);
+            }
+            entry.append(window.DromosNotificationProfiles.createAvatar(avatars[index].photo, avatars[index].name), copy);
+            return entry;
+        }));
+        if (notificationFooter) notificationFooter.hidden = false;
+    }
 
     // Función para mostrar la notificación flotante (toast) temporal en la pantalla
     function showToastNotification(notificationData, notificationId) {
@@ -90,6 +260,8 @@
         const unreadCount = notificationsList.filter(({ data }) => data.leida !== true).length + proposalsList.length;
         badge.hidden = unreadCount === 0;
         badge.textContent = unreadCount > 99 ? '99+' : String(unreadCount);
+        renderNotificationPopover(notificationsList, proposalsList)
+            .catch(error => console.error('No se pudieron mostrar las notificaciones:', error));
 
         const allCurrentItems = [...notificationsList, ...proposalsList];
         
@@ -138,7 +310,8 @@
         const sidebar = document.querySelector('.global-sidebar');
         if (!sidebar) return;
         let link = document.getElementById('teacherInternshipsMenuItem');
-        if (currentRole !== 'profesor') {
+        const shouldShow = currentRole === 'profesor' || !profileResolved;
+        if (!shouldShow) {
             link?.remove();
             return;
         }
@@ -155,7 +328,7 @@
         }
         const isCurrentRoute = window.location.pathname.endsWith('/Mi_perfil.html')
             && new URLSearchParams(window.location.search).get('seccion') === 'pasantias';
-        if (isCurrentRoute) link.setAttribute('aria-current', 'page');
+        if (currentRole === 'profesor' && isCurrentRoute) link.setAttribute('aria-current', 'page');
         else link.removeAttribute('aria-current');
     }
 
@@ -207,11 +380,14 @@
         }
     }
 
+    syncTeacherInternshipsLink();
+
     firebase.auth().onAuthStateChanged(async user => {
         const generation = ++authGeneration;
         stopListeners();
         currentUser = user;
         currentRole = '';
+        profileResolved = !user;
         teacherProfile = null;
         syncTeacherInternshipsLink();
         lastKnownNotificationIds.clear();
@@ -224,6 +400,7 @@
         try {
             await loadProfile(user, generation);
             if (generation !== authGeneration) return;
+            profileResolved = true;
             syncTeacherInternshipsLink();
             if (!currentRole) return;
             listenForNotifications(user, generation);

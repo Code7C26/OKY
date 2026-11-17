@@ -15,11 +15,15 @@
 .notification-avatar-fallback {
     align-items: center;
     background: #429ea6;
+    border-radius: 50%;
     color: #fff;
     display: flex;
+    flex: 0 0 48px;
     font-size: 20px;
     font-weight: 700;
+    height: 48px;
     justify-content: center;
+    width: 48px;
 }
 
 .notification-copy {
@@ -191,6 +195,7 @@ body.page-with-sidebar {
     max-height: min(80vh, 680px);
     overflow: auto;
     padding: 18px;
+    padding-bottom: 10px;
     position: fixed;
     top: 18px;
     width: min(380px, calc(100vw - 104px));
@@ -234,15 +239,33 @@ body.page-with-sidebar {
 }
 
 .global-sidebar .notification-entry {
+    align-items: flex-start;
     background: #f5f8f7;
     border: 1px solid #dce7e6;
     border-radius: 10px;
     color: #17324d;
     cursor: pointer;
+    display: flex;
+    gap: 10px;
     padding: 12px;
     text-align: left;
     transition: background-color .18s, border-color .18s, transform .18s;
     width: 100%;
+}
+
+.global-sidebar .notification-entry .notification-avatar,
+.global-sidebar .notification-entry .notification-avatar-fallback {
+    flex-basis: 40px;
+    height: 40px;
+    width: 40px;
+}
+
+.global-sidebar .notification-entry .notification-avatar-fallback {
+    font-size: 16px;
+}
+
+.global-sidebar .notification-entry .notification-copy {
+    flex: 1;
 }
 
 .global-sidebar .notification-entry:hover {
@@ -267,6 +290,16 @@ body.page-with-sidebar {
     display: block;
     font-size: 11px;
     margin-top: 7px;
+}
+
+.notification-footer a {
+    font-size: 12px !important;
+    font-weight: 400 !important;
+    white-space: nowrap;
+}
+
+.notification-footer {
+    padding: 6px 0 0 !important;
 }
 
 .notification-empty,
