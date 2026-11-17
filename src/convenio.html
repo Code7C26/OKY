@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Completar anexo - Dromos</title>
+    <script>if (localStorage.getItem('dromos-theme') === 'dark') document.documentElement.classList.add('theme-dark');</script>
+    <style>
+        @font-face {
+            font-family: 'TwCenMTCondensedExtraBold';
+            src: url('fonts/TwCenMtCondensedExtraBold.ttf') format('truetype');
+            font-weight: bold;
+        }
+
+        :root {
+            --ink: #17324d;
+            --muted: #617386;
+            --paper: #f5f8f7;
+            --card: #ffffff;
+            --teal: #258f91;
+            --blue: #2a53b9;
+            --line: #dce7e6;
+            --danger: #b42318;
+        }
+
+        html.theme-dark {
+            --ink: #edf5f5;
+            --muted: #a9bec3;
+            --paper: #12191f;
+            --card: #1d282f;
+            --teal: #67c8c1;
+            --blue: #67c8c1;
+            --line: #35464e;
+            --danger: #ff938b;
+        }
+
+        * { box-sizing: border-box; }
+        body { background: var(--paper); color: var(--ink); display: flex; font-family: Arial, sans-serif; margin: 0; overflow-x: hidden; }
+        main { flex: 1; margin-left: 76px; min-width: 0; padding: 30px; }
+        h1 { color: var(--blue); font-family: 'TwCenMTCondensedExtraBold', Arial, sans-serif; font-size: clamp(36px, 5vw, 54px); margin: 0 0 8px; }
+        h2 { margin: 0 0 12px; }
+        .page-copy { color: var(--muted); line-height: 1.55; margin: 0 0 22px; max-width: 900px; }
+        .status, .agreement-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; max-width: 1000px; padding: 20px; }
+        .status { color: var(--muted); }
+        .status.error { border-color: var(--danger); color: var(--danger); }
+        .status.success { border-color: var(--teal); color: var(--teal); }
+        .agreement-card { box-shadow: 0 10px 26px rgba(12, 24, 54, .08); }
+        .agreement-summary { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; margin-bottom: 20px; padding: 16px; }
+        .agreement-summary p { line-height: 1.5; margin: 5px 0; }
+        .agreement-summary a { color: var(--blue); font-weight: 700; }
+        .form-grid { display: grid; gap: 14px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .field { min-width: 0; }
+        .field.full { grid-column: 1 / -1; }
+        label { display: block; font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+        input, select, textarea { background: var(--card); border: 1px solid var(--line); border-radius: 8px; color: var(--ink); font: inherit; min-height: 42px; padding: 9px 11px; width: 100%; }
+        textarea { min-height: 86px; resize: vertical; }
+        input:focus, select:focus, textarea:focus { border-color: var(--teal); outline: 2px solid color-mix(in srgb, var(--teal) 25%, transparent); }
+        .field-hint { color: var(--muted); font-size: 13px; line-height: 1.5; margin: 0 0 14px; }
+        .actions { align-items: center; display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+        .primary, .secondary { align-items: center; border: 1px solid transparent; border-radius: 8px; cursor: pointer; display: inline-flex; font: inherit; font-weight: 700; justify-content: center; min-height: 42px; padding: 9px 15px; text-decoration: none; }
+        .primary { background: var(--blue); color: #fff; }
+        html.theme-dark .primary { color: #0c171a; }
+        .secondary { background: var(--paper); border-color: var(--line); color: var(--ink); }
+        button:disabled { cursor: wait; opacity: .65; }
+        .back-link { color: var(--blue); font-weight: 700; margin-left: auto; }
+        @media (max-width: 700px) {
+            main { margin-left: 0; padding: 22px 16px 32px; }
+            .form-grid { grid-template-columns: 1fr; }
+            .field.full { grid-column: auto; }
+            .back-link { margin: 4px 0 0; }
+        }
+    </style>
+    <link rel="stylesheet" href="theme.css">
+    <link rel="stylesheet" href="sidebar.css">
+</head>
+<body class="page-with-sidebar">
+    <nav class="sidebar global-sidebar" aria-label="Navegación principal">
+        <a class="menu-item" href="principal.html" aria-label="Inicio" title="Inicio">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7"></path><path d="M5 9v11h14V9"></path><path d="M9 20v-7h6v7"></path></svg><span class="sr-only">Inicio</span>
+        </a>
+        <a class="menu-item" href="Mi_perfil.html" aria-label="Mi perfil" title="Mi perfil">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M5 21a7 7 0 0 1 14 0"></path></svg><span class="sr-only">Mi perfil</span>
+        </a>
+        <button class="menu-item notification-menu-item" id="notificationMenuItem" type="button" aria-label="Notificaciones" title="Notificaciones" aria-expanded="false" aria-controls="notificationPopover">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path><path d="M10 21h4"></path></svg><span class="sr-only">Notificaciones</span><span class="notification-count" id="notificationCount" hidden></span>
+        </button>
+        <section class="notification-popover" id="notificationPopover" aria-label="Notificaciones" hidden>
+            <div class="notification-popover-header"><h2>Notificaciones</h2><button class="notification-popover-close" id="closeNotificationPopover" type="button" aria-label="Cerrar notificaciones">&times;</button></div>
+            <div class="notification-items" id="notificationItems" aria-live="polite"><p class="notification-loading">Iniciá sesión para ver tus notificaciones.</p></div>
+            <div class="notification-footer" id="notificationFooter" style="padding: 10px 16px; border-top: 1px solid var(--line); text-align: center;" hidden><a href="notificaciones.html" style="color: var(--blue); font-weight: 700; text-decoration: none; font-size: 14px;">Ver todas las notificaciones</a></div>
+        </section>
+        <a class="menu-item" href="preguntasfrecuentes.html" aria-label="Preguntas frecuentes" title="Preguntas frecuentes">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg><span class="sr-only">Preguntas frecuentes</span>
+        </a>
+    </nav>
+    <main>
+        <h1>Completar anexo individual</h1>
+        <p class="page-copy">La propuesta ya fue aceptada por el alumno. Revisá los datos precargados y completá la información que falta antes de enviar el anexo a la empresa.</p>
+        <p id="pageStatus" class="status" role="status" aria-live="polite">Cargando el convenio...</p>
+        <section id="agreementCard" class="agreement-card" hidden>
+            <div class="agreement-summary">
+                <h2 id="companyHeading">Convenio</h2>
+                <p><strong>Alumno/a:</strong> <span id="studentName"></span></p>
+                <p><strong>Pasantía:</strong> <span id="internshipSummary"></span></p>
+                <p id="frameworkLink"></p>
+            </div>
+            <form id="annexForm">
+                <p class="field-hint">Los datos de la empresa, la pasantía y el perfil del alumno se completan cuando están disponibles. El PDF se genera y descarga en este dispositivo; no se guarda en Firebase Storage.</p>
+                <div class="form-grid">
+                    <div class="field full"><label for="annexStudentName">Nombre y apellido del alumno/a</label><input id="annexStudentName" maxlength="120" required></div>
+                    <div class="field"><label for="annexSchoolName">Nombre de la institución educativa</label><input id="annexSchoolName" maxlength="160" required></div>
+                    <div class="field"><label for="annexSchoolRepresentative">Representante del colegio</label><input id="annexSchoolRepresentative" maxlength="120" required></div>
+                    <div class="field"><label for="annexSchoolRepresentativeDni">DNI del representante</label><input id="annexSchoolRepresentativeDni" maxlength="20" required></div>
+                    <div class="field"><label for="annexSchoolRepresentativeRole">Cargo del representante</label><input id="annexSchoolRepresentativeRole" maxlength="80" value="Directora" required></div>
+                    <div class="field full"><label for="annexSchoolAddress">Domicilio legal del colegio</label><input id="annexSchoolAddress" maxlength="200" required></div>
+                    <div class="field"><label for="annexSchoolLocality">Localidad del colegio</label><input id="annexSchoolLocality" maxlength="100" required></div>
+                    <div class="field"><label for="annexFrameworkNumber">N.º de convenio marco (si figura)</label><input id="annexFrameworkNumber" maxlength="40"></div>
+                    <div class="field"><label for="annexCompanyCuit">CUIT de la empresa</label><input id="annexCompanyCuit" maxlength="13" required></div>
+                    <div class="field full"><label for="annexCompanyAddress">Domicilio legal de la empresa</label><input id="annexCompanyAddress" maxlength="200" required></div>
+                    <div class="field"><label for="annexCompanyRepresentative">Representante de la empresa</label><input id="annexCompanyRepresentative" maxlength="120" required></div>
+                    <div class="field"><label for="annexCompanyRepresentativeDni">DNI del representante</label><input id="annexCompanyRepresentativeDni" maxlength="20" required></div>
+                    <div class="field"><label for="annexCompanyRepresentativeRole">Cargo del representante</label><input id="annexCompanyRepresentativeRole" maxlength="120" required></div>
+                    <div class="field"><label for="annexCompanyLocality">Localidad de la empresa</label><input id="annexCompanyLocality" maxlength="100" required></div>
+                    <div class="field"><label for="annexStudentDni">DNI del alumno/a</label><input id="annexStudentDni" maxlength="20" required></div>
+                    <div class="field"><label for="annexStudentAge">Edad</label><input id="annexStudentAge" type="number" min="1" max="99" required></div>
+                    <div class="field full"><label for="annexStudentAddress">Domicilio del alumno/a</label><input id="annexStudentAddress" maxlength="200" required></div>
+                    <div class="field"><label for="annexStudentLocality">Localidad del alumno/a</label><input id="annexStudentLocality" maxlength="100" required></div>
+                    <div class="field"><label for="annexStudentYear">Año</label><input id="annexStudentYear" maxlength="20" required></div>
+                    <div class="field"><label for="annexStudentDivision">División</label><input id="annexStudentDivision" maxlength="20" required></div>
+                    <div class="field"><label for="annexStudentSpecialty">Orientación/especialidad</label><input id="annexStudentSpecialty" maxlength="100" required></div>
+                    <div class="field"><label for="annexStudentShift">Turno</label><input id="annexStudentShift" maxlength="50" required></div>
+                    <div class="field"><label for="annexGuardianName">Nombre de padre/madre/tutor</label><input id="annexGuardianName" maxlength="120"></div>
+                    <div class="field"><label for="annexGuardianDni">DNI de padre/madre/tutor</label><input id="annexGuardianDni" maxlength="20"></div>
+                    <div class="field"><label for="annexPracticeType">Tipo de práctica</label><select id="annexPracticeType" required><option value="PASANTIA">Pasantía</option><option value="PRACTICA">Práctica educativa</option></select></div>
+                    <div class="field"><label for="annexDurationHours">Duración total (horas)</label><input id="annexDurationHours" type="number" min="1" max="9999" required></div>
+                    <div class="field full"><label for="annexWorkplace">Lugar donde se realizará</label><input id="annexWorkplace" maxlength="200" required></div>
+                    <div class="field full"><label for="annexScheduleDescription">Días y horarios</label><textarea id="annexScheduleDescription" maxlength="1000" required></textarea></div>
+                    <div class="field"><label for="annexStipend">Asignación estímulo (pesos)</label><input id="annexStipend" type="number" min="0" step="0.01" value="0" required></div>
+                    <div class="field"><label for="annexTutorName">Docente tutor/a</label><input id="annexTutorName" maxlength="120" required></div>
+                    <div class="field"><label for="annexTutorDni">DNI del docente tutor/a</label><input id="annexTutorDni" maxlength="20" required></div>
+                    <div class="field"><label for="annexInstructorName">Instructor/a de la empresa</label><input id="annexInstructorName" maxlength="120" required></div>
+                    <div class="field"><label for="annexInstructorDni">DNI del instructor/a</label><input id="annexInstructorDni" maxlength="20" required></div>
+                    <div class="field"><label for="annexSigningCity">Localidad de firma</label><input id="annexSigningCity" maxlength="100" required></div>
+                    <div class="field"><label for="annexSigningDate">Fecha de firma prevista</label><input id="annexSigningDate" type="date" required></div>
+                </div>
+                <div class="actions">
+                    <button id="submitAnnex" class="primary" type="submit">Enviar a la empresa y descargar PDF</button>
+                    <a class="secondary" href="notificaciones.html">Volver a notificaciones</a>
+                    <a class="back-link" href="Mi_perfil.html">Mi perfil</a>
+                </div>
+            </form>
+        </section>
+        <section id="doneCard" class="agreement-card" hidden>
+            <h2>Anexo enviado</h2>
+            <p id="doneMessage">El anexo quedó disponible para la empresa y se descargó en este dispositivo.</p>
+            <a class="primary" href="Mi_perfil.html">Volver a mi perfil</a>
+        </section>
+    </main>
+
+    <script src="https://www.gstatic.com/firebasejs/13.0.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/13.0.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore-compat.js"></script>
+    <script src="./firebase-config.js"></script>
+    <script src="sidebar-notifications.js"></script>
+    <script src="theme.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/docx-preview@0.3.6/dist/docx-preview.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <script src="agreement-annex.js"></script>
+    <script>
+        const db = firebase.firestore();
+        const pageStatus = document.getElementById('pageStatus');
+        const agreementCard = document.getElementById('agreementCard');
+        const doneCard = document.getElementById('doneCard');
+        const annexFieldIds = [
+            'annexStudentName', 'annexSchoolName', 'annexSchoolRepresentative', 'annexSchoolRepresentativeDni',
+            'annexSchoolRepresentativeRole', 'annexSchoolAddress', 'annexSchoolLocality',
+            'annexFrameworkNumber', 'annexCompanyCuit', 'annexCompanyAddress',
+            'annexCompanyRepresentative', 'annexCompanyRepresentativeDni',
+            'annexCompanyRepresentativeRole', 'annexCompanyLocality', 'annexStudentDni',
+            'annexStudentAddress', 'annexStudentLocality', 'annexStudentAge', 'annexStudentYear',
+            'annexStudentDivision', 'annexStudentSpecialty', 'annexStudentShift',
+            'annexGuardianName', 'annexGuardianDni', 'annexPracticeType', 'annexDurationHours',
+            'annexWorkplace', 'annexScheduleDescription', 'annexStipend', 'annexTutorName',
+            'annexTutorDni', 'annexInstructorName', 'annexInstructorDni',
+            'annexSigningCity', 'annexSigningDate'
+        ];
+        let currentUser = null;
+        let agreementId = '';
+        let agreementData = null;
+        let companyName = '';
+        let studentNameValue = '';
+
+        function escapeHtml(value) {
+            return String(value == null ? '' : value).replace(/[&<>"']/g, character => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            })[character]);
+        }
+
+        function showPageError(message) {
+            pageStatus.className = 'status error';
+            pageStatus.textContent = message;
+        }
+
+        function firstProfileValue(profile, ...keys) {
+            for (const key of keys) {
+                const value = profile && profile[key];
+                if (value !== undefined && value !== null && String(value).trim()) return String(value).trim();
+            }
+            return '';
+        }
+
+        function profileLocation(value) {
+            if (typeof value === 'string') return value.trim();
+            if (!value || typeof value !== 'object') return '';
+            return String(value.address || value.direccion || value.name || value.nombre || '').trim();
+        }
+
+        function setField(id, value) {
+            const field = document.getElementById(id);
+            if (field && value !== undefined && value !== null) field.value = String(value);
+        }
+
+        async function loadAgreement(user) {
+            const params = new URLSearchParams(window.location.search);
+            agreementId = params.get('id') || '';
+            if (!agreementId) throw new Error('El enlace no incluye un convenio.');
+            const professorSnapshot = await db.collection('profesores').doc(user.uid).get();
+            if (!professorSnapshot.exists) throw new Error('Solo el profesor vinculado puede completar este anexo.');
+            const agreementRef = db.collection('convenios').doc(agreementId);
+            const agreementSnapshot = await agreementRef.get();
+            if (!agreementSnapshot.exists) throw new Error('El convenio no existe o ya no está disponible.');
+            agreementData = agreementSnapshot.data() || {};
+            if (agreementData.profesorUid !== user.uid) throw new Error('Este convenio no está asignado a tu cuenta.');
+            if (agreementData.estado !== 'pendiente_profesor') throw new Error('Este convenio ya no está pendiente de completar.');
+            if (!Array.isArray(agreementData.studentIds) || agreementData.studentIds.length !== 1) {
+                throw new Error('El convenio no tiene un alumno asociado válido.');
+            }
+
+            const studentId = agreementData.studentIds[0];
+            const refs = {
+                student: db.collection('pasantes').doc(studentId),
+                internship: db.collection('pasantias').doc(agreementData.pasantiaId || ''),
+                company: db.collection('empresas').doc(agreementData.empresaId || ''),
+                companyAgreement: db.collection('empresas').doc(agreementData.empresaId || '')
+                    .collection('datosConvenios').doc('empresa')
+            };
+            const [studentSnapshot, internshipSnapshot, companySnapshot, companyAgreementSnapshot] = await Promise.all([
+                refs.student.get(), refs.internship.get(), refs.company.get(), refs.companyAgreement.get()
+            ]);
+            const student = studentSnapshot.data() || {};
+            const internship = internshipSnapshot.data() || {};
+            const company = companySnapshot.data() || {};
+            const companyAgreement = companyAgreementSnapshot.data() || {};
+            const teacher = professorSnapshot.data() || {};
+            const annex = agreementData.anexoDatos || {};
+            const today = new Date();
+            const localToday = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+            companyName = String(agreementData.empresaNombre || company.nombre || company.razonSocial ||
+                company.nombreEmpresa || company.username || 'Empresa');
+            studentNameValue = String(annex.annexStudentName || student.nombre || student.username || '').trim();
+
+            document.getElementById('companyHeading').textContent = `Anexo para ${companyName}`;
+            document.getElementById('studentName').textContent = studentNameValue || 'Completar nombre del alumno/a';
+            document.getElementById('internshipSummary').textContent =
+                `${internship.title || internship.titulo || 'Pasantía'} · ${agreementData.fechaInicio || ''} al ${agreementData.fechaFin || ''}`;
+            const frameworkUrl = String(companyAgreement.convenioMarcoUrl || '').trim();
+            const frameworkLink = document.getElementById('frameworkLink');
+            if (frameworkUrl && /^https:\/\/.+/i.test(frameworkUrl)) {
+                agreementData.convenioMarcoUrl = frameworkUrl;
+                frameworkLink.innerHTML = `Convenio general: <a href="${escapeHtml(frameworkUrl)}" target="_blank" rel="noopener noreferrer">Abrir enlace</a>`;
+            } else {
+                frameworkLink.textContent = 'La empresa todavía no registró un enlace HTTPS para su convenio general.';
+            }
+
+            const studentAge = firstProfileValue(student, 'edad', 'age');
+            const initialValues = {
+                annexStudentName: studentNameValue,
+                annexSchoolName: agreementData.colegioNombre || teacher.colegio || '',
+                annexSchoolRepresentativeRole: 'Directora',
+                annexCompanyCuit: companyAgreement.cuit || '',
+                annexCompanyAddress: companyAgreement.domicilioLegal || '',
+                annexCompanyRepresentative: firstProfileValue(companyAgreement, 'representanteNombre', 'representante') ||
+                    firstProfileValue(company, 'representanteNombre', 'representante'),
+                annexCompanyRepresentativeDni: companyAgreement.representanteDni || '',
+                annexCompanyRepresentativeRole: companyAgreement.representanteCargo || '',
+                annexCompanyLocality: company.ubicacion || company.localidad || '',
+                annexStudentDni: firstProfileValue(student, 'dni', 'DNI', 'documento', 'numeroDocumento'),
+                annexStudentAddress: firstProfileValue(student, 'domicilio', 'direccion', 'address'),
+                annexStudentLocality: firstProfileValue(student, 'localidad', 'ciudad', 'ubicacion'),
+                annexStudentAge: studentAge,
+                annexStudentYear: firstProfileValue(student, 'anio', 'año', 'curso', 'year'),
+                annexStudentDivision: firstProfileValue(student, 'division', 'división'),
+                annexStudentSpecialty: firstProfileValue(student, 'especialidad', 'orientacion', 'orientación'),
+                annexStudentShift: firstProfileValue(student, 'turno', 'shift'),
+                annexGuardianName: firstProfileValue(student, 'tutorNombre', 'responsableNombre', 'nombreTutor'),
+                annexGuardianDni: firstProfileValue(student, 'tutorDni', 'responsableDni', 'dniTutor'),
+                annexPracticeType: 'PASANTIA',
+                annexWorkplace: annex.annexWorkplace || profileLocation(internship.location || internship.ubicacion),
+                annexScheduleDescription: annex.annexScheduleDescription || internship.schedule || internship.horario || '',
+                annexTutorName: teacher.nombre || teacher.username || '',
+                annexSigningCity: teacher.ubicacion || '',
+                annexSigningDate: localToday
+            };
+            annexFieldIds.forEach(id => {
+                if (annex[id] !== undefined && annex[id] !== null && String(annex[id]) !== '') {
+                    setField(id, annex[id]);
+                } else if (initialValues[id] !== undefined) {
+                    setField(id, initialValues[id]);
+                }
+            });
+            agreementCard.hidden = false;
+            pageStatus.hidden = true;
+        }
+
+        async function submitAnnex(event) {
+            event.preventDefault();
+            const form = event.currentTarget;
+            if (!form.reportValidity()) return;
+            const button = document.getElementById('submitAnnex');
+            button.disabled = true;
+            pageStatus.hidden = false;
+            pageStatus.className = 'status';
+            pageStatus.textContent = 'Generando el PDF y enviando el anexo a la empresa...';
+            try {
+                await currentUser.reload();
+                if (!currentUser.emailVerified) throw new Error('Verificá el correo de tu cuenta antes de enviar el anexo.');
+                const values = Object.fromEntries(annexFieldIds.map(id => [
+                    id,
+                    document.getElementById(id).value.trim()
+                ]));
+                studentNameValue = values.annexStudentName;
+                values.annexStudentAge = String(Number(values.annexStudentAge));
+                values.annexDurationHours = String(Number(values.annexDurationHours));
+                if (Number(values.annexStudentAge) < 18 &&
+                    (!values.annexGuardianName || !values.annexGuardianDni)) {
+                    throw new Error('Para un/a alumno/a menor de 18 años, completá los datos de su padre, madre o tutor/a.');
+                }
+                const frameworkUrl = String(agreementData.convenioMarcoUrl || '').trim();
+                if (!/^https:\/\/.+/i.test(frameworkUrl)) {
+                    throw new Error('La empresa debe registrar un enlace HTTPS de su convenio general antes de enviar el anexo.');
+                }
+                const annexPdf = await generateAgreementAnnexPdf(
+                    agreementData,
+                    companyName,
+                    { name: studentNameValue },
+                    values
+                );
+                const agreementRef = db.collection('convenios').doc(agreementId);
+                const batch = db.batch();
+                batch.update(agreementRef, {
+                    anexoDatos: values,
+                    convenioMarcoUrl: frameworkUrl,
+                    estado: 'pendiente_empresa',
+                    fechaActualizacion: firebase.firestore.FieldValue.serverTimestamp()
+                });
+                batch.set(db.collection('empresas').doc(agreementData.empresaId)
+                    .collection('notificaciones').doc(), {
+                        tipo: 'convenio_nuevo',
+                        convenioId: agreementId,
+                        profesorUid: currentUser.uid,
+                        colegioNombre: agreementData.colegioNombre || '',
+                        mensaje: `${agreementData.colegioNombre || 'El colegio'} envió un anexo individual para revisar.`,
+                        fecha: firebase.firestore.FieldValue.serverTimestamp(),
+                        leida: false
+                    });
+                await batch.commit();
+                agreementCard.hidden = true;
+                doneCard.hidden = false;
+                pageStatus.className = 'status success';
+                pageStatus.textContent = 'El anexo se envió correctamente y se descargó en este dispositivo.';
+                try {
+                    downloadAgreementAnnexPdf(annexPdf, studentNameValue);
+                } catch (downloadError) {
+                    console.error('El anexo se envió, pero no se pudo iniciar la descarga:', downloadError);
+                    document.getElementById('doneMessage').textContent =
+                        'El anexo se envió a la empresa, pero no se pudo iniciar la descarga automática.';
+                    pageStatus.textContent = 'El anexo se envió correctamente; la descarga automática no se pudo iniciar.';
+                }
+            } catch (error) {
+                console.error('No se pudo completar el anexo:', error);
+                pageStatus.className = 'status error';
+                pageStatus.textContent = error.message || 'No se pudo completar el anexo.';
+            } finally {
+                pageStatus.hidden = false;
+                button.disabled = false;
+            }
+        }
+
+        document.getElementById('annexStudentName').addEventListener('input', event => {
+            document.getElementById('studentName').textContent = event.currentTarget.value.trim() || 'Completar nombre del alumno/a';
+        });
+        document.getElementById('annexForm').addEventListener('submit', submitAnnex);
+        firebase.auth().onAuthStateChanged(async user => {
+            if (!user) {
+                showPageError('Iniciá sesión como profesor para completar este anexo.');
+                return;
+            }
+            currentUser = user;
+            try {
+                await loadAgreement(user);
+            } catch (error) {
+                console.error('No se pudo cargar el anexo:', error);
+                showPageError(error.message || 'No se pudo cargar el anexo.');
+            }
+        });
+    </script>
+</body>
+</html>

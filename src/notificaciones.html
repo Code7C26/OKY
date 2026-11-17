@@ -65,10 +65,14 @@
             margin-left: 0; 
         }
 
-        .notification-card { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--blue); border-radius: 12px; box-shadow: 0 10px 26px rgba(12, 24, 54, .09); padding: 18px 22px; display: flex; flex-direction: column; gap: 8px; }
+        .notification-card { align-items: flex-start; background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--blue); border-radius: 12px; box-shadow: 0 10px 26px rgba(12, 24, 54, .09); display: flex; gap: 14px; padding: 18px 22px; }
         .notification-card.unread { border-left-color: var(--teal); background: color-mix(in srgb, var(--card) 96%, var(--teal)); }
         .notification-card p { color: var(--ink); font-size: 15px; margin: 0; line-height: 1.5; }
         .notification-card time { color: var(--muted); font-size: 12px; font-weight: 700; }
+        .notification-card-copy { display: flex; flex: 1; flex-direction: column; gap: 8px; min-width: 0; }
+        .notification-card .notification-avatar,
+        .notification-card .notification-avatar-fallback { flex-basis: 48px; height: 48px; width: 48px; }
+        .notification-card .notification-avatar-fallback { font-size: 18px; }
         .status, .empty-state { background: var(--card); border: 1px solid var(--line); border-radius: 10px; color: var(--muted); padding: 20px; text-align: center; max-width: 900px; }
         .status a, .empty-state a { color: var(--blue); font-weight: 700; }
     </style>
@@ -127,12 +131,6 @@
         const notifStatus = document.getElementById('notifStatus');
         const notificationsContainer = document.getElementById('notificationsContainer');
 
-        function escapeHtml(value) {
-            return String(value ?? '').replace(/[&<>"']/g, character => ({
-                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-            })[character]);
-        }
-
         function formatDate(value) {
             const date = value && typeof value.toDate === 'function' ? value.toDate() : null;
             return date && !Number.isNaN(date.getTime())
@@ -175,12 +173,33 @@
 
                 notifStatus.hidden = true;
                 notificationsContainer.hidden = false;
-                notificationsContainer.innerHTML = items.map(({ data }) => `
-                    <article class="notification-card ${data.leida === true ? '' : 'unread'}">
-                        <p>${escapeHtml(data.mensaje || 'Actualización en Dromos')}</p>
-                        ${formatDate(data.fecha) ? `<time>${escapeHtml(formatDate(data.fecha))}</time>` : ''}
-                    </article>
-                `).join('');
+                const avatars = await DromosNotificationProfiles.resolve(items, roleCollection);
+                notificationsContainer.replaceChildren(...items.map(({ data }, index) => {
+                    const card = document.createElement('article');
+                    card.className = `notification-card ${data.leida === true ? '' : 'unread'}`;
+                    const copy = document.createElement('div');
+                    copy.className = 'notification-card-copy';
+                    const message = document.createElement('p');
+                    message.textContent = data.mensaje || 'Actualización en Dromos';
+                    copy.appendChild(message);
+
+                    const formattedDate = formatDate(data.fecha);
+                    if (formattedDate) {
+                        const time = document.createElement('time');
+                        time.textContent = formattedDate;
+                        copy.appendChild(time);
+                    }
+
+                    if (roleCollection === 'profesores' && data.tipo === 'convenio_pendiente' && data.convenioId) {
+                        const agreementLink = document.createElement('a');
+                        agreementLink.href = `convenio.html?id=${encodeURIComponent(String(data.convenioId))}`;
+                        agreementLink.textContent = 'Completar anexo';
+                        copy.appendChild(agreementLink);
+                    }
+
+                    card.append(DromosNotificationProfiles.createAvatar(avatars[index].photo, avatars[index].name), copy);
+                    return card;
+                }));
 
                 // Marcar automáticamente todas las notificaciones pendientes como leídas al entrar a la página
                 const batch = db.batch();

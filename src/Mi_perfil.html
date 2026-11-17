@@ -319,9 +319,10 @@
         .agreement-card p { color: var(--muted); margin: 5px 0; }
         .agreement-status { border-radius: 999px; display: inline-block; font-size: 12px; font-weight: 800; padding: 5px 9px; text-transform: uppercase; }
         .agreement-status.activo { background: #dff3e9; color: #246b52; }
-        .agreement-status.pendiente_empresa, .agreement-status.pendiente_colegio { background: #fff2c7; color: #876b00; }
+        .agreement-status.pendiente_profesor, .agreement-status.pendiente_empresa, .agreement-status.pendiente_colegio { background: #fff2c7; color: #876b00; }
         .agreement-status.rechazado, .agreement-status.vencido { background: #fde7e9; color: #a23a45; }
         .agreement-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+        .agreement-actions a, #teacherAgreementPanel .panel-header > a { align-items: center; border-radius: 7px; display: inline-flex; font-weight: 700; padding: 11px 16px; text-decoration: none; }
         .agreement-form-grid { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
         .agreement-form-grid .full { grid-column: 1 / -1; }
         .agreement-student-list { border: 1px solid var(--line); border-radius: 9px; max-height: 220px; overflow: auto; padding: 8px; width: 100%; }
@@ -330,12 +331,13 @@
         .agreement-student-list label input { grid-column: 2; grid-row: 1; height: 18px; margin: 0; width: 18px; }
         .agreement-student-list label + label { border-top: 1px solid var(--line); }
         .agreement-company-search { position: relative; }
-        .agreement-company-suggestions { background: #fff; border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 10px 30px rgba(0, 45, 58, .14); display: none; left: 0; max-height: 220px; overflow-y: auto; position: absolute; right: 0; top: calc(100% + 4px); z-index: 20; }
+        .agreement-company-suggestions { background: var(--card); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 10px 30px rgba(0, 45, 58, .14); color: var(--ink); display: none; left: 0; max-height: 220px; overflow-y: auto; position: absolute; right: 0; top: calc(100% + 4px); z-index: 20; }
         .agreement-company-suggestions.open { display: block; }
-        .agreement-company-suggestion { align-items: center; background: transparent; border: 0; border-bottom: 1px solid var(--line); cursor: pointer; display: flex; font: inherit; min-height: 44px; padding: 9px 12px; text-align: left; width: 100%; }
+        .agreement-company-suggestion { align-items: center; background: transparent; border: 0; border-bottom: 1px solid var(--line); color: var(--ink); cursor: pointer; display: flex; font: inherit; min-height: 44px; padding: 9px 12px; text-align: left; width: 100%; }
         .agreement-company-suggestion:last-child { border-bottom: 0; }
         .agreement-company-suggestion:hover, .agreement-company-suggestion.active { background: rgba(32, 180, 181, .09); }
-        .agreement-dialog { border: 0; border-radius: 14px; max-height: 90vh; max-width: 760px; padding: 0; width: calc(100% - 32px); }
+        .agreement-dialog { background: var(--card); border: 1px solid var(--line); border-radius: 14px; color: var(--ink); max-height: 90vh; max-width: 760px; padding: 0; width: calc(100% - 32px); }
+        .agreement-dialog::backdrop { background: rgba(6, 16, 24, .72); backdrop-filter: blur(3px); }
         .agreement-dialog-content { box-sizing: border-box; max-height: 90vh; overflow-y: auto; padding: 20px; }
         .agreement-dialog-header { align-items: center; display: flex; justify-content: space-between; }
         .agreement-dialog-header h2 { margin: 0; }
@@ -940,7 +942,7 @@
             <section id="teacherAgreementPanel" class="panel saved-panel hidden">
                 <div class="panel-header">
                     <h2>Convenios con empresas</h2>
-                    <button id="newAgreementButton" class="primary" type="button">Nuevo convenio</button>
+                    <a class="primary" href="notificaciones.html">Notificaciones</a>
                 </div>
                 <div id="teacherAgreementList" class="agreements-grid"></div>
             </section>
@@ -949,21 +951,6 @@
                 <div class="panel-header"><h2>Convenios institucionales</h2></div>
                 <div id="companyAgreementList" class="agreements-grid"></div>
             </section>
-
-            <dialog id="agreementDialog" class="agreement-dialog" aria-labelledby="agreementDialogTitle">
-                <form id="agreementForm" class="agreement-dialog-content">
-                    <div class="agreement-dialog-header"><h2 id="agreementDialogTitle">Nuevo convenio</h2><button type="button" class="cancel-action" data-close-agreement aria-label="Cerrar">Cerrar</button></div>
-                    <div class="agreement-form-grid" style="margin-top:16px">
-                        <div class="field full"><label for="agreementCompanySearch">Empresa</label><div class="agreement-company-search"><input id="agreementCompanySearch" type="text" placeholder="Escribí el nombre de la empresa" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false"><input id="agreementCompany" type="hidden"><div id="agreementCompanySuggestions" class="agreement-company-suggestions" role="listbox"></div></div></div>
-                        <div class="field"><label for="agreementStart">Fecha de inicio</label><input id="agreementStart" type="date" required></div>
-                        <div class="field"><label for="agreementEnd">Fecha de finalización</label><input id="agreementEnd" type="date" required></div>
-                        <div class="field full"><label for="agreementDocumentUrl">Link al convenio firmado o borrador</label><input id="agreementDocumentUrl" type="url" placeholder="https://..."></div>
-                        <div class="field full"><label>Alumnos incluidos</label><div id="agreementStudents" class="agreement-student-list"><p class="empty">Cargando alumnos vinculados...</p></div></div>
-                    </div>
-                    <div class="agreement-actions"><button id="saveAgreementButton" class="primary" type="submit">Enviar a la empresa</button><button type="button" class="secondary" data-close-agreement>Cancelar</button></div>
-                    <div id="agreementFormMessage" class="message" role="status"></div>
-                </form>
-            </dialog>
 
             <section id="companyPanel" class="panel hidden">
                 <div class="panel-header">
@@ -980,7 +967,8 @@
                     <input id="internshipId" type="hidden">
                     <div class="form-grid">
                         <div class="field full"><label for="internshipTitle">Título</label><input id="internshipTitle" required></div>
-                        <div class="field full"><label for="internshipCompany">Empresa u organización</label><input id="internshipCompany" placeholder="Ej: Empresa, institución o organización"></div>
+                        <div class="field full"><label for="internshipCategory">Área de la pasantía</label><select id="internshipCategory" required><option value="">Seleccioná un área</option></select></div>
+                        <div class="field full"><label for="internshipCompany">Nombre de la empresa/organización</label><input id="internshipCompany"></div>
                         <div class="field"><label for="internshipVacancies">Vacantes usuales</label><select id="internshipVacancies"><option value="">No especificado</option><option>1 a 2</option><option>3 a 5</option><option>Más de 5</option><option>A confirmar</option></select></div>
                         <div class="field"><label for="internshipOpenSlots">Puestos abiertos</label><input id="internshipOpenSlots" type="number" min="1" max="50" value="1" required></div>
                         <div class="field"><label for="internshipContact">Contacto directo</label><input id="internshipContact" type="text" placeholder="Correo, teléfono o responsable"></div>
@@ -1059,6 +1047,11 @@
     <script src="https://www.gstatic.com/firebasejs/13.0.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore-compat.js"></script>
     <script src="./firebase-config.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/docx-preview@0.3.6/dist/docx-preview.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <script src="agreement-annex.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
     <script src="sidebar-notifications.js"></script>
     <script src="theme.js"></script>
@@ -1083,6 +1076,17 @@
             "Química", "Relaciones Internacionales", "Relaciones Públicas", "Sociología",
             "Teatro y Artes Escénicas", "Teología", "Trabajo Social", "Urbanismo", "Veterinaria"
         ];
+
+        function populateInternshipCategoryOptions(selectedValue = '') {
+            const select = document.getElementById('internshipCategory');
+            const categories = [...camposList].sort((a, b) => a.localeCompare(b, 'es'));
+            if (selectedValue && !categories.includes(selectedValue)) categories.push(selectedValue);
+            select.replaceChildren(new Option('Seleccioná un área', ''));
+            categories.forEach(category => select.add(new Option(category, category)));
+            select.value = selectedValue;
+        }
+
+        populateInternshipCategoryOptions();
 
         let currentUser;
         let currentRole;
@@ -1294,6 +1298,7 @@
 
         const agreementStatusLabels = {
             borrador: 'Borrador',
+            pendiente_profesor: 'Pendiente del profesor',
             pendiente_empresa: 'Pendiente de la empresa',
             pendiente_colegio: 'Pendiente del colegio',
             activo: 'Activo',
@@ -1301,76 +1306,8 @@
             vencido: 'Vencido'
         };
 
-        let agreementCompanies = [];
-        let agreementSuggestionIndex = -1;
-
-        function normalizeAgreementSearch(value) {
-            return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
-        }
-
-        function closeAgreementCompanySuggestions() {
-            const suggestions = get('agreementCompanySuggestions');
-            suggestions.classList.remove('open');
-            get('agreementCompanySearch').setAttribute('aria-expanded', 'false');
-            agreementSuggestionIndex = -1;
-        }
-
-        async function selectAgreementCompany(company) {
-            get('agreementCompany').value = company.id;
-            get('agreementCompanySearch').value = company.name;
-            get('agreementFormMessage').textContent = '';
-            closeAgreementCompanySuggestions();
-        }
-
-        function renderAgreementCompanySuggestions() {
-            const search = get('agreementCompanySearch');
-            const query = normalizeAgreementSearch(search.value);
-            const matches = agreementCompanies.filter(company => normalizeAgreementSearch(company.name).includes(query)).slice(0, 8);
-            const suggestions = get('agreementCompanySuggestions');
-            agreementSuggestionIndex = Math.min(agreementSuggestionIndex, matches.length - 1);
-            suggestions.innerHTML = matches.length
-                ? matches.map((company, index) => `<button type="button" class="agreement-company-suggestion${index === agreementSuggestionIndex ? ' active' : ''}" role="option" data-company-id="${escapeHtml(company.id)}" data-company-index="${index}">${escapeHtml(company.name)}</button>`).join('')
-                : '<p class="empty" style="margin:8px 12px">No encontramos esa empresa.</p>';
-            suggestions.classList.add('open');
-            search.setAttribute('aria-expanded', 'true');
-        }
-
-        async function loadAgreementOptions() {
-            get('agreementCompany').value = '';
-            get('agreementCompanySearch').value = '';
-            closeAgreementCompanySuggestions();
-            const snapshot = await firebase.firestore().collection('empresas').get();
-            agreementCompanies = snapshot.docs.map(document => {
-                const data = document.data() || {};
-                return {
-                    id: document.id,
-                    name: data.nombre || data.razonSocial || data.nombreEmpresa || data.username || 'Empresa'
-                };
-            }).sort((a, b) => a.name.localeCompare(b.name));
-
-            const studentsSnapshot = await firebase.firestore().collection('pasantes').get();
-            const linkedStudents = studentsSnapshot.docs.filter(document => {
-                const data = document.data() || {};
-                return String(data.profesorUid || '') === currentUser.uid;
-            });
-            linkedStudents.sort((a, b) => {
-                const aData = a.data() || {};
-                const bData = b.data() || {};
-                const aName = aData.nombre || aData.username || 'Alumno';
-                const bName = bData.nombre || bData.username || 'Alumno';
-                return aName.localeCompare(bName);
-            });
-            get('agreementStudents').innerHTML = linkedStudents.length
-                ? linkedStudents.map(document => {
-                    const data = document.data() || {};
-                    const name = data.nombre || data.username || 'Alumno';
-                    return `<label><span>${escapeHtml(name)}</span><input type="checkbox" name="agreementStudent" value="${escapeHtml(document.id)}" data-student-name="${escapeHtml(name)}"></label>`;
-                }).join('')
-                : '<p class="empty">Todavía no hay alumnos vinculados con tu cuenta.</p>';
-        }
-
         function agreementStatusClass(status) {
-            return ['activo', 'pendiente_empresa', 'pendiente_colegio', 'rechazado', 'vencido'].includes(status) ? status : 'pendiente_empresa';
+            return ['activo', 'pendiente_profesor', 'pendiente_empresa', 'pendiente_colegio', 'rechazado', 'vencido'].includes(status) ? status : 'pendiente_empresa';
         }
 
         function renderAgreementCard(id, data, role) {
@@ -1382,6 +1319,8 @@
                     actions.push(`<button class="primary" type="button" data-agreement-action="accept" data-agreement-id="${escapeHtml(id)}">Aceptar convenio</button>`);
                     actions.push(`<button class="danger" type="button" data-agreement-action="reject" data-agreement-id="${escapeHtml(id)}">Rechazar</button>`);
                 }
+            } else if (role === 'profesor' && status === 'pendiente_profesor') {
+                actions.push(`<a class="primary" href="convenio.html?id=${encodeURIComponent(id)}">Completar anexo</a>`);
             } else if (role === 'profesor' && status === 'pendiente_colegio') {
                 if (!data.documentUrl) {
                     actions.push(`<button class="secondary" type="button" data-agreement-action="attach" data-agreement-id="${escapeHtml(id)}">Adjuntar anexo firmado</button>`);
@@ -1391,6 +1330,15 @@
             }
             if (data.documentUrl) {
                 actions.push(`<a class="secondary" href="${escapeHtml(data.documentUrl)}" target="_blank" rel="noopener noreferrer">Ver documento</a>`);
+            }
+            if (data.anexoDatos && (role === 'profesor' || role === 'empresa')) {
+                actions.push(`<button class="secondary" type="button" data-agreement-action="download-annex" data-agreement-id="${escapeHtml(id)}">Generar/descargar anexo</button>`);
+            }
+            if (data.anexoBorradorUrl) {
+                actions.push(`<a class="secondary" href="${escapeHtml(data.anexoBorradorUrl)}" target="_blank" rel="noopener noreferrer">Ver anexo generado</a>`);
+            }
+            if (data.convenioMarcoUrl) {
+                actions.push(`<a class="secondary" href="${escapeHtml(data.convenioMarcoUrl)}" target="_blank" rel="noopener noreferrer">Ver convenio general</a>`);
             }
             return `<article class="agreement-card">
                 <span class="agreement-status ${agreementStatusClass(status)}">${agreementStatusLabels[status] || status}</span>
@@ -1434,58 +1382,27 @@
             }
         }
 
-        async function createAgreement(event) {
-            event.preventDefault();
-            const companyId = get('agreementCompany').value;
-            const start = get('agreementStart').value;
-            const end = get('agreementEnd').value;
-            const documentUrl = get('agreementDocumentUrl').value.trim();
-            const selectedStudents = [...get('agreementStudents').querySelectorAll('input[name="agreementStudent"]:checked')];
-            const studentIds = selectedStudents.map(input => input.value);
-            const message = get('agreementFormMessage');
-            if (!companyId || !start || !end || end < start || !studentIds.length) {
-                showMessage(message, 'Seleccioná una empresa, fechas válidas y al menos un alumno.', 'error');
-                return;
-            }
-            const button = get('saveAgreementButton');
-            button.disabled = true;
+        async function downloadAgreementAnnex(id) {
             try {
-                const companySnapshot = await firebase.firestore().collection('empresas').doc(companyId).get();
-                const companyData = companySnapshot.data() || {};
-                const agreementRef = firebase.firestore().collection('convenios').doc();
-                const batch = firebase.firestore().batch();
-                batch.set(agreementRef, {
-                    profesorUid: currentUser.uid,
-                    profesorNombre: currentProfileData.nombre || currentProfileData.username || currentUser.email || 'Profesor',
-                    colegioNombre: currentProfileData.colegio || '',
-                    colegioUbicacion: currentProfileData.ubicacion || '',
-                    empresaId: companyId,
-                    empresaNombre: companyData.nombre || companyData.razonSocial || companyData.nombreEmpresa || companyData.username || 'Empresa',
-                    studentIds,
-                    fechaInicio: start,
-                    fechaFin: end,
-                    documentUrl,
-                    estado: 'pendiente_empresa',
-                    fechaCreacion: firebase.firestore.FieldValue.serverTimestamp(),
-                    fechaActualizacion: firebase.firestore.FieldValue.serverTimestamp()
-                });
-                batch.set(firebase.firestore().collection('empresas').doc(companyId).collection('notificaciones').doc(), {
-                    tipo: 'convenio_nuevo',
-                    convenioId: agreementRef.id,
-                    profesorUid: currentUser.uid,
-                    colegioNombre: currentProfileData.colegio || '',
-                    mensaje: `${currentProfileData.colegio || 'Un colegio'} solicitó un convenio institucional.`,
-                    fecha: firebase.firestore.FieldValue.serverTimestamp(),
-                    leida: false
-                });
-                await batch.commit();
-                get('agreementDialog').close();
-                await loadTeacherAgreements();
+                const snapshot = await firebase.firestore().collection('convenios').doc(id).get();
+                if (!snapshot.exists) throw new Error('El convenio ya no existe.');
+                const agreement = snapshot.data() || {};
+                if (agreement.profesorUid !== currentUser.uid && agreement.empresaId !== currentUser.uid) {
+                    throw new Error('No tenés permiso para descargar este anexo.');
+                }
+                const annexData = agreement.anexoDatos;
+                if (!annexData || typeof annexData !== 'object') {
+                    throw new Error('Este convenio no tiene datos guardados para regenerar el anexo.');
+                }
+                const studentName = String(annexData.annexStudentName || '').trim();
+                const pdfBytes = await generateAgreementAnnexPdf({
+                    fechaInicio: agreement.fechaInicio,
+                    fechaFin: agreement.fechaFin
+                }, agreement.empresaNombre, { name: studentName }, annexData);
+                downloadAgreementAnnexPdf(pdfBytes, studentName);
             } catch (error) {
-                console.error('No se pudo crear el convenio:', error);
-                showMessage(message, error.message || 'No se pudo crear el convenio.', 'error');
-            } finally {
-                button.disabled = false;
+                console.error('No se pudo regenerar el anexo individual:', error);
+                alert(error.message || 'No se pudo regenerar el anexo individual.');
             }
         }
 
@@ -1676,7 +1593,8 @@
                 <div class="field"><label for="companyAgreementCuit">CUIT de la empresa</label><input id="companyAgreementCuit" type="text" maxlength="13" value="${escapeHtml(currentCompanyAgreementData.cuit || '')}" required></div>
                 <div class="field full"><label for="companyAgreementAddress">Domicilio legal de la empresa</label><input id="companyAgreementAddress" type="text" maxlength="200" value="${escapeHtml(currentCompanyAgreementData.domicilioLegal || '')}" required></div>
                 <div class="field"><label for="companyAgreementRepresentativeDni">DNI del representante legal</label><input id="companyAgreementRepresentativeDni" type="text" maxlength="20" value="${escapeHtml(currentCompanyAgreementData.representanteDni || '')}" required></div>
-                <div class="field"><label for="companyAgreementRepresentativeRole">Cargo del representante legal</label><input id="companyAgreementRepresentativeRole" type="text" maxlength="120" value="${escapeHtml(currentCompanyAgreementData.representanteCargo || '')}" required></div>` : ''}
+                <div class="field"><label for="companyAgreementRepresentativeRole">Cargo del representante legal</label><input id="companyAgreementRepresentativeRole" type="text" maxlength="120" value="${escapeHtml(currentCompanyAgreementData.representanteCargo || '')}" required></div>
+                <div class="field full"><label for="companyAgreementFrameworkUrl">Enlace al convenio general firmado</label><input id="companyAgreementFrameworkUrl" type="url" maxlength="2048" placeholder="https://..." value="${escapeHtml(currentCompanyAgreementData.convenioMarcoUrl || '')}"><p class="field-hint">Se registra una vez y se reutiliza como referencia en los anexos individuales.</p></div>` : ''}
                 ${isProfesor ? '' : `
                 <div class="field" id="campoInteresContainer">
                     <label>Áreas de interés</label>
@@ -2062,11 +1980,26 @@
                         cuit: get('companyAgreementCuit').value.trim(),
                         domicilioLegal: get('companyAgreementAddress').value.trim(),
                         representanteDni: get('companyAgreementRepresentativeDni').value.trim(),
-                        representanteCargo: get('companyAgreementRepresentativeRole').value.trim()
+                        representanteCargo: get('companyAgreementRepresentativeRole').value.trim(),
+                        convenioMarcoUrl: get('companyAgreementFrameworkUrl').value.trim()
                     };
-                    if (Object.values(currentCompanyAgreementData).some(value => !value)) {
-                        showMessage(get('profileMessage'), 'Completá todos los datos necesarios para crear convenios.', 'error');
+                    if ([
+                        currentCompanyAgreementData.cuit,
+                        currentCompanyAgreementData.domicilioLegal,
+                        currentCompanyAgreementData.representanteDni,
+                        currentCompanyAgreementData.representanteCargo
+                    ].some(value => !value)) {
+                        showMessage(get('profileMessage'), 'Completá los datos legales necesarios para crear convenios.', 'error');
                         return;
+                    }
+                    if (currentCompanyAgreementData.convenioMarcoUrl) {
+                        try {
+                            const frameworkUrl = new URL(currentCompanyAgreementData.convenioMarcoUrl);
+                            if (frameworkUrl.protocol !== 'https:') throw new Error('El enlace al convenio general debe usar HTTPS.');
+                        } catch (error) {
+                            showMessage(get('profileMessage'), error.message || 'El enlace al convenio general no es válido.', 'error');
+                            return;
+                        }
                     }
                 }
                 if (!profileCollection) {
@@ -2092,6 +2025,7 @@
 
         function resetInternshipForm() {
             get('internshipForm').reset();
+            populateInternshipCategoryOptions();
             get('internshipScheduleSlots').replaceChildren(createScheduleSlot());
             get('internshipOpenSlots').value = '1';
             updateScheduleControls();
@@ -2161,7 +2095,7 @@
             get('internshipScheduleFlexible').checked = data.scheduleFlexible === true;
             get('internshipScheduleNotes').value = data.scheduleNotes ||
                 (!data.scheduleDays?.length && !data.scheduleFlexible ? data.schedule || data.horario || '' : '');
-            const openSlots = Number.parseInt(String(data.slotsDisponibles ?? data.puestosDisponibles ?? data.cantidadPasantes ?? data.vacancies ?? '1'), 10);
+            const openSlots = Number.parseInt(String(data.slotsDisponibles ?? data.puestosDisponibles ?? data.cantidadPasantes ?? '1'), 10);
             get('internshipOpenSlots').value = Number.isFinite(openSlots) && openSlots > 0 ? String(openSlots) : '1';
             get('internshipPositionStatus').value = data.estadoPuesto === 'cerrado' ? 'cerrado' : 'abierto';
             syncScheduleSlotControls();
@@ -2245,10 +2179,13 @@
                 return;
             }
             list.innerHTML = internshipDocuments.map(({ id, data }) => {
-                const slots = Number.parseInt(String(data.slotsDisponibles ?? data.puestosDisponibles ?? data.cantidadPasantes ?? data.vacancies ?? '0'), 10);
+                const slots = Number.parseInt(String(data.slotsDisponibles ?? data.puestosDisponibles ?? data.cantidadPasantes ?? '1'), 10);
                 const openSlots = Number.isFinite(slots) ? slots : 0;
                 const isClosed = data.estadoPuesto === 'cerrado' || openSlots <= 0;
                 const statusText = isClosed ? 'Puesto cerrado' : 'Puesto abierto';
+                const statusBadge = currentRole === 'profesor'
+                    ? ''
+                    : `<span class="internship-status ${isClosed ? 'closed' : 'open'}">${statusText}</span>`;
                 const internshipImage = data.image || data.imagen || (Array.isArray(data.images) ? data.images[0] : '') || 'IMG/paper-crumpled.png';
                 return `
                 <article class="internship internship-card">
@@ -2256,7 +2193,7 @@
                     <div class="internship-card-content">
                         <div class="internship-card-heading">
                             <h3>${escapeHtml(data.title || 'Sin título')}</h3>
-                            <span class="internship-status ${isClosed ? 'closed' : 'open'}">${statusText}</span>
+                            ${statusBadge}
                         </div>
                         <p><strong>${escapeHtml(data.company || data.empresa || 'Organización no especificada')}</strong></p>
                         <p>${escapeHtml(data.location || 'Ubicación no especificada')} · ${escapeHtml(data.duration || data.duracion || 'Duración no especificada')}</p>
@@ -2745,37 +2682,109 @@
                         .collection('notificaciones').doc();
                     if (action === 'accept') {
                         if (status !== 'propuesta') throw new Error('Esta propuesta ya no está disponible.');
-                        const internshipRef = data.pasantiaId ? firebase.firestore().collection('pasantias').doc(data.pasantiaId) : null;
-                        if (internshipRef) {
-                            const internship = await transaction.get(internshipRef);
-                            if (internship.exists) {
-                                const internshipData = internship.data() || {};
-                                const currentSlots = normalizeOpenSlots(internshipData.slotsDisponibles ?? internshipData.puestosDisponibles ?? internshipData.cantidadPasantes ?? internshipData.vacancies ?? 1);
-                                if (currentSlots <= 0) {
-                                    throw new Error('No quedan puestos abiertos en esta pasantía.');
-                                }
-                                const nextSlots = Math.max(0, currentSlots - 1);
-                                transaction.update(internshipRef, {
-                                    slotsDisponibles: nextSlots,
-                                    puestosDisponibles: nextSlots,
-                                    cantidadPasantes: nextSlots,
-                                    vacancies: nextSlots > 0 ? `${nextSlots} puesto${nextSlots === 1 ? '' : 's'}` : 'Sin puestos disponibles',
-                                    estadoPuesto: nextSlots > 0 ? 'abierto' : 'cerrado'
-                                });
-                            }
+                        const studentRef = firebase.firestore().collection('pasantes').doc(currentUser.uid);
+                        const studentSnapshot = await transaction.get(studentRef);
+                        const studentData = studentSnapshot.data() || {};
+                        const professorUid = String(studentData.profesorUid || '').trim();
+                        if (!professorUid) throw new Error('Vinculá un profesor en tu perfil antes de confirmar la propuesta.');
+                        const professorRef = firebase.firestore().collection('profesores').doc(professorUid);
+                        const professorSnapshot = await transaction.get(professorRef);
+                        if (!professorSnapshot.exists) throw new Error('El profesor vinculado ya no está disponible. Revisá el vínculo de tu perfil.');
+                        const internshipRef = data.pasantiaId
+                            ? firebase.firestore().collection('pasantias').doc(data.pasantiaId)
+                            : null;
+                        if (!internshipRef) throw new Error('No se encontró la pasantía asociada a esta postulación.');
+                        const internship = await transaction.get(internshipRef);
+                        if (!internship.exists) throw new Error('La pasantía asociada ya no está disponible.');
+                        const internshipData = internship.data() || {};
+                        if (internshipData.estadoPuesto === 'cerrado') {
+                            throw new Error('Esta pasantía está cerrada y no puede aceptar nuevas confirmaciones.');
                         }
+                        const configuredSlots = internshipData.slotsDisponibles ??
+                            internshipData.puestosDisponibles ?? internshipData.cantidadPasantes ?? 1;
+                        if (!Number.isInteger(configuredSlots) || configuredSlots < 0) {
+                            throw new Error('La cantidad de puestos de esta pasantía no es válida. Pedile a la empresa que la actualice.');
+                        }
+                        const currentSlots = configuredSlots;
+                        if (currentSlots <= 0) throw new Error('No quedan puestos abiertos en esta pasantía.');
+                        const fechaInicio = data.fechaInicio || data.fechaInicioAcordada || '';
+                        const fechaFin = data.fechaFin || '';
+                        if (!/^\d{4}-\d{2}-\d{2}$/.test(fechaInicio) ||
+                            !/^\d{4}-\d{2}-\d{2}$/.test(fechaFin) || fechaFin < fechaInicio) {
+                            throw new Error('La propuesta debe incluir fechas de inicio y finalización válidas.');
+                        }
+                        const nextSlots = currentSlots - 1;
+                        const professorData = professorSnapshot.data() || {};
+                        const studentName = String(studentData.nombre || studentData.username || '').trim();
+                        const companyName = String(
+                            internshipData.company || internshipData.empresa || data.empresaNombre || 'Empresa'
+                        ).trim();
+                        const scheduleDescription = String(
+                            internshipData.schedule || internshipData.horario || ''
+                        ).trim();
+                        const workplace = agreementLocationDescription(
+                            internshipData.location || internshipData.ubicacion || ''
+                        );
+                        if (studentName.length > 120) throw new Error('El nombre del alumno supera el largo permitido para el anexo.');
+                        if (workplace.length > 200) throw new Error('La ubicación de la pasantía supera el largo permitido para el anexo.');
+                        if (scheduleDescription.length > 1000) throw new Error('El horario de la pasantía supera el largo permitido. Pedile a la empresa que lo revise.');
+                        const agreementRef = firebase.firestore().collection('convenios').doc(applicationId);
+                        const teacherNotification = firebase.firestore().collection('profesores')
+                            .doc(professorUid).collection('notificaciones').doc();
+                        transaction.update(internshipRef, {
+                            slotsDisponibles: nextSlots,
+                            puestosDisponibles: nextSlots,
+                            cantidadPasantes: nextSlots,
+                            estadoPuesto: nextSlots > 0 ? 'abierto' : 'cerrado',
+                            ultimaSolicitudAceptadaId: applicationId
+                        });
                         transaction.update(applicationRef, {
                             estado: 'aceptada',
                             fechaConfirmacion: firebase.firestore.FieldValue.serverTimestamp(),
-                            fechaInicio: data.fechaInicio || data.fechaInicioAcordada || '',
-                            fechaFin: data.fechaFin || ''
+                            fechaInicio,
+                            fechaFin
                         });
                         transaction.set(companyNotification, {
-                            tipo: 'propuesta_aceptada',
+                            tipo: 'pasantia_confirmada',
                             solicitudId: applicationId,
                             pasanteId: currentUser.uid,
+                            empresaId: data.empresaId,
                             pasantiaTitulo: data.pasantiaTitulo || 'Pasantía',
                             mensaje: `${currentProfile.nombre || 'Un pasante'} aceptó la propuesta para "${data.pasantiaTitulo || 'la pasantía'}".`,
+                            fecha: firebase.firestore.FieldValue.serverTimestamp(),
+                            leida: false
+                        });
+                        transaction.set(agreementRef, {
+                            solicitudId: applicationId,
+                            pasantiaId: data.pasantiaId,
+                            profesorUid,
+                            profesorNombre: professorData.nombre || professorData.username || professorData.email || '',
+                            colegioNombre: professorData.colegio || '',
+                            colegioUbicacion: professorData.ubicacion || '',
+                            empresaId: data.empresaId,
+                            empresaNombre: companyName,
+                            studentIds: [currentUser.uid],
+                            fechaInicio,
+                            fechaFin,
+                            documentUrl: '',
+                            convenioMarcoUrl: '',
+                            anexoDatos: {
+                                annexStudentName: studentName,
+                                annexWorkplace: workplace,
+                                annexScheduleDescription: scheduleDescription
+                            },
+                            estado: 'pendiente_profesor',
+                            fechaCreacion: firebase.firestore.FieldValue.serverTimestamp(),
+                            fechaActualizacion: firebase.firestore.FieldValue.serverTimestamp()
+                        });
+                        transaction.set(teacherNotification, {
+                            tipo: 'convenio_pendiente',
+                            solicitudId: applicationId,
+                            convenioId: agreementRef.id,
+                            pasantiaId: data.pasantiaId,
+                            alumnoId: currentUser.uid,
+                            empresaId: data.empresaId,
+                            mensaje: `Completá el anexo de ${studentName || 'un alumno'} para ${companyName}.`,
                             fecha: firebase.firestore.FieldValue.serverTimestamp(),
                             leida: false
                         });
@@ -2822,6 +2831,12 @@
             }
         }
 
+        function agreementLocationDescription(value) {
+            if (typeof value === 'string') return value.trim();
+            if (!value || typeof value !== 'object') return '';
+            return String(value.address || value.direccion || value.name || value.nombre || '').trim();
+        }
+
         async function loadPasanteApplications() {
             const snapshot = await firebase.firestore().collection('solicitudes').where('pasanteId', '==', currentUser.uid).get();
             const today = new Date().toISOString().slice(0, 10);
@@ -2851,11 +2866,13 @@
             pendingInternshipImages = [];
             get('internshipId').value = id;
             get('internshipTitle').value = data.title || '';
+            populateInternshipCategoryOptions(data.categoria || data.categoría || data.field || data.area || data.rubro || '');
             get('internshipCompany').value = data.company || data.empresa || (currentRole === 'profesor' ? '' : get('profile-nombre').value);
             get('internshipVacancies').value = data.vacancies || data.cantidadPasantes || '';
             get('internshipContact').value = data.contact || data.contacto || '';
             get('internshipWebsite').value = data.website || data.sitioWeb || data.web || '';
             get('internshipDuration').value = data.duration || data.duracion || '';
+            get('internshipModalidad').value = data.modalidad || data.modality || '';
             setInternshipScheduleFields(data);
             get('internshipLocation').value = data.location || '';
             get('internshipPaid').value = data.remuneracion || '';
@@ -2866,18 +2883,6 @@
             get('internshipDialogTitle').textContent = 'Editar pasantía';
             get('internshipDialog').showModal();
             get('internshipTitle').focus();
-        }
-
-        function normalizeOpenSlots(value) {
-            const raw = String(value ?? '').trim();
-            if (!raw) return 1;
-            const direct = Number.parseInt(raw, 10);
-            if (Number.isFinite(direct) && direct >= 0) return Math.max(0, direct);
-            const matches = raw.match(/(\d+)/g);
-            if (matches && matches.length) {
-                return Math.max(0, Number.parseInt(matches[matches.length - 1], 10));
-            }
-            return 1;
         }
 
         async function saveInternship(event) {
@@ -2893,6 +2898,8 @@
             const openSlots = Number.isFinite(inputSlots) && inputSlots > 0 ? inputSlots : 1;
             const data = {
                 title: valueOf('internshipTitle'),
+                categoria: valueOf('internshipCategory'),
+                modalidad: valueOf('internshipModalidad'),
                 company: (currentRole === 'profesor' ? valueOf('internshipCompany') : get('profile-nombre').value.trim()) || (currentRole === 'profesor' ? 'Organización no especificada' : get('profile-nombre').value.trim()),
                 vacancies: valueOf('internshipVacancies') || `${openSlots} puesto${openSlots === 1 ? '' : 's'}`,
                 slotsDisponibles: openSlots,
@@ -3689,7 +3696,6 @@
                         if (showTeacherInternships) {
                             await loadInternships();
                         } else {
-                            await loadAgreementOptions();
                             await loadTeacherAgreements();
                         }
                     }
@@ -3931,58 +3937,6 @@
             }
         });
 
-        function resetAgreementForm() {
-            get('agreementForm').reset();
-            get('agreementCompany').value = '';
-            get('agreementCompanySearch').value = '';
-            get('agreementFormMessage').textContent = '';
-            get('agreementStudents').querySelectorAll('input[name="agreementStudent"]').forEach(input => { input.checked = false; });
-            closeAgreementCompanySuggestions();
-        }
-
-        get('newAgreementButton').addEventListener('click', async () => {
-            await loadAgreementOptions();
-            resetAgreementForm();
-            get('agreementDialog').showModal();
-        });
-        get('agreementForm').addEventListener('submit', createAgreement);
-        get('agreementCompanySearch').addEventListener('input', () => {
-            get('agreementCompany').value = '';
-            agreementSuggestionIndex = -1;
-            renderAgreementCompanySuggestions();
-        });
-        get('agreementCompanySearch').addEventListener('focus', renderAgreementCompanySuggestions);
-        get('agreementCompanySearch').addEventListener('keydown', event => {
-            const query = normalizeAgreementSearch(get('agreementCompanySearch').value);
-            const matches = agreementCompanies.filter(company => normalizeAgreementSearch(company.name).includes(query)).slice(0, 8);
-            if (event.key === 'ArrowDown') {
-                event.preventDefault();
-                agreementSuggestionIndex = matches.length ? (agreementSuggestionIndex + 1) % matches.length : -1;
-                renderAgreementCompanySuggestions();
-            } else if (event.key === 'ArrowUp') {
-                event.preventDefault();
-                agreementSuggestionIndex = matches.length ? (agreementSuggestionIndex - 1 + matches.length) % matches.length : -1;
-                renderAgreementCompanySuggestions();
-            } else if (event.key === 'Enter' && agreementSuggestionIndex >= 0 && matches[agreementSuggestionIndex]) {
-                event.preventDefault();
-                selectAgreementCompany(matches[agreementSuggestionIndex]);
-            } else if (event.key === 'Escape') {
-                closeAgreementCompanySuggestions();
-            }
-        });
-        get('agreementCompanySuggestions').addEventListener('mousedown', event => {
-            const option = event.target.closest('[data-company-id]');
-            if (!option) return;
-            event.preventDefault();
-            const company = agreementCompanies.find(item => item.id === option.dataset.companyId);
-            if (company) selectAgreementCompany(company);
-        });
-        document.addEventListener('click', event => {
-            if (!event.target.closest('.agreement-company-search')) closeAgreementCompanySuggestions();
-        });
-        get('agreementDialog').addEventListener('click', event => {
-            if (event.target === get('agreementDialog') || event.target.closest('[data-close-agreement]')) get('agreementDialog').close();
-        });
         [get('teacherAgreementList'), get('companyAgreementList')].forEach(list => {
             list.addEventListener('click', event => {
                 const button = event.target.closest('[data-agreement-action]');
@@ -3990,6 +3944,13 @@
                 const action = button.dataset.agreementAction;
                 if (action === 'attach') {
                     attachAgreementDocument(button.dataset.agreementId);
+                    return;
+                }
+                if (action === 'download-annex') {
+                    button.disabled = true;
+                    downloadAgreementAnnex(button.dataset.agreementId).finally(() => {
+                        button.disabled = false;
+                    });
                     return;
                 }
                 const label = action === 'accept' ? '¿Querés aceptar este convenio?' : action === 'reject' ? '¿Querés rechazar este convenio?' : '¿Confirmás que el convenio está firmado y querés activarlo?';
