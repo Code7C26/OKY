@@ -1,8 +1,16 @@
 function agreementDateParts(value) {
     const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
     if (!match) throw new Error('Completá las fechas del anexo.');
+    const year = Number(match[1]);
+    const monthNumber = Number(match[2]);
+    const day = Number(match[3]);
+    const isLeapYear = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
     const months = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
-    return { year: match[1], month: months[Number(match[2]) - 1], day: String(Number(match[3])) };
+    const daysInMonth = [31, isLeapYear ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    if (year < 1 || monthNumber < 1 || monthNumber > 12 || day < 1 || day > daysInMonth[monthNumber - 1]) {
+        throw new Error('La fecha del anexo no es válida.');
+    }
+    return { year: match[1], month: months[monthNumber - 1], day: String(day) };
 }
 
 function agreementDayInWords(day) {

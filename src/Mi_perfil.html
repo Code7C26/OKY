@@ -113,7 +113,9 @@
         html.public-profile-loaded #profileLoading,
         html:not(.public-profile-route):not(.profile-route-loading) #profileLoading { display: none; }
         #profileLoading.is-error { color: var(--muted); min-height: 40vh; padding-top: 20vh; text-align: center; }
-        html.teacher-internships-route #profileContent { grid-template-columns: minmax(0, 1fr); }
+        html.teacher-internships-route #profileContent,
+        html.company-management-route #profileContent,
+        html.company-internships-route #profileContent { grid-template-columns: minmax(0, 1fr); }
         html.teacher-internships-route #profileForm,
         html.teacher-internships-route #profileSideContent,
         html.teacher-internships-route #teacherAgreementPanel,
@@ -124,6 +126,18 @@
         html.teacher-internships-route #companyPanel { background: transparent; border: 0; box-shadow: none; display: contents; padding: 0; }
         html.teacher-internships-route #companyPanel .panel-header { display: contents; }
         html.teacher-internships-route #companyPanel .panel-header h2 { display: none; }
+        html.company-management-route #profileForm,
+        html.company-management-route #profileSideContent,
+        html.company-management-route #teacherAgreementPanel,
+        html.company-management-route #companyPanel,
+        html.company-management-route #internshipList,
+        html.company-management-route #notificationsPanel,
+        html.company-management-route #rejectedPanel,
+        html.company-management-route #finishedPanel { display: none !important; }
+        html.company-internships-route #profileForm,
+        html.company-internships-route #profileSideContent,
+        html.company-internships-route #teacherAgreementPanel,
+        html.company-internships-route #companyAgreementPanel { display: none !important; }
         .profile-skeleton-hero { background: var(--card); border: 1px solid var(--line); border-radius: 16px; margin-bottom: 22px; overflow: hidden; }
         .profile-skeleton-cover { height: 180px; }
         .profile-skeleton-identity { align-items: flex-start; display: flex; gap: 22px; padding: 0 30px 26px; }
@@ -137,6 +151,19 @@
         .profile-skeleton-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; min-height: 118px; padding: 16px; }
         .profile-skeleton-card .profile-skeleton-line:first-child { height: 16px; max-width: 74%; }
         .profile-skeleton-card .profile-skeleton-line:last-child { margin-top: 24px; max-width: 46%; }
+        .company-internship-skeleton { display: none; }
+        html.company-internships-route #profileLoading .profile-skeleton { display: none; }
+        html.company-internships-route #profileLoading .company-internship-skeleton { display: block; }
+        .company-internship-skeleton-heading { align-items: center; display: flex; justify-content: space-between; margin-bottom: 24px; }
+        .company-internship-skeleton-title { border-radius: 8px; height: 34px; width: min(320px, 55%); }
+        .company-internship-skeleton-button { border-radius: 50%; height: 62px; width: 62px; }
+        .company-internship-skeleton-grid { display: grid; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+        .company-internship-skeleton-card { background: var(--card); border: 1px solid var(--line); border-radius: 15px; overflow: hidden; }
+        .company-internship-skeleton-image { aspect-ratio: 16 / 10; }
+        .company-internship-skeleton-copy { padding: 18px; }
+        .company-internship-skeleton-line { border-radius: 7px; height: 14px; margin-bottom: 14px; }
+        .company-internship-skeleton-line.title { height: 20px; max-width: 78%; }
+        .company-internship-skeleton-line.short { max-width: 48%; }
         .profile-skeleton-shimmer {
             animation: profile-skeleton-shimmer 1.4s ease-in-out infinite;
             background: linear-gradient(100deg, var(--paper) 25%, var(--line) 45%, var(--paper) 65%);
@@ -150,6 +177,7 @@
             .profile-skeleton-avatar { flex-basis: 86px; height: 86px; margin-top: -34px; }
             .profile-skeleton-copy { padding-top: 10px; }
             .profile-skeleton-line.title { height: 22px; }
+            .company-internship-skeleton-button { height: 56px; width: 56px; }
         }
         @media (prefers-reduced-motion: reduce) {
             .profile-skeleton-shimmer { animation: none; }
@@ -367,6 +395,7 @@
         .profile-details-panel.full-width #campoInteresContainer { grid-column: 1 / -1; }
         .profile-contact-section { border-top: 1px solid var(--line); display: grid; gap: 14px; grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); padding-top: 16px; }
         .profile-contact-section h3 { color: var(--ink); font-size: 17px; grid-column: 1 / -1; margin: 0; }
+        .profile-contact-section .profile-contact-hint { grid-column: 1 / -1; }
         .profile-contact-field label { align-items: center; display: flex; gap: 8px; }
         .profile-contact-field label svg { color: var(--teal); flex: 0 0 18px; height: 18px; width: 18px; }
         .profile-contact-field.full { grid-column: 1 / -1; }
@@ -604,24 +633,34 @@
         .internship-list { display: grid; gap: 12px; }
         .saved-panel, #companyPanel, #notificationsPanel, #rejectedPanel, #finishedPanel { grid-column: 1 / -1; }
         .internship { border: 1px solid var(--line); border-left: 4px solid var(--teal); border-radius: 8px; padding: 16px; }
-        html.teacher-internships-route .internship-list { gap: 20px; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
-        html.teacher-internships-route .internship-card { background: var(--card); border: 1px solid var(--line); border-radius: 15px; box-shadow: 0 4px 10px rgba(0,0,0,.1); display: flex; flex-direction: column; overflow: hidden; padding: 0; transition: box-shadow .2s, transform .2s; }
-        html.teacher-internships-route .internship-card:hover { box-shadow: 0 8px 20px rgba(0,0,0,.14); transform: translateY(-3px); }
+        html.teacher-internships-route .internship-list,
+        html.company-internships-route .internship-list { gap: 20px; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+        html.teacher-internships-route .internship-card,
+        html.company-internships-route .internship-card { background: var(--card); border: 1px solid var(--line); border-radius: 15px; box-shadow: 0 4px 10px rgba(0,0,0,.1); display: flex; flex-direction: column; overflow: hidden; padding: 0; transition: box-shadow .2s, transform .2s; }
+        html.teacher-internships-route .internship-card:hover,
+        html.company-internships-route .internship-card:hover { box-shadow: 0 8px 20px rgba(0,0,0,.14); transform: translateY(-3px); }
         .internship-card-image { aspect-ratio: 16 / 10; background: var(--paper); display: block; object-fit: cover; width: 100%; }
         .internship-card-content { display: flex; flex: 1; flex-direction: column; padding: 18px; }
         .internship-card-heading { align-items: flex-start; display: flex; gap: 10px; justify-content: space-between; margin-bottom: 10px; }
-        html.teacher-internships-route .internship-card h3 { color: var(--blue); font-family: 'DM Sans', Arial, sans-serif; font-size: 18px; line-height: 1.35; margin: 0; overflow-wrap: anywhere; }
+        html.teacher-internships-route .internship-card h3,
+        html.company-internships-route .internship-card h3 { color: var(--blue); font-family: 'DM Sans', Arial, sans-serif; font-size: 18px; line-height: 1.35; margin: 0; overflow-wrap: anywhere; }
         .internship-card p { margin: 7px 0; }
         .internship-card .internship-description-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
         .internship-card .internship-actions { border-top: 1px solid var(--line); flex-wrap: wrap; margin-top: auto; padding-top: 12px; }
         .new-internship-plus { display: none; }
-        html.teacher-internships-route .new-internship-plus { display: inline; }
-        html.teacher-internships-route #newInternshipButton { align-items: center; border-radius: 50%; bottom: 26px; box-shadow: 0 8px 22px rgba(23,50,77,.28); display: grid; font-size: 36px; height: 62px; justify-items: center; line-height: 1; padding: 0; position: fixed; right: 28px; width: 62px; z-index: 1200; }
-        html.teacher-internships-route .new-internship-label { display: none; }
-        html.teacher-internships-route #newInternshipButton:hover { box-shadow: 0 10px 26px rgba(23,50,77,.34); transform: translateY(-2px); }
-        html.teacher-internships-route #newInternshipButton:focus-visible { outline: 3px solid rgba(66,158,166,.4); outline-offset: 3px; }
+        html.teacher-internships-route .new-internship-plus,
+        html.company-internships-route .new-internship-plus { display: inline; }
+        html.teacher-internships-route #newInternshipButton,
+        html.company-internships-route #newInternshipButton { align-items: center; border-radius: 50%; bottom: 26px; box-shadow: 0 8px 22px rgba(23,50,77,.28); display: grid; font-size: 36px; height: 62px; justify-items: center; line-height: 1; padding: 0; position: fixed; right: 28px; width: 62px; z-index: 1200; }
+        html.teacher-internships-route .new-internship-label,
+        html.company-internships-route .new-internship-label { display: none; }
+        html.teacher-internships-route #newInternshipButton:hover,
+        html.company-internships-route #newInternshipButton:hover { box-shadow: 0 10px 26px rgba(23,50,77,.34); transform: translateY(-2px); }
+        html.teacher-internships-route #newInternshipButton:focus-visible,
+        html.company-internships-route #newInternshipButton:focus-visible { outline: 3px solid rgba(66,158,166,.4); outline-offset: 3px; }
         @media (max-width: 700px) {
-            html.teacher-internships-route #newInternshipButton { bottom: 20px; height: 56px; right: 20px; width: 56px; }
+            html.teacher-internships-route #newInternshipButton,
+            html.company-internships-route #newInternshipButton { bottom: 20px; height: 56px; right: 20px; width: 56px; }
         }
         .internship h3 { font-family: 'TwCenMTCondensedExtraBold', Arial, sans-serif; margin: 0 0 5px; font-weight: 700; }
         .teacher-source-badge { background: #fff0d5; border: 1px solid #e4b45d; border-radius: 999px; color: #7a5200; display: inline-flex; font-size: 12px; font-weight: 700; margin: 0 0 10px; padding: 5px 9px; }
@@ -718,8 +757,11 @@
     <script>
         const profileParams = new URLSearchParams(window.location.search);
         let isTeacherInternshipsRoute = profileParams.get('seccion') === 'pasantias';
+        let isCompanyManagementRoute = profileParams.get('seccion') === 'gestion';
+        let isCompanyInternshipsRoute = profileParams.get('seccion') === 'pasantias-empresa';
         const publicProfileTypes = ['empresa', 'pasante', 'profesor', 'estudiante'];
         document.documentElement.classList.add('profile-route-loading');
+        if (isCompanyInternshipsRoute) document.documentElement.classList.add('company-internships-route');
         if (publicProfileTypes.includes(profileParams.get('tipo')) && profileParams.get('uid')) {
             document.documentElement.classList.add('public-profile-route');
             document.title = `Perfil de ${profileParams.get('tipo')} - Dromos`;
@@ -778,6 +820,38 @@
                 </div>
                 <div class="profile-skeleton-grid" data-profile-skeleton-grid></div>
                 <div class="profile-skeleton-grid" data-profile-skeleton-grid></div>
+            </div>
+            <div class="company-internship-skeleton" aria-hidden="true">
+                <div class="company-internship-skeleton-heading">
+                    <div class="company-internship-skeleton-title profile-skeleton-shimmer"></div>
+                    <div class="company-internship-skeleton-button profile-skeleton-shimmer"></div>
+                </div>
+                <div class="company-internship-skeleton-grid">
+                    <article class="company-internship-skeleton-card">
+                        <div class="company-internship-skeleton-image profile-skeleton-shimmer"></div>
+                        <div class="company-internship-skeleton-copy">
+                            <div class="company-internship-skeleton-line title profile-skeleton-shimmer"></div>
+                            <div class="company-internship-skeleton-line profile-skeleton-shimmer"></div>
+                            <div class="company-internship-skeleton-line short profile-skeleton-shimmer"></div>
+                        </div>
+                    </article>
+                    <article class="company-internship-skeleton-card">
+                        <div class="company-internship-skeleton-image profile-skeleton-shimmer"></div>
+                        <div class="company-internship-skeleton-copy">
+                            <div class="company-internship-skeleton-line title profile-skeleton-shimmer"></div>
+                            <div class="company-internship-skeleton-line profile-skeleton-shimmer"></div>
+                            <div class="company-internship-skeleton-line short profile-skeleton-shimmer"></div>
+                        </div>
+                    </article>
+                    <article class="company-internship-skeleton-card">
+                        <div class="company-internship-skeleton-image profile-skeleton-shimmer"></div>
+                        <div class="company-internship-skeleton-copy">
+                            <div class="company-internship-skeleton-line title profile-skeleton-shimmer"></div>
+                            <div class="company-internship-skeleton-line profile-skeleton-shimmer"></div>
+                            <div class="company-internship-skeleton-line short profile-skeleton-shimmer"></div>
+                        </div>
+                    </article>
+                </div>
             </div>
         </div>
         <section class="intro">
@@ -949,6 +1023,21 @@
 
             <section id="companyAgreementPanel" class="panel saved-panel hidden">
                 <div class="panel-header"><h2>Convenios institucionales</h2></div>
+                <form id="companyAgreementForm">
+                    <h3>Datos necesarios para crear convenios</h3>
+                    <p class="field-hint">Estos datos son privados y se usan únicamente para completar convenios de pasantía.</p>
+                    <div class="agreement-form-grid">
+                        <div class="field"><label for="companyAgreementCuit">CUIT de la empresa</label><input id="companyAgreementCuit" type="text" maxlength="13" required></div>
+                        <div class="field full"><label for="companyAgreementAddress">Domicilio legal de la empresa</label><input id="companyAgreementAddress" type="text" maxlength="200" required></div>
+                        <div class="field"><label for="companyAgreementRepresentativeDni">DNI del representante legal</label><input id="companyAgreementRepresentativeDni" type="text" maxlength="20" required></div>
+                        <div class="field"><label for="companyAgreementRepresentativeRole">Cargo del representante legal</label><input id="companyAgreementRepresentativeRole" type="text" maxlength="120" required></div>
+                        <div class="field full"><label for="companyAgreementFrameworkUrl">Enlace al convenio general firmado</label><input id="companyAgreementFrameworkUrl" type="url" maxlength="2048" placeholder="https://..."><p class="field-hint">Se registra una vez y se reutiliza como referencia en los anexos individuales.</p></div>
+                    </div>
+                    <div class="agreement-actions">
+                        <button id="saveCompanyAgreementButton" class="primary" type="submit">Guardar datos del convenio</button>
+                        <span id="companyAgreementMessage" class="message" role="status" aria-live="polite"></span>
+                    </div>
+                </form>
                 <div id="companyAgreementList" class="agreements-grid"></div>
             </section>
 
@@ -1151,7 +1240,7 @@
                 const placeholder = document.createElement('span');
                 placeholder.className = 'multiselect-placeholder';
                 placeholder.id = 'multiselectPlaceholder';
-                placeholder.textContent = '-- Selecciona campos --';
+                placeholder.textContent = currentRole === 'empresa' ? '-- Selecciona áreas --' : '-- Selecciona campos --';
                 tagsContainer.appendChild(placeholder);
                 return;
             }
@@ -1382,6 +1471,66 @@
             }
         }
 
+        function renderCompanyAgreementData() {
+            const fields = {
+                companyAgreementCuit: currentCompanyAgreementData.cuit,
+                companyAgreementAddress: currentCompanyAgreementData.domicilioLegal,
+                companyAgreementRepresentativeDni: currentCompanyAgreementData.representanteDni,
+                companyAgreementRepresentativeRole: currentCompanyAgreementData.representanteCargo,
+                companyAgreementFrameworkUrl: currentCompanyAgreementData.convenioMarcoUrl
+            };
+            Object.entries(fields).forEach(([id, value]) => {
+                const field = get(id);
+                if (field) field.value = value || '';
+            });
+        }
+
+        async function saveCompanyAgreementData(event) {
+            event.preventDefault();
+            if (currentRole !== 'empresa' || !currentUser) {
+                showMessage(get('companyAgreementMessage'), 'Iniciá sesión con una cuenta de empresa para guardar estos datos.', 'error');
+                return;
+            }
+
+            const agreementData = {
+                cuit: get('companyAgreementCuit').value.trim(),
+                domicilioLegal: get('companyAgreementAddress').value.trim(),
+                representanteDni: get('companyAgreementRepresentativeDni').value.trim(),
+                representanteCargo: get('companyAgreementRepresentativeRole').value.trim(),
+                convenioMarcoUrl: get('companyAgreementFrameworkUrl').value.trim()
+            };
+            if ([agreementData.cuit, agreementData.domicilioLegal, agreementData.representanteDni, agreementData.representanteCargo].some(value => !value)) {
+                showMessage(get('companyAgreementMessage'), 'Completá los datos legales necesarios para crear convenios.', 'error');
+                return;
+            }
+            if (agreementData.convenioMarcoUrl) {
+                try {
+                    const frameworkUrl = new URL(agreementData.convenioMarcoUrl);
+                    if (frameworkUrl.protocol !== 'https:') throw new Error('El enlace al convenio general debe usar HTTPS.');
+                } catch (error) {
+                    showMessage(get('companyAgreementMessage'), error.message || 'El enlace al convenio general no es válido.', 'error');
+                    return;
+                }
+            }
+
+            const button = get('saveCompanyAgreementButton');
+            button.disabled = true;
+            try {
+                await firebase.firestore().collection('empresas').doc(currentUser.uid)
+                    .collection('datosConvenios').doc('empresa').set({
+                        ...agreementData,
+                        fechaActualizacion: firebase.firestore.FieldValue.serverTimestamp()
+                    }, { merge: true });
+                currentCompanyAgreementData = agreementData;
+                showMessage(get('companyAgreementMessage'), 'Datos del convenio guardados correctamente.', 'success');
+            } catch (error) {
+                console.error('No se pudieron guardar los datos del convenio:', error);
+                showMessage(get('companyAgreementMessage'), `No se pudieron guardar los datos: ${error.message}`, 'error');
+            } finally {
+                button.disabled = false;
+            }
+        }
+
         async function downloadAgreementAnnex(id) {
             try {
                 const snapshot = await firebase.firestore().collection('convenios').doc(id).get();
@@ -1533,12 +1682,13 @@
                     </div>
                     <div class="field profile-contact-field">
                         <label for="profile-contactEmail">${mailIcon}Correo electrónico</label>
-                        <input id="profile-contactEmail" type="email" value="${escapeHtml(profile.contactEmail || '')}" required>
+                        <input id="profile-contactEmail" type="email" value="${escapeHtml(profile.contactEmail || '')}">
                     </div>
                     <div class="field profile-contact-field full">
                         <label for="profile-contactLinks">${linksIcon}Links extra</label>
                         <textarea id="profile-contactLinks" placeholder="Portfolio, redes u otros enlaces (uno por línea)">${escapeHtml(profileContactLinks(profile))}</textarea>
                     </div>
+                    <p class="field-hint profile-contact-hint">Completá al menos una opción para que puedan contactarte.</p>
                 </section>
             `;
         }
@@ -1579,25 +1729,18 @@
                 : fields.filter(([id]) => !['nombre', 'pronombres', 'bio'].includes(id));
 
             get('profileFields').innerHTML = primaryFields.map(renderField).join('');
+            get('profileDetailsHeading').textContent = isEmpresa
+                ? 'Contacto y áreas'
+                : isProfesor ? 'Contacto' : 'Contacto y áreas de interés';
             
             // Reconstruir el contenedor de detalles de forma limpia para evitar duplicidad de IDs
             const detailsContainer = get('profileDetailsFields');
             detailsContainer.innerHTML = `
                 ${detailsFields.map(renderField).join('')}
                 ${renderProfileContactFields(profile)}
-                ${isEmpresa ? `
-                <section class="field full" aria-labelledby="companyAgreementDataHeading">
-                    <h3 id="companyAgreementDataHeading">Datos necesarios para crear convenios</h3>
-                    <p class="field-hint">Estos datos son privados y no se mostrarán públicamente. Se usarán únicamente para completar convenios de pasantía.</p>
-                </section>
-                <div class="field"><label for="companyAgreementCuit">CUIT de la empresa</label><input id="companyAgreementCuit" type="text" maxlength="13" value="${escapeHtml(currentCompanyAgreementData.cuit || '')}" required></div>
-                <div class="field full"><label for="companyAgreementAddress">Domicilio legal de la empresa</label><input id="companyAgreementAddress" type="text" maxlength="200" value="${escapeHtml(currentCompanyAgreementData.domicilioLegal || '')}" required></div>
-                <div class="field"><label for="companyAgreementRepresentativeDni">DNI del representante legal</label><input id="companyAgreementRepresentativeDni" type="text" maxlength="20" value="${escapeHtml(currentCompanyAgreementData.representanteDni || '')}" required></div>
-                <div class="field"><label for="companyAgreementRepresentativeRole">Cargo del representante legal</label><input id="companyAgreementRepresentativeRole" type="text" maxlength="120" value="${escapeHtml(currentCompanyAgreementData.representanteCargo || '')}" required></div>
-                <div class="field full"><label for="companyAgreementFrameworkUrl">Enlace al convenio general firmado</label><input id="companyAgreementFrameworkUrl" type="url" maxlength="2048" placeholder="https://..." value="${escapeHtml(currentCompanyAgreementData.convenioMarcoUrl || '')}"><p class="field-hint">Se registra una vez y se reutiliza como referencia en los anexos individuales.</p></div>` : ''}
                 ${isProfesor ? '' : `
                 <div class="field" id="campoInteresContainer">
-                    <label>Áreas de interés</label>
+                    <label>${isEmpresa ? 'Áreas de actividad' : 'Áreas de interés'}</label>
                     <div class="custom-multiselect" id="multiselectCampo">
                         <div class="multiselect-header" onclick="toggleMultiselect(event)">
                             <div class="multiselect-tags" id="multiselectTags">
@@ -1961,12 +2104,16 @@
 
             const accountEmail = String(currentUser.email || profile.email || '').trim().toLowerCase();
             const contactEmail = String(profile.contactEmail || '').trim().toLowerCase();
-            if (!contactEmail || accountEmail === contactEmail) {
+            if (![profile.telefono, contactEmail, profile.contactLinks].some(value => String(value || '').trim())) {
+                showMessage(get('profileMessage'), 'Completá al menos una forma de contacto: teléfono, correo o link.', 'error');
+                return;
+            }
+            if (contactEmail && accountEmail === contactEmail) {
                 showMessage(get('profileMessage'), 'Ingresá un correo de contacto distinto del correo para iniciar sesión.', 'error');
                 return;
             }
 
-            // Las áreas de interés corresponden a alumnos y empresas, no a profesores.
+            // Los alumnos guardan intereses; las empresas guardan áreas de actividad.
             if (currentRole !== 'profesor') {
                 const selectedCampos = Array.from(document.querySelectorAll('#multiselectOptions input[type="checkbox"]:checked'))
                     .map(cb => cb.value);
@@ -1975,45 +2122,11 @@
             }
 
             try {
-                if (currentRole === 'empresa') {
-                    currentCompanyAgreementData = {
-                        cuit: get('companyAgreementCuit').value.trim(),
-                        domicilioLegal: get('companyAgreementAddress').value.trim(),
-                        representanteDni: get('companyAgreementRepresentativeDni').value.trim(),
-                        representanteCargo: get('companyAgreementRepresentativeRole').value.trim(),
-                        convenioMarcoUrl: get('companyAgreementFrameworkUrl').value.trim()
-                    };
-                    if ([
-                        currentCompanyAgreementData.cuit,
-                        currentCompanyAgreementData.domicilioLegal,
-                        currentCompanyAgreementData.representanteDni,
-                        currentCompanyAgreementData.representanteCargo
-                    ].some(value => !value)) {
-                        showMessage(get('profileMessage'), 'Completá los datos legales necesarios para crear convenios.', 'error');
-                        return;
-                    }
-                    if (currentCompanyAgreementData.convenioMarcoUrl) {
-                        try {
-                            const frameworkUrl = new URL(currentCompanyAgreementData.convenioMarcoUrl);
-                            if (frameworkUrl.protocol !== 'https:') throw new Error('El enlace al convenio general debe usar HTTPS.');
-                        } catch (error) {
-                            showMessage(get('profileMessage'), error.message || 'El enlace al convenio general no es válido.', 'error');
-                            return;
-                        }
-                    }
-                }
                 if (!profileCollection) {
                     profileCollection = currentRole === 'profesor' ? 'profesores' : (currentRole === 'empresa' ? 'empresas' : 'pasantes');
                 }
                 const batch = firebase.firestore().batch();
                 batch.set(firebase.firestore().collection(profileCollection).doc(currentUser.uid), profile, { merge: true });
-                if (currentRole === 'empresa') {
-                    batch.set(firebase.firestore().collection('empresas').doc(currentUser.uid)
-                        .collection('datosConvenios').doc('empresa'), {
-                            ...currentCompanyAgreementData,
-                            fechaActualizacion: firebase.firestore.FieldValue.serverTimestamp()
-                        }, { merge: true });
-                }
                 await batch.commit();
                 showMessage(get('profileMessage'), 'Perfil actualizado correctamente.', 'success');
                 get('welcome').textContent = `Hola, ${profile.nombre || 'bienvenido/a'}.`;
@@ -2197,7 +2310,7 @@
                         </div>
                         <p><strong>${escapeHtml(data.company || data.empresa || 'Organización no especificada')}</strong></p>
                         <p>${escapeHtml(data.location || 'Ubicación no especificada')} · ${escapeHtml(data.duration || data.duracion || 'Duración no especificada')}</p>
-                        <div class="internship-actions"><button class="secondary" type="button" data-edit="${escapeHtml(id)}">Editar</button>${data.source === 'profesor' ? '' : `<button class="secondary" type="button" data-notify-open-spots="${escapeHtml(id)}">Avisar nuevos lugares</button>`}<button class="danger" type="button" data-delete="${escapeHtml(id)}">Eliminar</button></div>
+                        <div class="internship-actions"><button class="secondary" type="button" data-edit="${escapeHtml(id)}">Editar</button><button class="danger" type="button" data-delete="${escapeHtml(id)}">Eliminar</button></div>
                     </div>
                 </article>
             `;
@@ -2965,49 +3078,6 @@
             }
         }
 
-        async function notifyNewInternshipPlaces(id) {
-            const item = internshipDocuments.find(document => document.id === id);
-            if (!item) return;
-            const button = get('internshipList').querySelector(`[data-notify-open-spots="${id}"]`);
-            try {
-                if (button) button.disabled = true;
-                const applications = await firebase.firestore().collection('solicitudes')
-                    .where('empresaId', '==', currentUser.uid)
-                    .where('pasantiaId', '==', id)
-                    .get();
-                const pasanteIds = [...new Set(applications.docs
-                    .map(document => document.data().pasanteId)
-                    .filter(uid => typeof uid === 'string' && uid))];
-                if (!pasanteIds.length) {
-                    showMessage(get('internshipMessage'), 'Todavía no hay pasantes postulados para avisar.', 'error');
-                    return;
-                }
-                const message = `La pasantía "${item.data.title || 'Pasantía'}" abrió nuevos lugares.`;
-                for (let offset = 0; offset < pasanteIds.length; offset += 450) {
-                    const batch = firebase.firestore().batch();
-                    pasanteIds.slice(offset, offset + 450).forEach(pasanteId => {
-                        const notification = firebase.firestore().collection('pasantes').doc(pasanteId)
-                            .collection('notificaciones').doc();
-                        batch.set(notification, {
-                            tipo: 'nuevos_lugares',
-                            pasantiaId: id,
-                            empresaId: currentUser.uid,
-                            mensaje: message,
-                            fecha: firebase.firestore.FieldValue.serverTimestamp(),
-                            leida: false
-                        });
-                    });
-                    await batch.commit();
-                }
-                showMessage(get('internshipMessage'), `Aviso enviado a ${pasanteIds.length} pasante(s).`, 'success');
-            } catch (error) {
-                showMessage(get('internshipMessage'), 'No se pudo avisar sobre los nuevos lugares.', 'error');
-                console.error('No se pudo enviar el aviso de nuevos lugares:', error);
-            } finally {
-                if (button) button.disabled = false;
-            }
-        }
-
         function setProfileActionLabel(button, label) {
             const text = button.querySelector('span');
             if (text) text.textContent = label;
@@ -3610,9 +3680,12 @@
                 if (!user) {
                     stopProfileSkeletons();
                     document.documentElement.classList.remove('profile-route-loading');
-                    if (isTeacherInternshipsRoute) {
+                    document.documentElement.classList.remove('company-internships-route');
+                    if (isTeacherInternshipsRoute || isCompanyManagementRoute || isCompanyInternshipsRoute) {
                         history.replaceState(null, '', 'Mi_perfil.html');
                         isTeacherInternshipsRoute = false;
+                        isCompanyManagementRoute = false;
+                        isCompanyInternshipsRoute = false;
                     }
                     currentAccountRole = null;
                     syncPublicInternshipSaveVisibility();
@@ -3628,16 +3701,37 @@
                     currentRole = profile.role;
                     currentAccountRole = profile.role;
                     const showTeacherInternships = currentRole === 'profesor' && isTeacherInternshipsRoute;
+                    const showCompanyManagement = currentRole === 'empresa' && isCompanyManagementRoute;
+                    const showCompanyInternships = currentRole === 'empresa' && isCompanyInternshipsRoute;
                     if (isTeacherInternshipsRoute && !showTeacherInternships) {
                         history.replaceState(null, '', 'Mi_perfil.html');
                         isTeacherInternshipsRoute = false;
                     }
+                    if (isCompanyManagementRoute && !showCompanyManagement) {
+                        history.replaceState(null, '', 'Mi_perfil.html');
+                        isCompanyManagementRoute = false;
+                    }
+                    if (isCompanyInternshipsRoute && !showCompanyInternships) {
+                        history.replaceState(null, '', 'Mi_perfil.html');
+                        isCompanyInternshipsRoute = false;
+                    }
                     document.documentElement.classList.toggle('teacher-internships-route', showTeacherInternships);
-                    get('profilePageTitle').textContent = showTeacherInternships ? 'Mis pasantías' : 'Mi perfil';
-                    document.title = showTeacherInternships ? 'Mis pasantías - Dromos' : 'Mi perfil - Dromos';
+                    document.documentElement.classList.toggle('company-management-route', showCompanyManagement);
+                    document.documentElement.classList.toggle('company-internships-route', showCompanyInternships);
+                    get('profileLoading').setAttribute('aria-label', showCompanyInternships
+                        ? 'Cargando pasantías de la empresa'
+                        : 'Cargando perfil');
+                    get('profilePageTitle').textContent = showTeacherInternships
+                        ? 'Mis pasantías'
+                        : showCompanyManagement ? 'Convenios'
+                        : showCompanyInternships ? 'Mis pasantías' : 'Mi perfil';
+                    document.title = showTeacherInternships
+                        ? 'Mis pasantías - Dromos'
+                        : showCompanyManagement ? 'Convenios - Dromos'
+                        : showCompanyInternships ? 'Mis pasantías - Dromos' : 'Mi perfil - Dromos';
                     const profileMenuLink = document.querySelector('.global-sidebar a[href="Mi_perfil.html"]');
                     if (profileMenuLink) {
-                        if (showTeacherInternships) profileMenuLink.removeAttribute('aria-current');
+                        if (showTeacherInternships || showCompanyManagement || showCompanyInternships) profileMenuLink.removeAttribute('aria-current');
                         else profileMenuLink.setAttribute('aria-current', 'page');
                     }
                     syncPublicInternshipSaveVisibility();
@@ -3648,6 +3742,7 @@
                         const agreementData = await firebase.firestore().collection('empresas').doc(user.uid)
                             .collection('datosConvenios').doc('empresa').get();
                         currentCompanyAgreementData = agreementData.exists ? agreementData.data() || {} : {};
+                        renderCompanyAgreementData();
                     }
                     get('roleBadge').textContent = currentRole;
                     get('roleBadge').hidden = false;
@@ -3659,6 +3754,10 @@
                     get('experiencePhotosCard').classList.toggle('hidden', currentRole !== 'pasante');
                     get('welcome').textContent = showTeacherInternships
                         ? 'Administrá tus publicaciones, editá sus datos o cerrá las vacantes.'
+                        : showCompanyManagement
+                            ? 'Consultá tus convenios y actualizá los datos necesarios para generarlos.'
+                        : showCompanyInternships
+                            ? 'Administrá tus publicaciones y revisá las solicitudes recibidas.'
                         : `Hola, ${profile.data.nombre || user.email || 'bienvenido/a'}.`;
                     renderProfileFields(profile.data);
                     await renderProfilePhoto(profile.data);
@@ -3670,12 +3769,9 @@
                             const field = get(id)?.closest('.field');
                             if (field) field.classList.add('hidden');
                         });
-                        get('companyPanel').classList.remove('hidden');
-                        get('notificationsPanel').classList.remove('hidden');
-                        get('rejectedPanel').classList.remove('hidden');
-                        get('finishedPanel').classList.remove('hidden');
-                        get('companyAgreementPanel').classList.remove('hidden');
-                        get('internshipList').classList.remove('hidden');
+                        ['companyPanel', 'notificationsPanel', 'rejectedPanel', 'finishedPanel', 'internshipList']
+                            .forEach(id => get(id).classList.toggle('hidden', !showCompanyInternships));
+                        get('companyAgreementPanel').classList.toggle('hidden', !showCompanyManagement);
                         await loadInternships();
                         await loadCompanyAgreements();
                         if (get('applicationDialog').open) get('applicationDialog').close();
@@ -3714,6 +3810,7 @@
         }
 
         get('profileForm').addEventListener('submit', saveProfile);
+        get('companyAgreementForm').addEventListener('submit', saveCompanyAgreementData);
         get('profileBannerInput').addEventListener('change', event => {
             const file = event.target.files[0];
             if (!file) return;
@@ -3877,11 +3974,10 @@
         get('internshipForm').addEventListener('submit', saveInternship);
         
         get('internshipList').addEventListener('click', event => {
-            const button = event.target.closest('[data-edit], [data-delete], [data-notify-open-spots]');
+            const button = event.target.closest('[data-edit], [data-delete]');
             if (!button) return;
             if (button.dataset.edit) editInternship(button.dataset.edit);
             if (button.dataset.delete) deleteInternship(button.dataset.delete);
-            if (button.dataset.notifyOpenSpots) notifyNewInternshipPlaces(button.dataset.notifyOpenSpots);
         });
 
         get('publicInternshipsGrid').addEventListener('click', event => {

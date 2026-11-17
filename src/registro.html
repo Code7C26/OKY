@@ -506,13 +506,14 @@
             </div>
             <section class="contact-section" aria-labelledby="pasanteContactHeading">
                 <h3 id="pasanteContactHeading">Contacto</h3>
+                <p class="password-requirements">Completá al menos una opción para que puedan contactarte.</p>
                 <div class="form-group">
                     <label for="pasanteContactPhone">Teléfono</label>
                     <div class="contact-input-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.9.33 1.78.62 2.63a2 2 0 0 1-.45 2.11L8 9.73a16 16 0 0 0 6.27 6.27l1.27-1.27a2 2 0 0 1 2.11-.45c.85.29 1.73.5 2.63.62A2 2 0 0 1 22 16.92Z"></path></svg><input type="tel" id="pasanteContactPhone" placeholder="Teléfono de contacto"></div>
                 </div>
                 <div class="form-group">
-                    <label for="pasanteContactEmail">Correo electrónico *</label>
-                    <div class="contact-input-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m3 7 9 6 9-6"></path></svg><input type="email" id="pasanteContactEmail" required placeholder="Correo para que te contacten"></div>
+                    <label for="pasanteContactEmail">Correo electrónico</label>
+                    <div class="contact-input-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m3 7 9 6 9-6"></path></svg><input type="email" id="pasanteContactEmail" placeholder="Correo para que te contacten"></div>
                 </div>
                 <div class="form-group">
                     <label for="pasanteContactLinks">Links extra</label>
@@ -600,13 +601,14 @@
             </div>
             <section class="contact-section" aria-labelledby="profesorContactHeading">
                 <h3 id="profesorContactHeading">Contacto</h3>
+                <p class="password-requirements">Completá al menos una opción para que puedan contactarte.</p>
                 <div class="form-group">
                     <label for="profesorContactPhone">Teléfono</label>
                     <div class="contact-input-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.9.33 1.78.62 2.63a2 2 0 0 1-.45 2.11L8 9.73a16 16 0 0 0 6.27 6.27l1.27-1.27a2 2 0 0 1 2.11-.45c.85.29 1.73.5 2.63.62A2 2 0 0 1 22 16.92Z"></path></svg><input type="tel" id="profesorContactPhone" placeholder="Teléfono de contacto"></div>
                 </div>
                 <div class="form-group">
-                    <label for="profesorContactEmail">Correo electrónico *</label>
-                    <div class="contact-input-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m3 7 9 6 9-6"></path></svg><input type="email" id="profesorContactEmail" required placeholder="Correo para que te contacten"></div>
+                    <label for="profesorContactEmail">Correo electrónico</label>
+                    <div class="contact-input-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m3 7 9 6 9-6"></path></svg><input type="email" id="profesorContactEmail" placeholder="Correo para que te contacten"></div>
                 </div>
                 <div class="form-group">
                     <label for="profesorContactLinks">Links extra</label>
@@ -689,17 +691,17 @@
                 >
             </div>
 
-            <!-- CAMPO DE INTERÉS MULTISELECT EMPRESA (OBLIGATORIO) -->
+            <!-- ÁREAS DE ACTIVIDAD DE LA EMPRESA -->
             <div class="form-group">
-                <label>Campo(s) de Actividad / Interés *</label>
+                <label>Áreas de actividad *</label>
                 <div class="custom-multiselect" id="multiselectEmpresa">
                     <div class="multiselect-header" onclick="toggleMultiselect('multiselectEmpresa', event)">
-                        <span id="multiselectPlaceholderEmpresa">-- Selecciona campos --</span>
+                        <span id="multiselectPlaceholderEmpresa">-- Selecciona áreas --</span>
                         <span class="arrow">▼</span>
                     </div>
                     <div class="multiselect-dropdown">
                         <div class="multiselect-search">
-                            <input type="text" id="multiselectSearchInputEmpresa" placeholder="Buscar campo..." oninput="filterCampos('multiselectSearchInputEmpresa', 'multiselectOptionsEmpresa')">
+                            <input type="text" id="multiselectSearchInputEmpresa" placeholder="Buscar área..." oninput="filterCampos('multiselectSearchInputEmpresa', 'multiselectOptionsEmpresa')">
                         </div>
                         <div class="multiselect-options" id="multiselectOptionsEmpresa">
                             <!-- Opciones cargadas dinámicamente -->
@@ -767,13 +769,14 @@
 
             <section class="contact-section" aria-labelledby="empresaContactHeading">
                 <h3 id="empresaContactHeading">Contacto</h3>
+                <p class="password-requirements">Completá al menos una opción para que puedan contactarte.</p>
                 <div class="form-group">
                     <label for="empresaContactPhone">Teléfono</label>
                     <div class="contact-input-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.9.33 1.78.62 2.63a2 2 0 0 1-.45 2.11L8 9.73a16 16 0 0 0 6.27 6.27l1.27-1.27a2 2 0 0 1 2.11-.45c.85.29 1.73.5 2.63.62A2 2 0 0 1 22 16.92Z"></path></svg><input type="tel" id="empresaContactPhone" maxlength="40" placeholder="Teléfono de contacto"></div>
                 </div>
                 <div class="form-group">
-                    <label for="empresaContactEmail">Correo electrónico *</label>
-                    <div class="contact-input-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m3 7 9 6 9-6"></path></svg><input type="email" id="empresaContactEmail" maxlength="254" required placeholder="Correo para que contacten a la empresa"></div>
+                    <label for="empresaContactEmail">Correo electrónico</label>
+                    <div class="contact-input-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m3 7 9 6 9-6"></path></svg><input type="email" id="empresaContactEmail" maxlength="254" placeholder="Correo para que contacten a la empresa"></div>
                 </div>
                 <div class="form-group">
                     <label for="empresaContactLinks">Links extra</label>
@@ -799,8 +802,9 @@
 
     <script>
         let selectedType = null;
+        firebase.auth().languageCode = 'es';
 
-        // Lista estática de campos de interés
+        // Opciones compartidas para los intereses de alumnos y las áreas de actividad de empresas
         const camposList = [
             "Administración de Empresas",
             "Agronomía",
@@ -899,16 +903,16 @@
 
         // Cargar campos estáticos en ambos selectores
         function loadCampos() {
-            populateMultiselect('multiselectOptionsPasante', 'multiselectPlaceholderPasante', updatePasanteHeader);
-            populateMultiselect('multiselectOptionsEmpresa', 'multiselectPlaceholderEmpresa', updateEmpresaHeader);
+            populateMultiselect('multiselectOptionsPasante', 'multiselectPlaceholderPasante', updatePasanteHeader, '-- Selecciona campos --');
+            populateMultiselect('multiselectOptionsEmpresa', 'multiselectPlaceholderEmpresa', updateEmpresaHeader, '-- Selecciona áreas --');
         }
 
-        function populateMultiselect(optionsContainerId, placeholderId, updateHeaderCallback) {
+        function populateMultiselect(optionsContainerId, placeholderId, updateHeaderCallback, emptyLabel) {
             const optionsContainer = document.getElementById(optionsContainerId);
             const placeholder = document.getElementById(placeholderId);
             
             optionsContainer.innerHTML = '';
-            placeholder.textContent = '-- Selecciona campos --';
+            placeholder.textContent = emptyLabel;
             
             camposList.sort().forEach(nombreCampo => {
                 const optionLabel = document.createElement('label');
@@ -930,22 +934,22 @@
 
         // Actualizar textos de cabecera
         function updatePasanteHeader() {
-            updateHeader('multiselectOptionsPasante', 'multiselectPlaceholderPasante');
+            updateHeader('multiselectOptionsPasante', 'multiselectPlaceholderPasante', '-- Selecciona campos --');
         }
         function updateEmpresaHeader() {
-            updateHeader('multiselectOptionsEmpresa', 'multiselectPlaceholderEmpresa');
+            updateHeader('multiselectOptionsEmpresa', 'multiselectPlaceholderEmpresa', '-- Selecciona áreas --');
         }
 
-        function updateHeader(optionsContainerId, placeholderId) {
+        function updateHeader(optionsContainerId, placeholderId, emptyLabel) {
             const checkedBoxes = document.querySelectorAll(`#${optionsContainerId} input[type="checkbox"]:checked`);
             const placeholder = document.getElementById(placeholderId);
             
             if (checkedBoxes.length === 0) {
-                placeholder.textContent = '-- Selecciona campos --';
+                placeholder.textContent = emptyLabel;
             } else if (checkedBoxes.length === 1) {
                 placeholder.textContent = checkedBoxes[0].value;
             } else {
-                placeholder.textContent = `${checkedBoxes.length} campos seleccionados`;
+                placeholder.textContent = `${checkedBoxes.length} opciones seleccionadas`;
             }
         }
 
@@ -1002,11 +1006,15 @@
                 const db = firebase.firestore();
                 const existing = await db.collection('empresas')
                     .where('nombre', '==', nombre)
+                    .limit(1)
                     .get();
                 return existing.empty;
             } catch (error) {
                 console.error('Error validando nombre empresa:', error);
-                return false;
+                if (error.code === 'permission-denied') {
+                    throw new Error('No se pudo verificar si el nombre está disponible por permisos de Firestore. Intentá nuevamente más tarde.');
+                }
+                throw new Error('No se pudo comprobar el nombre de la empresa. Revisá tu conexión e intentá nuevamente.');
             }
         }
 
@@ -1092,6 +1100,16 @@
             return accountEmail.trim().toLowerCase() !== contactEmail.trim().toLowerCase();
         }
 
+        function contactValidationError(accountEmail, contactEmail, telefono, contactLinks) {
+            if (![telefono, contactEmail, contactLinks].some(value => String(value || '').trim())) {
+                return 'Completá al menos una forma de contacto: teléfono, correo o link.';
+            }
+            if (contactEmail && !emailsAreDifferent(accountEmail, contactEmail)) {
+                return 'El correo de contacto debe ser distinto del correo para iniciar sesión.';
+            }
+            return '';
+        }
+
         // Manejar registro de pasante
         document.getElementById('pasanteForm').addEventListener('submit', async (e) => {
             e.preventDefault();
@@ -1111,15 +1129,16 @@
 
             const messageDiv = document.getElementById('messagePasante');
 
-            if (!nombre || !username || !email || !contactEmail || !password) {
+            if (!nombre || !username || !email || !password) {
                 messageDiv.className = 'message error';
                 messageDiv.textContent = 'Por favor completa todos los campos.';
                 return;
             }
 
-            if (!emailsAreDifferent(email, contactEmail)) {
+            const contactError = contactValidationError(email, contactEmail, telefono, contactLinks);
+            if (contactError) {
                 messageDiv.className = 'message error';
-                messageDiv.textContent = 'El correo de contacto debe ser distinto del correo para iniciar sesión.';
+                messageDiv.textContent = contactError;
                 return;
             }
 
@@ -1236,14 +1255,15 @@
             const especialidad = document.getElementById('profesorEspecialidad').value.trim();
             const messageDiv = document.getElementById('messageProfesor');
 
-            if (!nombre || !username || !email || !contactEmail || !password || !colegio || !ubicacion || !especialidad) {
+            if (!nombre || !username || !email || !password || !colegio || !ubicacion || !especialidad) {
                 messageDiv.className = 'message error';
                 messageDiv.textContent = 'Por favor completa todos los campos.';
                 return;
             }
-            if (!emailsAreDifferent(email, contactEmail)) {
+            const contactError = contactValidationError(email, contactEmail, telefono, contactLinks);
+            if (contactError) {
                 messageDiv.className = 'message error';
-                messageDiv.textContent = 'El correo de contacto debe ser distinto del correo para iniciar sesión.';
+                messageDiv.textContent = contactError;
                 return;
             }
             if (!/^[a-z0-9._%+-]+@(gmail\.com|googlemail\.com)$/i.test(email)) {
@@ -1391,7 +1411,7 @@
             const password = document.getElementById('empresaPassword').value;
             const confirmPassword = document.getElementById('empresaConfirmPassword').value;
             
-            // Obtener los campos seleccionados para la empresa (obligatorio)
+            // Obtener las áreas de actividad seleccionadas (obligatorio)
             const selectedCampos = Array.from(document.querySelectorAll('#multiselectOptionsEmpresa input[type="checkbox"]:checked'))
                 .map(cb => cb.value);
 
@@ -1409,15 +1429,16 @@
             const messageDiv = document.getElementById('messageEmpresa');
 
             if (!nombre || !password || !actividad || !ubicacion || !personaJuridica || !cuit ||
-                !domicilioLegal || !representanteDni || !representanteCargo || !accountEmail || !contactEmail) {
+                !domicilioLegal || !representanteDni || !representanteCargo || !accountEmail) {
                 messageDiv.className = 'message error';
                 messageDiv.textContent = 'Por favor completa todos los campos.';
                 return;
             }
 
-            if (!emailsAreDifferent(accountEmail, contactEmail)) {
+            const contactError = contactValidationError(accountEmail, contactEmail, telefono, contactLinks);
+            if (contactError) {
                 messageDiv.className = 'message error';
-                messageDiv.textContent = 'El correo de contacto debe ser distinto del correo para iniciar sesión.';
+                messageDiv.textContent = contactError;
                 return;
             }
 
@@ -1439,7 +1460,14 @@
                 return;
             }
 
-            const nombreDisponible = await validarNombreEmpresa(nombre);
+            let nombreDisponible;
+            try {
+                nombreDisponible = await validarNombreEmpresa(nombre);
+            } catch (error) {
+                messageDiv.className = 'message error';
+                messageDiv.textContent = error.message || 'No se pudo comprobar el nombre de la empresa.';
+                return;
+            }
             if (!nombreDisponible) {
                 messageDiv.className = 'message error';
                 messageDiv.textContent = 'Este nombre de empresa ya está registrado. Por favor elige otro.';

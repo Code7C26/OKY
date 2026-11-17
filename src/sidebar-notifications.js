@@ -306,30 +306,51 @@ window.DromosNotificationProfiles = (() => {
         }
     }
 
-    function syncTeacherInternshipsLink() {
+    function syncWorkManagementLink() {
         const sidebar = document.querySelector('.global-sidebar');
         if (!sidebar) return;
-        let link = document.getElementById('teacherInternshipsMenuItem');
-        const shouldShow = currentRole === 'profesor' || !profileResolved;
+        let link = document.getElementById('workManagementMenuItem');
+        const shouldShow = currentRole === 'profesor' || currentRole === 'empresa' || !profileResolved;
         if (!shouldShow) {
             link?.remove();
             return;
         }
         if (!link) {
             link = document.createElement('a');
-            link.id = 'teacherInternshipsMenuItem';
-            link.href = 'Mi_perfil.html?seccion=pasantias';
-            link.setAttribute('aria-label', 'Mis pasantías');
-            link.title = 'Mis pasantías';
+            link.id = 'workManagementMenuItem';
             link.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="14" rx="2"></rect><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18m-11 0v2h4v-2"></path></svg>';
             const savedLink = sidebar.querySelector('a[href="guardados.html"]');
             if (savedLink) sidebar.insertBefore(link, savedLink);
             else sidebar.appendChild(link);
         }
-        const isCurrentRoute = window.location.pathname.endsWith('/Mi_perfil.html')
+        const isTeacherRoute = currentRole === 'profesor'
             && new URLSearchParams(window.location.search).get('seccion') === 'pasantias';
-        if (currentRole === 'profesor' && isCurrentRoute) link.setAttribute('aria-current', 'page');
+        const isCompanyRoute = currentRole === 'empresa'
+            && new URLSearchParams(window.location.search).get('seccion') === 'gestion';
+        const isProfilePage = window.location.pathname.endsWith('/Mi_perfil.html');
+        const isCurrentRoute = isProfilePage && (isTeacherRoute || isCompanyRoute);
+        const label = currentRole === 'profesor' ? 'Mis pasantías' : 'Convenios';
+        link.href = currentRole === 'profesor'
+            ? 'Mi_perfil.html?seccion=pasantias'
+            : 'Mi_perfil.html?seccion=gestion';
+        link.setAttribute('aria-label', label);
+        link.title = label;
+        if (isCurrentRoute) link.setAttribute('aria-current', 'page');
         else link.removeAttribute('aria-current');
+
+        const savedLink = sidebar.querySelector('[data-saved-menu-item], a[id="savedMenuItem"], a[href="guardados.html"]');
+        if (savedLink) {
+            savedLink.dataset.savedMenuItem = 'true';
+            const isCompanyInternshipsRoute = currentRole === 'empresa'
+                && new URLSearchParams(window.location.search).get('seccion') === 'pasantias-empresa';
+            const isCompany = currentRole === 'empresa';
+            savedLink.href = isCompany ? 'Mi_perfil.html?seccion=pasantias-empresa' : 'guardados.html';
+            savedLink.setAttribute('aria-label', isCompany ? 'Mis pasantías' : 'Pasantías guardadas');
+            savedLink.title = isCompany ? 'Mis pasantías' : 'Pasantías guardadas';
+            if (isProfilePage && isCompanyInternshipsRoute) savedLink.setAttribute('aria-current', 'page');
+            else if (!isCompany && window.location.pathname.endsWith('/guardados.html')) savedLink.setAttribute('aria-current', 'page');
+            else savedLink.removeAttribute('aria-current');
+        }
     }
 
     function stopListeners() {
@@ -380,7 +401,7 @@ window.DromosNotificationProfiles = (() => {
         }
     }
 
-    syncTeacherInternshipsLink();
+    syncWorkManagementLink();
 
     firebase.auth().onAuthStateChanged(async user => {
         const generation = ++authGeneration;
@@ -389,7 +410,7 @@ window.DromosNotificationProfiles = (() => {
         currentRole = '';
         profileResolved = !user;
         teacherProfile = null;
-        syncTeacherInternshipsLink();
+        syncWorkManagementLink();
         lastKnownNotificationIds.clear();
         isInitialLoad = true;
         window.__currentProposals = [];
@@ -401,7 +422,7 @@ window.DromosNotificationProfiles = (() => {
             await loadProfile(user, generation);
             if (generation !== authGeneration) return;
             profileResolved = true;
-            syncTeacherInternshipsLink();
+            syncWorkManagementLink();
             if (!currentRole) return;
             listenForNotifications(user, generation);
         } catch (error) {

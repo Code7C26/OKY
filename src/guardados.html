@@ -574,7 +574,7 @@
         .teacher-all-students-header h2 { color: #0C189B; font-family: 'TwCenMTCondensedExtraBold'; font-size: 30px; margin: 0; }
         .teacher-all-students-header span { color: #617386; font-size: 13px; }
         .teacher-all-students-grid { display: grid; gap: 14px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-        .teacher-student-profile-card { align-items: center; background: white; border: 1px solid #dce7e6; border-radius: 12px; color: #17324d; display: flex; gap: 12px; min-width: 0; padding: 14px; text-decoration: none; transition: border-color .18s, box-shadow .18s, transform .18s; }
+        .teacher-student-profile-card { align-items: center; background: white; border: 1px solid #dce7e6; border-radius: 12px; color: #17324d; cursor: pointer; display: flex; font: inherit; gap: 12px; min-width: 0; padding: 14px; text-align: left; transition: border-color .18s, box-shadow .18s, transform .18s; width: 100%; }
         .teacher-student-profile-card:hover { border-color: #429EA6; box-shadow: 0 8px 20px rgba(12,24,54,.08); transform: translateY(-2px); }
         .teacher-student-profile-avatar { align-items: center; background: #EAF2F5; border-radius: 50%; display: grid; flex: 0 0 54px; font-size: 18px; font-weight: 700; height: 54px; justify-items: center; overflow: hidden; width: 54px; }
         .teacher-student-profile-avatar img { height: 100%; object-fit: cover; width: 100%; }
@@ -1160,7 +1160,7 @@
                         const username = String(student.username || '').trim();
                         const field = String(student.field || '').trim();
                         return `
-                            <a class="teacher-student-profile-card" href="Mi_perfil.html?tipo=pasante&uid=${encodeURIComponent(student.id)}">
+                            <button class="teacher-student-profile-card" type="button" data-open-student="${escapeHtml(student.id)}">
                                 <span class="teacher-student-profile-avatar">${student.photo
                                     ? `<img src="${escapeHtml(student.photo)}" alt="" data-fallback-initial="${escapeHtml(initial)}" loading="lazy">`
                                     : escapeHtml(initial)}</span>
@@ -1169,7 +1169,7 @@
                                     ${username && username !== student.name ? `<span>@${escapeHtml(username)}</span>` : ''}
                                     <span>${field ? escapeHtml(field) : 'Perfil de alumno'}</span>
                                 </span>
-                            </a>`;
+                            </button>`;
                     }).join('')}
                 </div>`;
             teacherAllStudents.querySelectorAll('.teacher-student-profile-avatar img').forEach(image => {
@@ -1460,6 +1460,11 @@
             if (listCard) { openStudentList(listCard.dataset.openList); return; }
         });
 
+        teacherAllStudents.addEventListener('click', event => {
+            const studentCard = event.target.closest('[data-open-student]');
+            if (studentCard) openStudentSaved(studentCard.dataset.openStudent);
+        });
+
         savedGrid.addEventListener('click', async event => {
             const button = event.target.closest('[data-remove-saved]');
             if (!button) return;
@@ -1502,6 +1507,12 @@
                     savedPageTitle.hidden = false;
                     savedStatus.hidden = false;
                     await loadTeacherSavedInternships({ uid: user.uid, ...teacherProfile.data() });
+                    return;
+                }
+
+                const companyProfile = await firebase.firestore().collection('empresas').doc(user.uid).get();
+                if (companyProfile.exists) {
+                    window.location.replace('Mi_perfil.html?seccion=pasantias-empresa');
                     return;
                 }
 
