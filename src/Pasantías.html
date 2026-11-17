@@ -142,6 +142,12 @@
             margin-bottom: 30px;
         }
 
+        .header-left-group {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
         .search-bar {
             flex: 1;
             min-width: 0;
@@ -343,25 +349,6 @@
             width: 100%;
         }
 
-        .gallery-btn {
-            background: rgba(12, 24, 54, 0.65);
-            border: none;
-            border-radius: 50%;
-            color: white;
-            cursor: pointer;
-            font-size: 20px;
-            padding: 10px 14px;
-            position: absolute;
-            top: 50%;
-            transform: translateY(-50%);
-            transition: background 0.2s;
-            z-index: 5;
-        }
-
-        .gallery-btn:hover { background: rgba(12, 24, 54, 0.9); }
-        .gallery-prev { left: 12px; }
-        .gallery-next { right: 12px; }
-
         .product-content {
             padding: 0;
         }
@@ -417,11 +404,6 @@
         .product-card.expanded .product-title {
             font-size: 32px;
             margin: 0 0 22px;
-        }
-
-        .product-desc {
-            font-size: 16px;
-            color: #2A53B9;
         }
 
         .product-details {
@@ -682,6 +664,93 @@
 
         .role-action-hidden { display: none !important; }
 
+        /* Estilos ajustados del botón Uiverse en color rosa institucional (#F87575) */
+        .button {
+            display: block;
+            position: relative;
+            width: 48px;
+            height: 48px;
+            margin: 0;
+            overflow: hidden;
+            outline: none;
+            background-color: transparent;
+            cursor: pointer;
+            border: 0;
+        }
+
+        .button:before,
+        .button:after {
+            content: "";
+            position: absolute;
+            border-radius: 12px;
+            inset: 0;
+        }
+
+        .button:before {
+            border: 2px solid #F87575;
+            background-color: #ffffff;
+            box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.08);
+            transition: opacity 0.4s cubic-bezier(0.77, 0, 0.175, 1) 80ms,
+                transform 0.5s cubic-bezier(0.455, 0.03, 0.515, 0.955) 80ms;
+        }
+
+        .button:after {
+            background-color: #F87575;
+            transform: scale(1.3);
+            transition: opacity 0.4s cubic-bezier(0.165, 0.84, 0.44, 1),
+                transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            opacity: 0;
+        }
+
+        .button:hover:before,
+        .button:focus:before {
+            opacity: 0;
+            transform: scale(0.7);
+        }
+
+        .button:hover:after,
+        .button:focus:after {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .button-box {
+            display: flex;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 2;
+        }
+
+        .button-elem {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 48px;
+            height: 48px;
+            margin: 0;
+        }
+
+        .button-elem svg {
+            width: 20px;
+            height: 20px;
+            /* Invertido a la izquierda y con el color rosa institucional */
+            transform: scaleX(-1);
+            fill: #F87575;
+            transition: fill 0.3s ease;
+        }
+
+        .button:hover .button-elem svg,
+        .button:focus .button-elem svg {
+            fill: #ffffff; /* La flecha se vuelve blanca al hacer hover */
+        }
+
+        .button:hover .button-box,
+        .button:focus .button-box {
+            transition: 0.4s;
+            transform: translateX(-48px);
+        }
+
         @media (max-width: 700px) {
             .header { align-items: stretch; flex-direction: column; gap: 14px; }
             .internship-search-form { width: 100%; }
@@ -753,7 +822,25 @@
     <!-- CONTENIDO PRINCIPAL -->
     <div class="main" id="main">
         <div class="header">
-            <div class="header-title">Pasantías</div>
+            <div class="header-left-group">
+                <!-- Botón de flecha Uiverse adaptado como enlace para volver a principal.html -->
+                <a href="principal.html" class="button" aria-label="Volver a la página principal" title="Volver al inicio" style="text-decoration: none;">
+                  <div class="button-box">
+                    <span class="button-elem">
+                      <svg viewBox="0 0 46 40" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M46 20.038c0-.7-.3-1.5-.8-2.1l-16-17c-1.1-1-3.2-1.4-4.4-.3-1.2 1.1-1.2 3.3 0 4.4l11.3 11.9H3c-1.7 0-3 1.3-3 3s1.3 3 3 3h33.1l-11.3 11.9c-1 1-1.2 3.3 0 4.4 1.2 1.1 3.3.8 4.4-.3l16-17c.5-.5.8-1.1.8-1.9z"></path>
+                      </svg>
+                    </span>
+                    <span class="button-elem">
+                      <svg viewBox="0 0 46 40">
+                        <path d="M46 20.038c0-.7-.3-1.5-.8-2.1l-16-17c-1.1-1-3.2-1.4-4.4-.3-1.2 1.1-1.2 3.3 0 4.4l11.3 11.9H3c-1.7 0-3 1.3-3 3s1.3 3 3 3h33.1l-11.3 11.9c-1 1-1.2 3.3 0 4.4 1.2 1.1 3.3.8 4.4-.3l16-17c.5-.5.8-1.1.8-1.9z"></path>
+                      </svg>
+                    </span>
+                  </div>
+                </a>
+                <div class="header-title">Pasantías</div>
+            </div>
+
             <form class="internship-search-form" id="searchForm" role="search">
                 <input class="search-bar" id="searchBar" name="q" type="search" placeholder="Buscar pasantías, empresas o ubicaciones..." autocomplete="off">
                 <button class="internship-search-action" id="filterToggle" type="button" aria-label="Abrir filtros" aria-expanded="false" aria-controls="filtersPanel" title="Filtros">
@@ -879,29 +966,49 @@
             const grid = document.querySelector('.product-grid');
             grid.innerHTML = '<div class="loading">Cargando pasantías...</div>';
 
-            if (firebase && typeof firebase.firestore === 'function') {
+            const urlParams = new URLSearchParams(window.location.search);
+            const queryParam = urlParams.get('q') || '';
+            const searchBar = document.getElementById('searchBar');
+            if (searchBar) searchBar.value = queryParam;
+
+            // Intentar cargar desde Firebase
+            if (typeof firebase !== 'undefined' && typeof firebase.firestore === 'function') {
                 try {
                     await loadSavedInternshipIds();
                     const snapshot = await firebase.firestore().collection('pasantias').get();
                     allInternships = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
                     await loadCompanyProfilePhotos(allInternships);
-                    DromosInternshipFilters.mount(document.getElementById('filtersPanel'), allInternships);
+                    
+                    const filtersPanel = document.getElementById('filtersPanel');
+                    if (filtersPanel && typeof DromosInternshipFilters !== 'undefined' && typeof DromosInternshipFilters.mount === 'function') {
+                        DromosInternshipFilters.mount(filtersPanel, allInternships);
+                    }
+                    
                     renderFilteredInternships();
                     return;
                 } catch (err) {
-                    console.warn('Error leyendo Firestore:', err);
+                    console.warn('Aviso: No se pudo conectar a Firestore:', err);
                 }
             }
-
+            
+            // Respaldo JSON local (requiere Live Server http://)
             try {
                 const res = await fetch('./api/pasantias.json');
+                if (!res.ok) throw new Error('No se encontró el archivo JSON');
                 const data = await res.json();
                 await loadSavedInternshipIds();
                 allInternships = data.map((item, index) => ({ ...item, id: String(item.id ?? `pasantia-${index + 1}`) }));
-                DromosInternshipFilters.mount(document.getElementById('filtersPanel'), allInternships);
+                
+                const filtersPanel = document.getElementById('filtersPanel');
+                if (filtersPanel && typeof DromosInternshipFilters !== 'undefined' && typeof DromosInternshipFilters.mount === 'function') {
+                    DromosInternshipFilters.mount(filtersPanel, allInternships);
+                }
+                
                 renderFilteredInternships();
             } catch (err) {
-                grid.innerHTML = '<div>Error al cargar pasantías.</div>';
+                console.warn('Aviso: Error cargando pasantías de respaldo.', err);
+                allInternships = [];
+                grid.innerHTML = '<div>No se pudieron cargar las pasantías. Verifique que está ejecutando mediante Live Server.</div>';
             }
         }
 
@@ -972,12 +1079,154 @@
                 message.textContent = 'No se pudo enviar la postulación.';
             }
         }
+        
+        function normalizeText(text) {
+            return String(text || '')
+                .toLowerCase()
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '');
+        }
+
+        function levenshteinDistance(a, b) {
+            const matrix = [];
+            for (let i = 0; i <= b.length; i++) matrix[i] = [i];
+            for (let j = 0; j <= a.length; j++) matrix[0][j] = j;
+
+            for (let i = 1; i <= b.length; i++) {
+                for (let j = 1; j <= a.length; j++) {
+                    if (b.charAt(i - 1) === a.charAt(j - 1)) {
+                        matrix[i][j] = matrix[i - 1][j - 1];
+                    } else {
+                        matrix[i][j] = Math.min(
+                            matrix[i - 1][j - 1] + 1,
+                            Math.min(
+                                matrix[i][j - 1] + 1,
+                                matrix[i - 1][j] + 1
+                            )
+                        );
+                    }
+                }
+            }
+            return matrix[b.length][a.length];
+        }
 
         function renderFilteredInternships() {
-            const query = document.getElementById('searchBar').value.trim();
-            const filtered = DromosInternshipFilters.filter(allInternships, query, document.getElementById('filtersPanel'));
+            const queryRaw = document.getElementById('searchBar').value.trim();
+            const query = normalizeText(queryRaw);
+            let filtered = allInternships;
+
+            if (query) {
+                const stopWords = new Set(['de', 'la', 'el', 'los', 'las', 'en', 'y', 'o', 'a', 'para', 'por', 'con', 'un', 'una']);
+                const queryWords = query.split(/\s+/).filter(w => w.length > 0 && !stopWords.has(w));
+                
+                const wordsToSearch = queryWords.length > 0 ? queryWords : query.split(/\s+/).filter(Boolean);
+
+                filtered = allInternships.filter(p => {
+                    const title = normalizeText(p.title || p.titulo);
+                    const desc = normalizeText(p.description || p.detailedDescription);
+                    const company = normalizeText(p.company || p.empresa);
+                    const location = normalizeText(p.location);
+                    
+                    const fullText = `${title} ${desc} ${company} ${location}`;
+                    
+                    if (fullText.includes(query)) return true;
+
+                    const textWords = fullText.split(/[\s,.-]+/).filter(Boolean);
+
+                    return wordsToSearch.every(qWord => {
+                        if (fullText.includes(qWord)) return true;
+
+                        if (qWord.length > 4) {
+                            return textWords.some(tWord => 
+                                Math.abs(tWord.length - qWord.length) <= 1 && 
+                                levenshteinDistance(qWord, tWord) <= 1
+                            );
+                        }
+                        return false;
+                    });
+                });
+            }
+
+            if (typeof DromosInternshipFilters !== 'undefined') {
+                filtered = DromosInternshipFilters.filter(
+                    filtered, 
+                    '', 
+                    document.getElementById('filtersPanel')
+                );
+            }
+
             renderPasantias(filtered);
         }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const searchForm = document.getElementById('searchForm');
+            const searchBar = document.getElementById('searchBar');
+            const filtersPanel = document.getElementById('filtersPanel');
+            const filterToggle = document.getElementById('filterToggle');
+            
+            const initialParams = new URLSearchParams(window.location.search);
+            if (searchBar && initialParams.has('q')) {
+                searchBar.value = initialParams.get('q');
+            }
+
+            searchBar.addEventListener('input', renderFilteredInternships);
+            filtersPanel.addEventListener('change', renderFilteredInternships);
+            filtersPanel.addEventListener('filtersreset', renderFilteredInternships);
+
+            if (searchForm) {
+                searchForm.addEventListener('submit', event => {
+                    event.preventDefault();
+                    const params = new URLSearchParams();
+                    const query = searchBar.value.trim();
+                    if (query) params.set('q', query);
+                    if (typeof DromosInternshipFilters !== 'undefined') {
+                        DromosInternshipFilters.writeQuery(params, filtersPanel);
+                    }
+                    const queryString = params.toString();
+                    history.replaceState({}, '', `${window.location.pathname}${queryString ? `?${queryString}` : ''}`);
+                    renderFilteredInternships();
+                });
+            }
+
+            filterToggle.addEventListener('click', event => {
+                event.preventDefault();
+                event.stopPropagation();
+                const willOpen = filtersPanel.hidden;
+                filtersPanel.hidden = !willOpen;
+                filterToggle.setAttribute('aria-expanded', String(willOpen));
+                filterToggle.setAttribute('aria-label', willOpen ? 'Cerrar filtros' : 'Abrir filtros');
+            });
+
+            document.addEventListener('click', event => {
+                if (!event.target.closest('.internship-search-form')) {
+                    filtersPanel.hidden = true;
+                    filterToggle.setAttribute('aria-expanded', 'false');
+                    filterToggle.setAttribute('aria-label', 'Abrir filtros');
+                }
+            });
+
+            firebase.auth().onAuthStateChanged(async user => {
+                currentUser = user;
+                currentProfile = null;
+                if (user) {
+                    try {
+                        const profileDoc = await firebase.firestore().collection('pasantes').doc(user.uid).get();
+                        if (profileDoc.exists) currentProfile = { tipo: 'pasante', ...profileDoc.data() };
+                        else {
+                            const companyDoc = await firebase.firestore().collection('empresas').doc(user.uid).get();
+                            if (companyDoc.exists) currentProfile = { tipo: 'empresa', ...companyDoc.data() };
+                            else {
+                                const teacherDoc = await firebase.firestore().collection('profesores').doc(user.uid).get();
+                                if (teacherDoc.exists) currentProfile = { tipo: 'profesor', ...teacherDoc.data() };
+                            }
+                        }
+                    } catch (e) {
+                        console.warn(e);
+                    }
+                }
+                await loadPasantias();
+            });
+        });
 
         function renderPasantias(list) {
             const grid = document.querySelector('.product-grid');
@@ -1017,15 +1266,6 @@
                     : openSlots !== null
                         ? `${openSlots === 1 ? 'Queda' : 'Quedan'} ${openSlots} puesto${openSlots === 1 ? '' : 's'}`
                         : 'Puesto abierto';
-                const imageGallery = imageUrls.map((url, imageIndex) => `
-                    <div class="gallery-slide ${imageIndex === 0 ? 'active' : ''}" data-index="${imageIndex}">
-                        <img src="${escapeHtml(url)}" alt="${escapeHtml(p.title || 'Pasantía')}, foto ${imageIndex + 1}" loading="lazy" onerror="this.onerror=null;this.src='IMG/textura_papel.jpg';">
-                    </div>
-                `).join('');
-                const galleryControls = imageUrls.length > 1 ? `
-                    <button class="gallery-btn gallery-prev" type="button" aria-label="Foto anterior">&#10094;</button>
-                    <button class="gallery-btn gallery-next" type="button" aria-label="Foto siguiente">&#10095;</button>
-                ` : '';
 
                 card.innerHTML = `
                     <button class="detail-close" type="button">&times;</button>
@@ -1083,25 +1323,6 @@
                 
                 const reviewsContainer = card.querySelector('.internship-reviews-list');
                 const saveButton = card.querySelector('.save-btn');
-                const slides = card.querySelectorAll('.gallery-slide');
-                const prevBtn = card.querySelector('.gallery-prev');
-                const nextBtn = card.querySelector('.gallery-next');
-                let currentSlideIndex = 0;
-
-                if (prevBtn && nextBtn) {
-                    prevBtn.addEventListener('click', event => {
-                        event.stopPropagation();
-                        slides[currentSlideIndex].classList.remove('active');
-                        currentSlideIndex = (currentSlideIndex - 1 + slides.length) % slides.length;
-                        slides[currentSlideIndex].classList.add('active');
-                    });
-                    nextBtn.addEventListener('click', event => {
-                        event.stopPropagation();
-                        slides[currentSlideIndex].classList.remove('active');
-                        currentSlideIndex = (currentSlideIndex + 1) % slides.length;
-                        slides[currentSlideIndex].classList.add('active');
-                    });
-                }
 
                 card.addEventListener('click', event => {
                     if (event.target.closest('.save-btn, .detail-close, .gallery-btn, form, input, textarea, button[type="submit"]')) return;
@@ -1109,10 +1330,12 @@
                     card.classList.add('expanded');
                     document.body.classList.add('detail-open');
                 });
+                
                 card.querySelector('.detail-close').addEventListener('click', () => {
                     card.classList.remove('expanded');
                     document.body.classList.remove('detail-open');
                 });
+                
                 if (canShowInternshipActions) {
                     saveButton.addEventListener('click', () => toggleSavedInternship(p, saveButton));
                 }
@@ -1140,77 +1363,6 @@
             });
             if (window.lucide) lucide.createIcons();
         }
-
-        document.addEventListener('DOMContentLoaded', () => {
-            const searchForm = document.getElementById('searchForm');
-            const searchBar = document.getElementById('searchBar');
-            const filtersPanel = document.getElementById('filtersPanel');
-            const filterToggle = document.getElementById('filterToggle');
-            searchBar.value = new URLSearchParams(window.location.search).get('q') || '';
-            DromosInternshipFilters.mount(filtersPanel, allInternships);
-            const syncSearchUrl = () => {
-                const params = new URLSearchParams();
-                const query = searchBar.value.trim();
-                if (query) params.set('q', query);
-                DromosInternshipFilters.writeQuery(params, filtersPanel);
-                const queryString = params.toString();
-                history.replaceState({}, '', `${window.location.pathname}${queryString ? `?${queryString}` : ''}`);
-            };
-            filtersPanel.addEventListener('change', () => {
-                syncSearchUrl();
-                renderFilteredInternships();
-            });
-            filtersPanel.addEventListener('filtersreset', () => {
-                syncSearchUrl();
-                renderFilteredInternships();
-            });
-            searchBar.addEventListener('input', renderFilteredInternships);
-            filterToggle.addEventListener('click', event => {
-                event.preventDefault();
-                event.stopPropagation();
-                const willOpen = filtersPanel.hidden;
-                filtersPanel.hidden = !willOpen;
-                filterToggle.setAttribute('aria-expanded', String(willOpen));
-                filterToggle.setAttribute('aria-label', willOpen ? 'Cerrar filtros' : 'Abrir filtros');
-            });
-            document.addEventListener('click', event => {
-                if (!event.target.closest('.internship-search-form')) {
-                    filtersPanel.hidden = true;
-                    filterToggle.setAttribute('aria-expanded', 'false');
-                    filterToggle.setAttribute('aria-label', 'Abrir filtros');
-                }
-            });
-            searchForm.addEventListener('submit', event => {
-                event.preventDefault();
-                const query = searchBar.value.trim();
-                syncSearchUrl();
-                const filters = DromosInternshipFilters.read(filtersPanel);
-                if (filters.type === 'empresa') {
-                    const companyParams = new URLSearchParams();
-                    if (query) companyParams.set('q', query);
-                    window.location.href = `Empresas.html?${companyParams.toString()}`;
-                    return;
-                }
-                renderFilteredInternships();
-            });
-            firebase.auth().onAuthStateChanged(async user => {
-                currentUser = user;
-                currentProfile = null;
-                if (user) {
-                    const profileDoc = await firebase.firestore().collection('pasantes').doc(user.uid).get();
-                    if (profileDoc.exists) currentProfile = { tipo: 'pasante', ...profileDoc.data() };
-                    else {
-                        const companyDoc = await firebase.firestore().collection('empresas').doc(user.uid).get();
-                        if (companyDoc.exists) currentProfile = { tipo: 'empresa', ...companyDoc.data() };
-                        else {
-                            const teacherDoc = await firebase.firestore().collection('profesores').doc(user.uid).get();
-                            if (teacherDoc.exists) currentProfile = { tipo: 'profesor', ...teacherDoc.data() };
-                        }
-                    }
-                }
-                await loadPasantias();
-            });
-        });
     </script>
 </body>
 <script src="theme.js"></script>

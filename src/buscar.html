@@ -10,7 +10,7 @@
     <script>
         const params = new URLSearchParams(window.location.search);
         const destination = params.get('type') === 'empresa' ? 'Empresas.html' : 'Pasantías.html';
-        window.location.replace(`${destination}${window.location.search}`);
+        window.location.replace(`${destination}?${params.toString()}`);
     </script>
 </body>
 </html>

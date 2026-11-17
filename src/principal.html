@@ -1881,14 +1881,26 @@
         }
 
         function openSearchResults() {
-            const query = document.getElementById('searchBar').value.trim();
-            const params = new URLSearchParams();
-            if (query) params.set('q', query);
+        const query = document.getElementById('searchBar').value.trim();
+        const params = new URLSearchParams();
+        if (query) params.set('q', query);
+        // Mantener la misma lógica de filtros si están activos
+        if (typeof DromosInternshipFilters !== 'undefined') {
             DromosInternshipFilters.writeQuery(params, document.getElementById('principalFilterPanel'));
-            const isCompanySearch = DromosInternshipFilters.read(document.getElementById('principalFilterPanel')).type === 'empresa';
-            const destination = isCompanySearch ? 'Empresas.html' : 'Pasantías.html';
-            window.location.href = `${destination}?${params.toString()}`;
         }
+        window.location.href = `buscar.html?${params.toString()}`;
+        }
+        document.addEventListener('DOMContentLoaded', () => {
+                const searchForm = document.getElementById('searchForm');
+                const searchBar = document.getElementById('searchBar');
+                if (searchForm) {
+                    searchForm.addEventListener('submit', (e) => {
+                        e.preventDefault();
+                        openSearchResults();
+                    });
+                }
+                // ... resto de la inicialización ...
+        });
 
         function updateSaveButton(button, isSaved) {
             button.classList.toggle('saved', isSaved);
