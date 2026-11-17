@@ -16,99 +16,101 @@
             padding: 0;
             box-sizing: border-box;
         }
-        body{
+        
+        body {
             margin: 0;
             padding: 0;
-            background-color:  #429EA6 ;
-            font-size: 20px;
+            background-color: #429EA6;
+            font-size: 16px; /* Ajustado para mejor lectura en móviles */
             text-align: center;
             overflow-x: hidden;
             font-family: Arial, sans-serif;
         }
+
         .centro {
-            margin-top: 80px;
+            margin-top: 60px;
             top: 0;
             position: relative;
             display: flex;
-            justify-content: flex-start;
+            justify-content: center;
             align-items: center;
-            height: 100vh;
             min-height: 100vh;
-            padding-top: 0;
+            padding-top: 20px;
             box-sizing: border-box;
         }
 
         .encabezado-logo {
             display: flex;
-            justify-content: space-around;
+            justify-content: center;
             align-items: center;
             flex-direction: column;
             width: 100vw;
-            margin-left: calc(-50vw + 50%);
-            margin-right: calc(-50vw + 50%);
-            margin-top: 0;
-            margin-bottom: 20px;
+            margin: 0;
             background-color: #EAF2F5;
             box-sizing: border-box;
-            padding: 50px 40px;
+            padding: 80px 20px 40px 20px;
             min-height: 100vh;
         }
         
-        /* Menú horizontal */
+        /* Menú horizontal adaptable */
         nav {
             width: 100%;
             display: flex;
             justify-content: center;
-            margin-bottom: 20px;
             position: fixed;
             top: 0;
             left: 0;
             right: 0;
             background-color: #EAF2F5;
             z-index: 1000;
-            padding: 15px 0;
+            padding: 10px 5px;
             box-shadow: 0 2px 5px rgba(0,0,0,0.1);
         }
+        
         ul.menu-animado { 
-            margin: auto 0; 
+            margin: 0; 
             padding: 0; 
             list-style: none; 
             display: flex;
-            width: auto;
-            max-width: 90vw;
+            width: 100%;
+            max-width: 100%;
             justify-content: center;
-            gap: 15px;
+            flex-wrap: wrap; /* Permite que los elementos bajen si no entran */
+            gap: 5px 10px;
             text-align: center;
-            white-space: nowrap;
         }
+
         ul.menu-animado li { 
             display: inline-block; 
             position: relative; 
         }
+
         ul.menu-animado a {
             color: #2A53B9;
             font-weight: 700;
-            font-size: 14px;
+            font-size: 12px; /* Reducido para celulares */
             text-transform: uppercase;
             text-decoration: none;
-            letter-spacing: 0.15em;
+            letter-spacing: 0.1em;
             display: inline-block;
-            padding: 8px 16px;
+            padding: 6px 8px;
             position: relative;
             cursor: pointer;
         }
+
         ul.menu-animado a:after {    
             background: none repeat scroll 0 0 transparent;
             bottom: 0;
             content: "";
             display: block;
-            height: 3px;
+            height: 2px;
             left: 50%;
             position: absolute;
             background: #F87575;
             transition: width 0.3s ease 0s, left 0.3s ease 0s;
             width: 0;
         }
+
         ul.menu-animado a:hover:after,
         ul.menu-animado a.activo:after { 
             width: 100%; 
@@ -118,65 +120,75 @@
         /* Contenido principal */
         .contenido-marca {
             display: flex;
-            flex-direction: row;
-            justify-content: space-between;
+            flex-direction: column; /* Apilado en celulares por defecto */
+            justify-content: center;
             align-items: center;
             width: 100%;
             max-width: 1300px;
+            gap: 20px;
         }
+
         .logo-oky {
-            width: 300px;
-            margin-left: 80px;
+            width: 180px; /* Tamaño adaptado para móviles */
+            margin-left: 0;
         }
+
         .logo-oky-fallback {
             align-items: center;
             color: #2A53B9;
             display: flex;
             font-family: 'TwCenMTCondensedExtraBold', Arial, sans-serif;
-            font-size: 64px;
-            height: 300px;
+            font-size: 48px;
+            height: 180px;
             justify-content: center;
-            margin-left: 80px;
-            width: 300px;
+            margin-left: 0;
+            width: 180px;
         }
+
         .texto-marca {
             display: flex;
             flex-direction: column;
             align-items: center;
             text-align: center;
+            width: 100%;
         }
+
         .subtitulo {
             font-family: 'TwCenMTCondensedExtraBold', Arial, sans-serif;
-            font-size: 30px;
+            font-size: 22px;
             font-weight: 700;
-            letter-spacing: 1.5px;
+            letter-spacing: 1px;
             text-transform: uppercase;
             color: #F87575;
-            margin: 10px 0;
+            margin: 5px 0;
         }
+
         .titulo {
             font-family: 'TwCenMTCondensedExtraBold', Arial, sans-serif;
-            font-size: 200px;
+            font-size: 70px; /* Reducido drásticamente para que no rompa la pantalla del celular */
             font-weight: 1000;
-            letter-spacing: 1.5px;
+            letter-spacing: 1px;
             text-transform: uppercase;
             color: #429EA6;
-            margin: 10px 0;
+            margin: 5px 0;
+            word-break: break-word;
         }
+
         .eslogan {
             font-family: 'TwCenMTCondensedExtraBold', Arial, sans-serif;
-            font-size: 20px;
+            font-size: 16px;
             font-weight: 700;
-            letter-spacing: 1.5px;
+            letter-spacing: 1px;
             text-transform: uppercase;
             color: #4f72ca;
-            margin: 0px 0;
+            margin: 0 10px;
         }
+
         button.button {
-            padding: 1.1em 2.8em;
-            font-size: 12px;
+            padding: 1em 2.2em;
+            font-size: 11px;
             text-transform: uppercase;
-            letter-spacing: 2.5px;
+            letter-spacing: 2px;
             font-weight: 700;
             color: #000;
             background-color: #fff;
@@ -186,8 +198,9 @@
             transition: all 0.3s ease 0s;
             cursor: pointer;
             outline: none;
-            margin-top: 10px;
+            margin-top: 20px;
         }
+
         button.button:hover {
             background-color: #4f72ca;
             box-shadow: 0px 15px 20px rgba(42, 83, 185, 0.4);
@@ -200,23 +213,66 @@
             display: none; /* Ocultas por defecto */
             max-width: 900px;
             margin: auto;
-            padding: 40px 20px;
+            padding: 20px;
         }
+
         .seccion-contenido p {
             font-family: Arial, sans-serif;
-            font-size: 26px;
-            line-height: 1.6;
+            font-size: 18px; /* Tamaño más legible en móviles */
+            line-height: 1.5;
             color: #2A53B9;
             font-weight: 400;
             text-align: center;
         }
+
         .seccion-contenido a {
             color: #F87575;
             text-decoration: none;
             font-weight: bold;
         }
+
         .seccion-contenido a:hover {
             text-decoration: underline;
+        }
+
+        /* Media Queries para pantallas más grandes (Tablets y Escritorio) */
+        @media (min-width: 768px) {
+            body {
+                font-size: 20px;
+            }
+            .contenido-marca {
+                flex-direction: row; /* Vuelve a ponerse lado a lado en pantallas grandes */
+                justify-content: space-between;
+            }
+            .logo-oky {
+                width: 300px;
+                margin-left: 40px;
+            }
+            .titulo {
+                font-size: 150px; /* Tamaño grande restaurado para PC */
+            }
+            .subtitulo {
+                font-size: 30px;
+            }
+            .eslogan {
+                font-size: 20px;
+            }
+            ul.menu-animado a {
+                font-size: 14px;
+                padding: 8px 16px;
+            }
+            nav {
+                padding: 15px 0;
+            }
+        }
+        
+        @media (min-width: 1024px) {
+            .titulo {
+                font-size: 200px;
+            }
+            .logo-oky {
+                margin-left: 80px;
+            }
         }
     </style>
     <link rel="stylesheet" href="theme.css">
@@ -310,7 +366,7 @@
                 } else {
                     // Ocultamos el index y todas las secciones descriptivas
                     vistaPrincipal.style.display = 'none';
-                    secciones.forEach(sec => sec.style.display = 'none');
+                    secciones.exports = secciones.forEach(sec => sec.style.display = 'none');
                     navLinks.forEach(l => l.classList.remove('activo'));
 
                     // Mostramos solo la sección seleccionada
