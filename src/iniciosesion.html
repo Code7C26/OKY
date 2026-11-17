@@ -418,6 +418,7 @@
 
             try {
                 const auth = firebase.auth();
+                auth.languageCode = "es";
                 const db = firebase.firestore();
                 let email = identifier.includes("@") ? identifier.toLowerCase() : "";
                 let profile = null;
