@@ -151,8 +151,7 @@
         .main {
             flex: 1;
             padding: 30px;
-            margin-left: 76px;
-            width: calc(100vw - 76px);
+            width: auto;
             min-width: 0;
         }
 
@@ -209,10 +208,10 @@
         .principal-search-action svg { height: 20px; width: 20px; }
 
         .header-title {
-            font-family: 'TwCenMTCondensedExtraBold';
-            font-size: 48px;
-            color: #F87575;
-            text-transform: uppercase;
+            display: block;
+            height: 60px;
+            object-fit: contain;
+            width: 230px;
         }
 
         /* CARRUSEL */
@@ -1138,6 +1137,11 @@
                 gap: 14px;
             }
 
+            .header-title {
+                height: 50px;
+                width: 190px;
+            }
+
             .header-search-form {
                 width: 100%;
             }
@@ -1424,7 +1428,7 @@
 
         <!-- HEADER -->
         <div class="header">
-            <div class="header-title">Dromos</div>
+            <img class="header-title" src="IMG/dromos-logo-oceleste.svg" alt="Dromos">
             <form id="searchForm" role="search" class="header-search-form">
                 <input class="search-bar" id="searchBar" name="q" type="search" placeholder="Buscar pasantías, empresas o ubicaciones..." autocomplete="off">
                 <div class="principal-search-actions">
@@ -1555,18 +1559,6 @@
             </div>
         </section>
 
-        <!-- SECCIÓN: ¡APROVECHÁ! LES QUEDA UNA VACANTE -->
-        <section class="internship-section-home">
-            <h2 class="recommendations-title">¡Aprovechá! les queda una vacante!!</h2>
-            <div class="product-grid-container">
-                <button class="carousel-arrow carousel-arrow-left" type="button" aria-label="Anterior">&#10094;</button>
-                <div class="product-grid one-vacancy-grid">
-                    <div class="internship-skeleton-card" aria-hidden="true"><div class="internship-skeleton-shape internship-skeleton-media"></div><div class="internship-skeleton-shape internship-skeleton-title"></div><div class="internship-skeleton-company"><div class="internship-skeleton-shape internship-skeleton-avatar"></div><div class="internship-skeleton-shape internship-skeleton-company-info"><div class="internship-skeleton-shape internship-skeleton-line"></div><div class="internship-skeleton-shape internship-skeleton-line"></div></div></div></div>
-                </div>
-                <button class="carousel-arrow carousel-arrow-right" type="button" aria-label="Siguiente">&#10095;</button>
-            </div>
-        </section>
-
         <!-- SECCIÓN: OFICIALES -->
         <section class="internship-section-home">
             <h2 class="recommendations-title">Pasantías oficiales</h2>
@@ -1586,6 +1578,18 @@
             <div class="product-grid-container">
                 <button class="carousel-arrow carousel-arrow-left" type="button" aria-label="Anterior">&#10094;</button>
                 <div class="product-grid teacher-internships-grid">
+                    <div class="internship-skeleton-card" aria-hidden="true"><div class="internship-skeleton-shape internship-skeleton-media"></div><div class="internship-skeleton-shape internship-skeleton-title"></div><div class="internship-skeleton-company"><div class="internship-skeleton-shape internship-skeleton-avatar"></div><div class="internship-skeleton-shape internship-skeleton-company-info"><div class="internship-skeleton-shape internship-skeleton-line"></div><div class="internship-skeleton-shape internship-skeleton-line"></div></div></div></div>
+                </div>
+                <button class="carousel-arrow carousel-arrow-right" type="button" aria-label="Siguiente">&#10095;</button>
+            </div>
+        </section>
+
+        <!-- SECCIÓN: ¡APROVECHÁ! LES QUEDA UNA VACANTE -->
+        <section class="internship-section-home">
+            <h2 class="recommendations-title">¡Aprovechá! les queda una vacante!!</h2>
+            <div class="product-grid-container">
+                <button class="carousel-arrow carousel-arrow-left" type="button" aria-label="Anterior">&#10094;</button>
+                <div class="product-grid one-vacancy-grid">
                     <div class="internship-skeleton-card" aria-hidden="true"><div class="internship-skeleton-shape internship-skeleton-media"></div><div class="internship-skeleton-shape internship-skeleton-title"></div><div class="internship-skeleton-company"><div class="internship-skeleton-shape internship-skeleton-avatar"></div><div class="internship-skeleton-shape internship-skeleton-company-info"><div class="internship-skeleton-shape internship-skeleton-line"></div><div class="internship-skeleton-shape internship-skeleton-line"></div></div></div></div>
                 </div>
                 <button class="carousel-arrow carousel-arrow-right" type="button" aria-label="Siguiente">&#10095;</button>
@@ -2048,6 +2052,7 @@
             const oneVacancyGrid = document.querySelector('.one-vacancy-grid');
             const officialGrid = document.querySelector('.official-internships-grid');
             const teacherGrid = document.querySelector('.teacher-internships-grid');
+            const recommendedSection = recommendedGrid.closest('.internship-section-home');
             
             recommendedGrid.innerHTML = '';
             oneVacancyGrid.innerHTML = '';
@@ -2055,6 +2060,7 @@
             teacherGrid.innerHTML = '';
 
             if (!Array.isArray(list) || list.length === 0) {
+                recommendedSection.hidden = true;
                 recommendedGrid.innerHTML = '<div>No hay pasantías disponibles.</div>';
                 oneVacancyGrid.innerHTML = '<div>No hay pasantías disponibles.</div>';
                 officialGrid.innerHTML = '<div>No hay pasantías oficiales disponibles.</div>';
@@ -2093,7 +2099,7 @@
             const officialList = nonTeacherList;
             const teacherList = list.filter(isTeacherPostedInternship);
 
-            if (!recommendedList.length) recommendedGrid.innerHTML = '<div>No hay pasantías recomendadas para tu área.</div>';
+            recommendedSection.hidden = recommendedList.length === 0;
             if (!oneVacancyList.length) oneVacancyGrid.innerHTML = '<div>No hay pasantías con una vacante disponible.</div>';
             if (!officialList.length) officialGrid.innerHTML = '<div>No hay pasantías oficiales disponibles.</div>';
             if (!teacherList.length) teacherGrid.innerHTML = '<div>No hay pasantías subidas por profesores.</div>';

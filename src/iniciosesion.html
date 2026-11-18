@@ -469,7 +469,25 @@
                     throw new Error("Confirmá tu correo antes de ingresar. Te enviamos el enlace nuevamente.");
                 }
 
-                sessionStorage.setItem("usuario", JSON.stringify({ ...(profile || {}), uid: credential.user.uid, tipo: tipo || "pasante" }));
+                if (!tipo) {
+                    for (const [collection, role] of [
+                        ["pasantes", "pasante"],
+                        ["empresas", "empresa"],
+                        ["profesores", "profesor"]
+                    ]) {
+                        try {
+                            const snapshot = await db.collection(collection).doc(credential.user.uid).get();
+                            if (!snapshot.exists) continue;
+                            profile = { uid: snapshot.id, ...snapshot.data() };
+                            tipo = role;
+                            break;
+                        } catch (error) {
+                            console.warn(`Error buscando perfil en ${collection}:`, error);
+                        }
+                    }
+                }
+
+                sessionStorage.setItem("usuario", JSON.stringify({ ...(profile || {}), uid: credential.user.uid, tipo }));
                 showLoginMessage("¡Inicio de sesión exitoso! Redirigiendo...", "success");
                 setTimeout(() => { window.location.href = "principal.html"; }, 1500);
 

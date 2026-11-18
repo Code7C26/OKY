@@ -28,14 +28,14 @@
         }
 
         .centro {
-            margin-top: 60px;
+            margin-top: 0;
             top: 0;
             position: relative;
             display: flex;
             justify-content: center;
             align-items: center;
             min-height: 100vh;
-            padding-top: 20px;
+            min-height: 100svh;
             box-sizing: border-box;
         }
 
@@ -48,8 +48,9 @@
             margin: 0;
             background-color: #EAF2F5;
             box-sizing: border-box;
-            padding: 80px 20px 40px 20px;
+            padding: 88px 24px 24px;
             min-height: 100vh;
+            min-height: 100svh;
         }
         
         /* Menú horizontal adaptable */
@@ -61,10 +62,12 @@
             top: 0;
             left: 0;
             right: 0;
-            background-color: #EAF2F5;
+            background-color: rgba(234, 242, 245, .96);
+            border-bottom: 1px solid rgba(66, 158, 166, .2);
             z-index: 1000;
-            padding: 10px 5px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            padding: 12px 16px;
+            box-shadow: 0 8px 24px rgba(12, 24, 54, .08);
+            backdrop-filter: blur(14px);
         }
         
         ul.menu-animado { 
@@ -72,11 +75,12 @@
             padding: 0; 
             list-style: none; 
             display: flex;
-            width: 100%;
+            width: auto;
             max-width: 100%;
             justify-content: center;
             flex-wrap: wrap; /* Permite que los elementos bajen si no entran */
-            gap: 5px 10px;
+            align-items: center;
+            gap: 6px 10px;
             text-align: center;
         }
 
@@ -88,61 +92,107 @@
         ul.menu-animado a {
             color: #2A53B9;
             font-weight: 700;
-            font-size: 12px; /* Reducido para celulares */
+            font-size: 13px;
             text-transform: uppercase;
             text-decoration: none;
-            letter-spacing: 0.1em;
+            letter-spacing: 0.07em;
             display: inline-block;
-            padding: 6px 8px;
+            padding: 10px 14px;
             position: relative;
             cursor: pointer;
+            transition: color .18s ease;
         }
 
-        ul.menu-animado a:after {    
-            background: none repeat scroll 0 0 transparent;
-            bottom: 0;
+        ul.menu-animado a:after {
+            background: #F87575;
+            bottom: 3px;
             content: "";
-            display: block;
             height: 2px;
             left: 50%;
             position: absolute;
-            background: #F87575;
-            transition: width 0.3s ease 0s, left 0.3s ease 0s;
+            transition: width .22s ease, left .22s ease;
             width: 0;
         }
 
         ul.menu-animado a:hover:after,
-        ul.menu-animado a.activo:after { 
-            width: 100%; 
-            left: 0; 
+        ul.menu-animado a.activo:after {
+            left: 0;
+            width: 100%;
+        }
+
+        ul.menu-animado a:hover,
+        ul.menu-animado a.activo {
+            color: #429EA6;
+        }
+
+        html.theme-dark nav {
+            background-color: rgba(29, 40, 47, .96);
+            border-bottom-color: #35464e;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, .24);
+        }
+
+        html.theme-dark ul.menu-animado a {
+            color: #edf5f5;
+        }
+
+        html.theme-dark ul.menu-animado a:after {
+            background: #67c8c1;
+        }
+
+        html.theme-dark ul.menu-animado a:hover,
+        html.theme-dark ul.menu-animado a.activo {
+            color: #67c8c1;
         }
 
         /* Contenido principal */
         .contenido-marca {
             display: flex;
-            flex-direction: column; /* Apilado en celulares por defecto */
+            flex-direction: column;
             justify-content: center;
             align-items: center;
             width: 100%;
-            max-width: 1300px;
-            gap: 20px;
+            max-width: 1400px;
+            gap: 36px;
         }
 
-        .logo-oky {
-            width: 180px; /* Tamaño adaptado para móviles */
-            margin-left: 0;
+        .logo-dromos {
+            display: block;
+            height: auto;
+            margin: 12px 0 18px;
+            max-width: 760px;
+            width: 100%;
         }
 
-        .logo-oky-fallback {
+        .marca-respaldo {
             align-items: center;
-            color: #2A53B9;
             display: flex;
-            font-family: 'TwCenMTCondensedExtraBold', Arial, sans-serif;
-            font-size: 48px;
-            height: 180px;
+            color: #429EA6;
+            gap: 10px;
             justify-content: center;
-            margin-left: 0;
-            width: 180px;
+            margin: 8px 0 14px;
+        }
+
+        .marca-respaldo-intro {
+            color: #429EA6;
+            font-family: 'TwCenMTCondensedExtraBold', Arial, sans-serif;
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: .04em;
+        }
+
+        .logo-oky-small {
+            display: block;
+            height: 58px;
+            object-fit: contain;
+            width: 56px;
+        }
+
+        .marca-respaldo-texto {
+            color: #429EA6;
+            font-family: 'TwCenMTCondensedExtraBold', Arial, sans-serif;
+            font-size: 34px;
+            font-weight: 700;
+            letter-spacing: 1px;
         }
 
         .texto-marca {
@@ -155,7 +205,7 @@
 
         .subtitulo {
             font-family: 'TwCenMTCondensedExtraBold', Arial, sans-serif;
-            font-size: 22px;
+            font-size: clamp(32px, 3.2vw, 42px);
             font-weight: 700;
             letter-spacing: 1px;
             text-transform: uppercase;
@@ -163,20 +213,9 @@
             margin: 5px 0;
         }
 
-        .titulo {
-            font-family: 'TwCenMTCondensedExtraBold', Arial, sans-serif;
-            font-size: 70px; /* Reducido drásticamente para que no rompa la pantalla del celular */
-            font-weight: 1000;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-            color: #429EA6;
-            margin: 5px 0;
-            word-break: break-word;
-        }
-
         .eslogan {
             font-family: 'TwCenMTCondensedExtraBold', Arial, sans-serif;
-            font-size: 16px;
+            font-size: clamp(20px, 2.2vw, 28px);
             font-weight: 700;
             letter-spacing: 1px;
             text-transform: uppercase;
@@ -185,8 +224,8 @@
         }
 
         button.button {
-            padding: 1em 2.2em;
-            font-size: 11px;
+            padding: 1.15em 2.7em;
+            font-size: 17px;
             text-transform: uppercase;
             letter-spacing: 2px;
             font-weight: 700;
@@ -198,7 +237,7 @@
             transition: all 0.3s ease 0s;
             cursor: pointer;
             outline: none;
-            margin-top: 20px;
+            margin-top: 28px;
         }
 
         button.button:hover {
@@ -240,40 +279,15 @@
             body {
                 font-size: 20px;
             }
-            .contenido-marca {
-                flex-direction: row; /* Vuelve a ponerse lado a lado en pantallas grandes */
-                justify-content: space-between;
-            }
-            .logo-oky {
-                width: 300px;
-                margin-left: 40px;
-            }
-            .titulo {
-                font-size: 150px; /* Tamaño grande restaurado para PC */
-            }
-            .subtitulo {
-                font-size: 30px;
-            }
-            .eslogan {
-                font-size: 20px;
-            }
             ul.menu-animado a {
-                font-size: 14px;
-                padding: 8px 16px;
+                font-size: 15px;
+                padding: 11px 18px;
             }
             nav {
-                padding: 15px 0;
+                padding: 14px 20px;
             }
         }
         
-        @media (min-width: 1024px) {
-            .titulo {
-                font-size: 200px;
-            }
-            .logo-oky {
-                margin-left: 80px;
-            }
-        }
     </style>
     <link rel="stylesheet" href="theme.css">
 </head>
@@ -294,13 +308,15 @@
             <!-- VISTA PRINCIPAL ORIGINAL (INDEX) -->
             <div id="vista-principal" style="width: 100%; display: flex; flex-direction: column; align-items: center;">
                 <div class="contenido-marca">
-                    <img src="IMG/LOGOOKIIIIconcolores.svg" alt="Logo OKY" class="logo-oky" onerror="this.hidden=true;this.nextElementSibling.hidden=false;">
-                    <span class="logo-oky-fallback" aria-label="Logo OKY" hidden>OKY</span>
-
                     <div class="texto-marca">
                         <span class="subtitulo">¿Quiénes somos?</span>
-                        <h1 class="titulo dromos-wordmark">DROMOS</h1>
+                        <img class="logo-dromos" src="IMG/dromos-logo-oceleste.svg" alt="Dromos">
                         <span class="eslogan">El camino entre tu potencial y tu futuro.</span>
+                        <div class="marca-respaldo">
+                            <span class="marca-respaldo-intro">Traído x</span>
+                            <img class="logo-oky-small" src="IMG/LOGOOKIIIIconcolores.svg" alt="">
+                            <span class="marca-respaldo-texto">OKY</span>
+                        </div>
                     </div>
                 </div>
                 <a href="iniciosesion.html">
