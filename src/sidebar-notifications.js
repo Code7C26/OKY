@@ -90,9 +90,42 @@ window.DromosNotificationProfiles = (() => {
     const notificationFooter = document.getElementById('notificationFooter');
     if (!button || !badge || !window.firebase?.auth || !window.firebase?.firestore) return;
 
+    const accountRoles = ['pasante', 'empresa', 'profesor'];
+
+    function readCachedAccount() {
+        const serializedAccount = sessionStorage.getItem('usuario');
+        if (!serializedAccount) return null;
+        try {
+            const account = JSON.parse(serializedAccount);
+            return account && typeof account === 'object' ? account : null;
+        } catch (error) {
+            console.warn('No se pudo leer el tipo de cuenta guardado:', error);
+            return null;
+        }
+    }
+
+    function getCachedRole(user) {
+        const account = readCachedAccount();
+        if (!account || (user && account.uid !== user.uid) || !accountRoles.includes(account.tipo)) return '';
+        return account.tipo;
+    }
+
+    function cacheResolvedRole(user) {
+        const account = readCachedAccount();
+        const matchingAccount = account && account.uid === user.uid ? account : {};
+        try {
+            sessionStorage.setItem('usuario', JSON.stringify({
+                ...matchingAccount,
+                uid: user.uid,
+                tipo: currentRole
+            }));
+        } catch (error) {
+            console.warn('No se pudo guardar el tipo de cuenta:', error);
+        }
+    }
+
     let currentUser = null;
     let currentRole = '';
-    let profileResolved = false;
     let unsubscribeNotifications = null;
     let unsubscribeProposals = null;
     let authGeneration = 0;
@@ -310,7 +343,7 @@ window.DromosNotificationProfiles = (() => {
         const sidebar = document.querySelector('.global-sidebar');
         if (!sidebar) return;
         let link = document.getElementById('workManagementMenuItem');
-        const shouldShow = currentRole === 'profesor' || currentRole === 'empresa' || !profileResolved;
+        const shouldShow = currentRole === 'profesor' || currentRole === 'empresa';
         if (!shouldShow) {
             link?.remove();
             return;
@@ -401,14 +434,11 @@ window.DromosNotificationProfiles = (() => {
         }
     }
 
-    syncWorkManagementLink();
-
     firebase.auth().onAuthStateChanged(async user => {
         const generation = ++authGeneration;
         stopListeners();
         currentUser = user;
-        currentRole = '';
-        profileResolved = !user;
+        currentRole = user ? getCachedRole(user) : '';
         teacherProfile = null;
         syncWorkManagementLink();
         lastKnownNotificationIds.clear();
@@ -421,7 +451,7 @@ window.DromosNotificationProfiles = (() => {
         try {
             await loadProfile(user, generation);
             if (generation !== authGeneration) return;
-            profileResolved = true;
+            cacheResolvedRole(user);
             syncWorkManagementLink();
             if (!currentRole) return;
             listenForNotifications(user, generation);
