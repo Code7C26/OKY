@@ -1339,6 +1339,7 @@
         }
 
         .apply-form input,
+        .apply-form select,
         .apply-form textarea {
             width: 100%;
             box-sizing: border-box;
@@ -1373,6 +1374,105 @@
             width: 100%;
         }
 
+        @media (max-width: 700px) {
+            .header {
+                margin-bottom: 18px;
+            }
+
+            .header-title {
+                height: 44px;
+                width: 160px;
+            }
+
+            .search-bar {
+                font-size: 16px;
+                padding-left: 12px;
+                padding-right: 84px;
+            }
+
+            .carousel {
+                border-radius: 16px;
+                height: clamp(170px, 50vw, 200px);
+                margin-bottom: 16px;
+            }
+
+            .carousel img {
+                height: 100%;
+            }
+
+            .carousel-label {
+                bottom: 16px;
+                font-size: clamp(24px, 6.6vw, 34px);
+                right: 16px;
+            }
+
+            .quick-filters-wrapper {
+                gap: 6px;
+                margin: 12px 0 20px;
+            }
+
+            .quick-filter-chip {
+                font-size: 13px;
+                min-height: 36px;
+                padding: 7px 12px;
+            }
+
+            .recommendations-title {
+                font-size: clamp(27px, 7.4vw, 32px);
+                line-height: 1.1;
+                margin: 16px 0 10px;
+            }
+
+            .internship-section-home {
+                margin-bottom: 24px;
+            }
+
+            .product-grid {
+                gap: 14px;
+                padding: 8px 0 12px;
+                scroll-padding-inline: 16px;
+                scroll-snap-type: x proximity;
+            }
+
+            .product-card,
+            .internship-skeleton-card {
+                flex-basis: min(290px, calc(100vw - 56px));
+                scroll-snap-align: start;
+                width: min(290px, calc(100vw - 56px));
+            }
+
+            .product-card:not(.expanded) .product-img {
+                aspect-ratio: 4 / 3;
+            }
+
+            .product-card.expanded {
+                border-radius: 16px;
+                height: calc(100dvh - 24px);
+                left: 12px;
+                max-height: calc(100dvh - 24px);
+                padding: 14px;
+                right: 12px;
+                top: 12px;
+            }
+
+            .product-card.expanded .detail-close {
+                height: 48px;
+                left: auto;
+                right: 14px;
+                top: 14px;
+                width: 48px;
+                z-index: 20;
+            }
+
+            .product-card.expanded .product-content {
+                padding: 16px 12px 96px;
+            }
+
+            .product-card.expanded .product-title {
+                font-size: 24px;
+            }
+        }
+
         .apply-message {
             font-size: 12px;
             margin-top: 6px;
@@ -1380,7 +1480,6 @@
     </style>
     <link rel="stylesheet" href="theme.css">
     <link rel="stylesheet" href="sidebar.css">
-    <link rel="stylesheet" href="company-profile-modal.css">
     <link rel="stylesheet" href="internship-filters.css">
 </head>
 
@@ -1428,7 +1527,9 @@
 
         <!-- HEADER -->
         <div class="header">
-            <img class="header-title" src="IMG/dromos-logo-oceleste.svg" alt="Dromos">
+            <a href="index.html" aria-label="Ir al inicio de Dromos">
+                <img class="header-title" src="IMG/dromos-logo-oceleste.svg" alt="Dromos">
+            </a>
             <form id="searchForm" role="search" class="header-search-form">
                 <input class="search-bar" id="searchBar" name="q" type="search" placeholder="Buscar pasantías, empresas o ubicaciones..." autocomplete="off">
                 <div class="principal-search-actions">
@@ -1613,7 +1714,8 @@
     <script src="https://www.gstatic.com/firebasejs/13.0.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore-compat.js"></script>
     <script src="./firebase-config.js"></script>
-    <script src="company-profile-modal.js"></script>
+    <script src="./application-form-utils.js"></script>
+    <script src="profile-navigation.js"></script>
     <script src="sidebar-notifications.js"></script>
     <script src="internship-filters.js"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
@@ -1778,19 +1880,20 @@
         }
 
         async function submitApplication(pasanta, form, message) {
-            if (!currentUser || !currentProfile || currentProfile.tipo !== 'pasante') {
-                message.textContent = 'Solo las cuentas de pasante pueden postularse.';
+            const eligibilityMessage = DromosApplicationForms.getEligibilityMessage(currentUser, currentProfile);
+            if (eligibilityMessage) {
+                message.textContent = eligibilityMessage;
                 return;
             }
             const formData = new FormData(form);
-            const cvUrl = String(formData.get('cvUrl') || '').trim();
             const reason = String(formData.get('reason') || '').trim();
-            const contact = String(formData.get('contact') || '').trim();
             const preferredStartDate = String(formData.get('fechaInicioDeseada') || '').trim();
-            if (!cvUrl || !reason || !contact) {
-                message.textContent = 'Completá todos los campos para postularte.';
+            const schedule = DromosApplicationForms.getSelectedSchedule(form, pasanta);
+            if (!reason || !schedule) {
+                message.textContent = !reason ? 'Contanos por qué te interesa esta pasantía.' : 'Elegí un horario para continuar.';
                 return;
             }
+            const profileApplicationData = DromosApplicationForms.getProfileApplicationData(currentProfile);
             try {
                 const database = firebase.firestore();
                 const companyId = pasanta.empresaId || pasanta.ownerId || '';
@@ -1806,9 +1909,9 @@
                     pasanteNombre: currentProfile.nombre || '',
                     duration: pasanta.duration || pasanta.duracion || '',
                     fechaInicioDeseada: preferredStartDate,
-                    cvUrl,
+                    ...profileApplicationData,
+                    ...schedule,
                     motivo: reason,
-                    contacto: contact,
                     estado: 'nuevo',
                     fecha: firebase.firestore.FieldValue.serverTimestamp()
                 };
@@ -1984,14 +2087,11 @@
                     ${positionClosed ? '<p class="apply-message">Este puesto está cerrado.</p>' : ''}
                     ${!isTeacherPost && !positionClosed ? `
                         <form class="apply-form">
-                            <label>Link a tu CV</label>
-                            <input name="cvUrl" type="url" placeholder="https://..." required>
                             <label>Fecha de inicio deseada (opcional)</label>
                             <input name="fechaInicioDeseada" type="date">
+                            ${DromosApplicationForms.renderScheduleChoice(p)}
                             <label>¿Por qué te interesa?</label>
                             <textarea name="reason" required></textarea>
-                            <label>Contacto</label>
-                            <input name="contact" type="text" placeholder="Teléfono o email" required>
                             <button class="submit-button" type="submit">Enviar postulación</button>
                             <div class="apply-message"></div>
                         </form>
@@ -2157,6 +2257,7 @@
                     if (applyButton && applyForm) {
                         applyButton.addEventListener('click', e => {
                             e.stopPropagation();
+                            applyMessage.textContent = DromosApplicationForms.getEligibilityMessage(currentUser, currentProfile);
                             applyForm.classList.toggle('visible');
                         });
                     }

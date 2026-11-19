@@ -431,7 +431,7 @@
             margin: 10px 0 5px;
         }
 
-        .apply-form input, .apply-form textarea {
+        .apply-form input, .apply-form select, .apply-form textarea {
             width: 100%;
             box-sizing: border-box;
             padding: 10px;
@@ -527,6 +527,7 @@
     <script src="https://www.gstatic.com/firebasejs/13.0.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore-compat.js"></script>
     <script src="./firebase-config.js"></script>
+    <script src="./application-form-utils.js"></script>
     <script src="sidebar-notifications.js"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
 
@@ -569,8 +570,9 @@
         }
 
         async function submitApplication(pasanta, form, message) {
-            if (!currentUser || !currentProfile || currentProfile.tipo !== 'pasante') {
-                message.textContent = 'Solo las cuentas de pasante pueden postularse.';
+            const eligibilityMessage = DromosApplicationForms.getEligibilityMessage(currentUser, currentProfile);
+            if (eligibilityMessage) {
+                message.textContent = eligibilityMessage;
                 return;
             }
             if (['cerrado', 'closed'].includes(String(pasanta.estadoPuesto || '').toLowerCase())) {
@@ -578,13 +580,13 @@
                 return;
             }
             const formData = new FormData(form);
-            const cvUrl = String(formData.get('cvUrl') || '').trim();
             const reason = String(formData.get('reason') || '').trim();
-            const contact = String(formData.get('contact') || '').trim();
-            if (!cvUrl || !reason || !contact) {
-                message.textContent = 'Completá todos los campos para postularte.';
+            const schedule = DromosApplicationForms.getSelectedSchedule(form, pasanta);
+            if (!reason || !schedule) {
+                message.textContent = !reason ? 'Contanos por qué te interesa esta pasantía.' : 'Elegí un horario para continuar.';
                 return;
             }
+            const profileApplicationData = DromosApplicationForms.getProfileApplicationData(currentProfile);
             try {
                 await firebase.firestore().collection('solicitudes').add({
                     pasantiaId: String(pasanta.id),
@@ -593,9 +595,9 @@
                     empresa: pasanta.company || '',
                     pasanteId: currentUser.uid,
                     pasanteNombre: currentProfile.nombre || '',
-                    cvUrl,
+                    ...profileApplicationData,
+                    ...schedule,
                     motivo: reason,
-                    contacto: contact,
                     fechaInicio: pasanta.fechaInicio || '',
                     fechaFin: pasanta.fechaFin || '',
                     estado: 'pendiente',
@@ -756,12 +758,9 @@
                         </div>
                         ${positionClosed ? '<p class="apply-message">Este puesto está cerrado y ya no recibe postulaciones.</p>' : `<button class="apply-button${canShowInternshipActions ? '' : ' role-action-hidden'}" id="modalApplyBtn" type="button">Postularme</button>
                         <form class="apply-form${canShowInternshipActions ? '' : ' role-action-hidden'}" id="modalApplyForm">
-                            <label>Link a tu CV</label>
-                            <input name="cvUrl" type="url" placeholder="https://..." required>
+                            ${DromosApplicationForms.renderScheduleChoice(p)}
                             <label>¿Por qué te interesa esta pasantía?</label>
                             <textarea name="reason" required></textarea>
-                            <label>Información de contacto</label>
-                            <input name="contact" type="text" placeholder="Teléfono o email" required>
                             <button class="apply-button" type="submit" style="display:inline-block; margin-top: 10px;">Enviar postulación</button>
                             <div class="apply-message" id="modalApplyMessage"></div>
                         </form>`}
@@ -803,8 +802,10 @@
             }
             if (canShowInternshipActions && applyBtn && applyForm) {
                 applyBtn.addEventListener('click', () => {
-                    if (!currentUser || !currentProfile || currentProfile.tipo !== 'pasante') {
-                        applyMessage.textContent = 'Solo las cuentas de pasante pueden postularse.';
+                    const eligibilityMessage = DromosApplicationForms.getEligibilityMessage(currentUser, currentProfile);
+                    applyMessage.textContent = eligibilityMessage;
+                    if (eligibilityMessage) {
+                        applyForm.classList.add('visible');
                         return;
                     }
                     applyForm.classList.toggle('visible');

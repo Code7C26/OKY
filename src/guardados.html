@@ -508,7 +508,7 @@
         }
         .apply-form.visible { display: block; }
         .apply-form label { display: block; color: #0C189B; font-size: 13px; font-weight: bold; margin: 8px 0 4px; }
-        .apply-form input, .apply-form textarea { width: 100%; box-sizing: border-box; padding: 8px; border: 1px solid #429EA6; border-radius: 6px; font: inherit; font-size: 13px; }
+        .apply-form input, .apply-form select, .apply-form textarea { width: 100%; box-sizing: border-box; padding: 8px; border: 1px solid #429EA6; border-radius: 6px; font: inherit; font-size: 13px; }
         .apply-form textarea { min-height: 60px; resize: vertical; }
         .submit-button { background: #2A53B9; color: white; border: none; padding: 9px 14px; border-radius: 6px; cursor: pointer; font-weight: bold; margin-top: 8px; width: 100%; }
         .apply-message { font-size: 12px; margin-top: 6px; color: #617386; }
@@ -548,7 +548,7 @@
         html.theme-dark .company-name, html.theme-dark .product-title { color: #edf5f5; }
         html.theme-dark .internship-fact strong { color: #edf5f5; }
         html.theme-dark .internship-description p { color: #a9bec3; }
-        html.theme-dark .apply-form input, html.theme-dark .apply-form textarea { background: #12191f; border-color: #35464e; color: #edf5f5; }
+        html.theme-dark .apply-form input, html.theme-dark .apply-form select, html.theme-dark .apply-form textarea { background: #12191f; border-color: #35464e; color: #edf5f5; }
 
         /* ESTILOS ADICIONALES VISTAS PROFESOR */
         .status, .empty-state { background: white; border: 1px solid #dce7e6; border-radius: 10px; color: #617386; padding: 20px; }
@@ -743,6 +743,7 @@
     <script src="https://www.gstatic.com/firebasejs/13.0.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore-compat.js"></script>
     <script src="./firebase-config.js"></script>
+    <script src="./application-form-utils.js"></script>
     <script src="sidebar-notifications.js"></script>
     <script src="theme.js"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
@@ -877,12 +878,9 @@
                             ${positionClosed ? '' : '<button class="apply-button" type="button">Postularme</button>'}
                             ${positionClosed ? '<p class="apply-message">Este puesto está cerrado y ya no recibe postulaciones.</p>' : ''}
                             ${positionClosed ? '' : `<form class="apply-form">
-                                <label>Link a tu CV</label>
-                                <input name="cvUrl" type="url" placeholder="https://..." required>
+                                ${DromosApplicationForms.renderScheduleChoice(data)}
                                 <label>¿Por qué te interesa esta pasantía?</label>
                                 <textarea name="reason" required></textarea>
-                                <label>Información de contacto</label>
-                                <input name="contact" type="text" placeholder="Teléfono o email" required>
                                 <button class="submit-button" type="submit">Enviar postulación</button>
                                 <div class="apply-message"></div>
                             </form>`}
@@ -977,6 +975,7 @@
                 if (applyButton && applyForm) {
                     applyButton.addEventListener('click', e => {
                         e.stopPropagation();
+                        applyMessage.textContent = DromosApplicationForms.getEligibilityMessage(currentUser, currentProfile);
                         applyForm.classList.toggle('visible');
                     });
                 }
@@ -1026,17 +1025,16 @@
         }
 
         async function submitSavedApplication(pasanta, form, message, button) {
-            if (!currentUser || !currentProfile || currentProfile.tipo !== 'pasante') {
-                message.textContent = 'Solo las cuentas de pasante pueden postularse.';
+            const eligibilityMessage = DromosApplicationForms.getEligibilityMessage(currentUser, currentProfile);
+            if (eligibilityMessage) {
+                message.textContent = eligibilityMessage;
                 return;
             }
             const internshipId = String(pasanta.id || '');
             const formData = new FormData(form);
-            const cvUrl = String(formData.get('cvUrl') || '').trim();
             const reason = String(formData.get('reason') || '').trim();
-            const contact = String(formData.get('contact') || '').trim();
-            if (!cvUrl || !reason || !contact) {
-                message.textContent = 'Completá todos los campos para postularte.';
+            if (!reason) {
+                message.textContent = 'Contanos por qué te interesa esta pasantía.';
                 return;
             }
 
@@ -1044,6 +1042,12 @@
             try {
                 const internshipSnapshot = await firebase.firestore().collection('pasantias').doc(internshipId).get();
                 const currentInternship = internshipSnapshot.exists ? internshipSnapshot.data() : null;
+                const schedule = DromosApplicationForms.getSelectedSchedule(form, currentInternship || pasanta);
+                if (!schedule) {
+                    message.textContent = 'Elegí un horario para continuar.';
+                    return;
+                }
+                const profileApplicationData = DromosApplicationForms.getProfileApplicationData(currentProfile);
                 await firebase.firestore().collection('solicitudes').add({
                     pasantiaId: internshipId,
                     pasantiaTitulo: currentInternship?.title || pasanta.title || 'Pasantía',
@@ -1051,9 +1055,9 @@
                     empresa: currentInternship?.company || pasanta.company || '',
                     pasanteId: currentUser.uid,
                     pasanteNombre: currentProfile.nombre || '',
-                    cvUrl,
+                    ...profileApplicationData,
+                    ...schedule,
                     motivo: reason,
-                    contacto: contact,
                     estado: 'pendiente',
                     fecha: new Date()
                 });

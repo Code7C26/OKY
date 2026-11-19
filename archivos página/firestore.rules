@@ -13,6 +13,51 @@ service cloud.firestore {
       return request.auth != null && request.auth.token.email_verified == true;
     }
 
+    function hasValidStudentApplicationProfile(userId) {
+      let profilePath = /databases/$(database)/documents/pasantes/$(userId);
+      let profile = exists(profilePath) ? get(profilePath).data : {};
+      let professorUid = profile.get('profesorUid', '');
+      let cvUrl = profile.get('cvUrl', '');
+      let hasProfileContact =
+        (profile.get('telefono', '') is string && profile.get('telefono', '').size() > 0) ||
+        (profile.get('contactEmail', '') is string && profile.get('contactEmail', '').size() > 0) ||
+        (profile.get('contactLinks', '') is string && profile.get('contactLinks', '').size() > 0) ||
+        (profile.get('linktree', '') is string && profile.get('linktree', '').size() > 0) ||
+        (profile.get('web', '') is string && profile.get('web', '').size() > 0) ||
+        (profile.get('sitioWeb', '') is string && profile.get('sitioWeb', '').size() > 0);
+      return exists(profilePath) &&
+        professorUid is string && professorUid.size() > 0 &&
+        exists(/databases/$(database)/documents/profesores/$(professorUid)) &&
+        request.resource.data.get('profesorUid', '') == professorUid &&
+        cvUrl is string && cvUrl.matches('https?://.+') &&
+        request.resource.data.get('cvUrl', '') == cvUrl &&
+        hasProfileContact &&
+        request.resource.data.get('contacto', '') is string &&
+        request.resource.data.get('contacto', '').size() > 0;
+    }
+
+    function canStudentCreateApplication() {
+      return request.auth != null &&
+        request.resource.data.pasanteId == request.auth.uid &&
+        hasValidStudentApplicationProfile(request.auth.uid);
+    }
+
+    function hasValidApplicationSchedule() {
+      let internshipId = request.resource.data.get('pasantiaId', '');
+      let internshipPath = /databases/$(database)/documents/pasantias/$(internshipId);
+      let internshipExists = internshipId is string && internshipId.size() > 0 && exists(internshipPath);
+      let internship = internshipExists ? get(internshipPath).data : {};
+      let scheduleSlots = internship.get('scheduleSlots', []);
+      let selectedIndex = request.resource.data.get('scheduleSlotIndex', -1);
+      return !internshipExists ||
+        internship.get('scheduleFlexible', false) == true ||
+        !(scheduleSlots is list) ||
+        scheduleSlots.size() <= 1 ||
+        (selectedIndex is int && selectedIndex >= 0 && selectedIndex < scheduleSlots.size() &&
+          request.resource.data.get('horarioElegido', '') is string &&
+          request.resource.data.get('horarioElegido', '').size() > 0);
+    }
+
     function hasValidCompanyContactData() {
       return (!('contactEmail' in request.resource.data) ||
           (request.resource.data.contactEmail is string &&
@@ -166,6 +211,23 @@ service cloud.firestore {
         ]);
     }
 
+    function isCancelableApplicationStatus(status) {
+      return status == null || status == '' ||
+        status in ['nuevo', 'pendiente', 'revisada'];
+    }
+
+    function canPasanteCancelApplication() {
+      return request.auth != null &&
+        resource.data.pasanteId == request.auth.uid &&
+        isCancelableApplicationStatus(resource.data.get('estado', 'nuevo')) &&
+        request.resource.data.estado == 'rechazada' &&
+        request.resource.data.fechaRespuestaPasante == request.time &&
+        request.resource.data.motivoRechazoPasante == 'Postulación cancelada por el pasante' &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'estado', 'fechaRespuestaPasante', 'motivoRechazoPasante'
+        ]);
+    }
+
     function canPasanteConfirmInternshipSlots(internshipId) {
       let applicationId = request.resource.data.get('ultimaSolicitudAceptadaId', '__invalid__');
       let applicationPath = /databases/$(database)/documents/solicitudes/$(applicationId);
@@ -242,6 +304,34 @@ service cloud.firestore {
             previousApplication.estado == 'propuesta' &&
             application.estado == 'aceptada' &&
             application.fechaConfirmacion == request.time));
+    }
+
+    function canCreateCancellationNotification(userId, notificationId) {
+      let applicationId = request.resource.data.get('solicitudId', '');
+      let applicationPath = /databases/$(database)/documents/solicitudes/$(applicationId);
+      let application = get(applicationPath).data;
+      return request.auth != null &&
+        request.resource.data.keys().hasOnly([
+          'tipo', 'solicitudId', 'empresaId', 'pasanteId', 'pasantiaTitulo', 'mensaje', 'fecha', 'leida'
+        ]) &&
+        request.resource.data.keys().hasAll([
+          'tipo', 'solicitudId', 'empresaId', 'pasanteId', 'pasantiaTitulo', 'mensaje', 'fecha', 'leida'
+        ]) &&
+        request.resource.data.tipo == 'postulacion_cancelada' &&
+        request.resource.data.solicitudId is string &&
+        notificationId == 'postulacion_cancelada_' + applicationId &&
+        request.resource.data.empresaId == userId &&
+        request.resource.data.pasanteId == request.auth.uid &&
+        request.resource.data.pasantiaTitulo is string &&
+        request.resource.data.mensaje is string &&
+        request.resource.data.fecha == request.time &&
+        request.resource.data.leida == false &&
+        exists(applicationPath) &&
+        application.empresaId == userId &&
+        application.pasanteId == request.auth.uid &&
+        application.estado == 'rechazada' &&
+        application.motivoRechazoPasante == 'Postulación cancelada por el pasante' &&
+        application.fechaRespuestaPasante is timestamp;
     }
 
     function isValidAnnexText(annex, field, maxLength, required) {
@@ -680,7 +770,10 @@ service cloud.firestore {
       allow create: if
         (request.resource.data.get('tipo', '') == 'convenio_nuevo' &&
           canCreateCompanyAgreementNotification(userId)) ||
+        (request.resource.data.get('tipo', '') == 'postulacion_cancelada' &&
+          canCreateCancellationNotification(userId, notificationId)) ||
         (request.resource.data.get('tipo', '') != 'convenio_nuevo' &&
+          request.resource.data.get('tipo', '') != 'postulacion_cancelada' &&
           canCreateCompanyNotification(userId));
       allow update: if request.auth != null &&
         request.auth.uid == userId &&
@@ -725,12 +818,13 @@ service cloud.firestore {
     }
 
     match /solicitudes/{solicitudId} {
-      allow create: if request.auth != null &&
-        request.resource.data.pasanteId == request.auth.uid;
+      allow create: if canStudentCreateApplication() &&
+        hasValidApplicationSchedule();
       allow read: if request.auth != null &&
         (resource.data.pasanteId == request.auth.uid || resource.data.empresaId == request.auth.uid);
       allow update: if canCompanyUpdateApplication() ||
         canPasanteConfirmProposal() ||
+        canPasanteCancelApplication() ||
         (resource.data.pasanteId == request.auth.uid &&
         resource.data.estado == 'finalizada' &&
         !('valoracionPasantia' in resource.data) &&
