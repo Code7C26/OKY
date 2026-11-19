@@ -413,27 +413,82 @@ html[data-theme="dark"] .global-sidebar {
 
 @media (max-width: 700px) {
     body.page-with-sidebar {
-        padding-left: 60px;
+        padding: 0 0 calc(72px + env(safe-area-inset-bottom)) !important;
     }
 
-    .global-sidebar {
-        gap: 12px;
-        padding: 14px 6px;
-        width: 60px;
+    body.page-with-sidebar .main {
+        margin-left: 0 !important;
+        min-width: 0;
+        padding: 20px 16px 32px !important;
+        width: 100%;
     }
 
-    .global-sidebar a {
-        border-radius: 50%;
-        height: 44px;
-        width: 44px;
+    body.page-with-sidebar > main {
+        margin-left: 0 !important;
+        min-width: 0;
+        padding: 20px 16px 32px;
+        width: 100%;
     }
 
-    .global-sidebar .sidebar-footer {
-        bottom: 18px;
+    body.page-with-sidebar .global-sidebar {
+        align-items: center;
+        background: #429ea6;
+        border-radius: 0;
+        bottom: 0;
+        box-shadow: 0 -4px 18px rgba(12, 24, 54, .16);
+        flex-direction: row !important;
+        flex-wrap: nowrap;
+        gap: 2px !important;
+        height: auto !important;
+        justify-content: space-around;
+        left: 0;
+        max-height: none;
+        overflow-x: auto;
+        overflow-y: hidden;
+        padding: 4px 6px calc(4px + env(safe-area-inset-bottom)) !important;
+        right: 0;
+        top: auto;
+        width: auto !important;
+    }
+
+    .global-sidebar > a,
+    .global-sidebar > button,
+    .global-sidebar .sidebar-footer .sidebar-action {
+        border-radius: 12px;
+        flex: 1 1 0 !important;
+        height: 48px !important;
+        justify-content: center;
+        margin: 0;
+        min-width: 36px;
+        padding: 0 !important;
+        transform: none !important;
+        width: auto !important;
+    }
+
+    .global-sidebar > a[aria-current="page"],
+    .global-sidebar > button[aria-expanded="true"] {
+        background: rgba(255, 255, 255, .18);
+        color: #fff;
+    }
+
+    .global-sidebar > a:hover,
+    .global-sidebar > button:hover,
+    .global-sidebar .sidebar-footer .sidebar-action:hover {
+        background: rgba(255, 255, 255, .14);
+        color: #fff;
+    }
+
+    .global-sidebar .sidebar-feedback {
+        bottom: calc(100% + 8px);
+        left: auto;
+        right: 8px;
     }
 
     .notification-popover {
-        left: 68px;
-        width: min(380px, calc(100vw - 84px));
+        bottom: calc(68px + env(safe-area-inset-bottom));
+        left: 12px;
+        max-height: min(calc(100dvh - 96px), 680px);
+        top: auto;
+        width: min(380px, calc(100vw - 24px));
     }
 }

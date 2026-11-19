@@ -305,7 +305,7 @@
         .panel-header h2 { margin: 0; }
         .role-badge { background: rgba(66, 158, 166, .12); border-radius: 999px; color: var(--teal); font-size: 12px; font-weight: 700; padding: 7px 11px; white-space: nowrap; }
         .profile-form { display: contents; }
-        .profile-hero { align-items: center; display: grid; gap: 26px; grid-column: 1 / -1; grid-template-columns: 138px minmax(0, 1fr) auto; }
+        .profile-hero { align-items: start; display: grid; gap: 20px 26px; grid-column: 1 / -1; grid-template-columns: 138px minmax(0, 1fr); }
         .profile-panel.profile-hero { background: linear-gradient(135deg, rgba(var(--profile-gradient-rgb, 66, 158, 166), .28), var(--card) 78%); min-height: 260px; overflow: hidden; padding-top: 188px; position: relative; z-index: 1; }
         .profile-details-panel { background: linear-gradient(180deg, rgba(var(--profile-gradient-rgb, 66, 158, 166), .16), var(--card) 72%) !important; }
         .own-profile-cover { background: linear-gradient(135deg, #dce7e6, #edf4f3) center / cover no-repeat; border-radius: 12px 12px 0 0; height: 150px; left: 0; overflow: visible; position: absolute; right: 0; top: 0; }
@@ -317,7 +317,7 @@
         .banner-actions button { border-radius: 9px; cursor: pointer; font-weight: 700; padding: 8px 10px; }
         .banner-actions .confirm-action { background: #258f91; border: 0; color: white; }
         .banner-actions .cancel-action { background: var(--card); border: 1px solid var(--line); color: var(--ink); }
-        .profile-photo-wrap { position: relative; }
+        .profile-photo-wrap { align-self: center; grid-column: 1; grid-row: 1; justify-self: center; position: relative; }
         .profile-photo-section { align-items: center; background: transparent; border: 0; border-radius: 0; display: flex; justify-content: center; margin: 0; padding: 0; }
         .profile-photo { background: #e9eff0 center / cover no-repeat; border: 3px solid var(--ink); border-radius: 50%; box-shadow: none; height: 132px; overflow: hidden; position: relative; width: 132px; }
         .profile-photo:not(.has-photo)::before { background: #bcc5ca; border-radius: 50%; content: ""; height: 38%; left: 31%; position: absolute; top: 17%; width: 38%; }
@@ -326,7 +326,12 @@
         .photo-upload-trigger { align-items: center; background: var(--card); border: 2px solid var(--ink); border-radius: 50%; color: var(--ink); cursor: pointer; display: grid; height: 38px; justify-items: center; padding: 0; width: 38px; }
         .photo-upload-trigger svg { height: 18px; width: 18px; }
         .photo-upload-trigger input { height: 1px; opacity: 0; overflow: hidden; position: absolute; width: 1px; }
-        .profile-identity { min-width: 0; }
+        .profile-identity { align-self: center; grid-column: 2; grid-row: 1; min-width: 0; }
+        .student-profile-extras { align-items: start; display: grid; gap: 18px; grid-column: 1 / -1; grid-row: 2; grid-template-columns: minmax(0, 1.2fr) minmax(260px, 1fr); }
+        .student-profile-extras[hidden] { display: none !important; }
+        .student-bio-field { min-width: 0; }
+        .student-bio-field .field { gap: 4px; margin: 0; }
+        .student-bio-field textarea { min-height: 96px; resize: vertical; width: 100%; }
         .teacher-id-card { align-items: center; background: rgba(66, 158, 166, .08); border: 1px solid var(--line); border-radius: 10px; display: flex; gap: 12px; justify-content: space-between; margin-top: 12px; max-width: 420px; padding: 10px 12px; }
         .teacher-id-card[hidden] { display: none !important; }
         .teacher-id-copy { min-width: 0; }
@@ -334,7 +339,7 @@
         .teacher-id-copy strong { color: var(--ink); display: block; font-family: monospace; font-size: 16px; letter-spacing: .04em; margin-top: 2px; overflow-wrap: anywhere; }
         .teacher-id-card button { background: var(--teal); border: 0; border-radius: 8px; color: #fff; cursor: pointer; flex: 0 0 auto; font-weight: 700; padding: 9px 12px; }
         #teacherIdMessage { color: var(--teal); display: block; font-size: 12px; margin-top: 6px; }
-        .student-teacher-card { align-items: flex-end; display: grid; gap: 10px; grid-template-columns: minmax(160px, 1fr) auto; margin-top: 12px; max-width: 520px; }
+        .student-teacher-card { align-items: flex-end; display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr) auto; margin: 0; max-width: none; width: 100%; }
         .student-teacher-card[hidden] { display: none !important; }
         .student-teacher-card label { color: var(--muted); font-size: 12px; font-weight: 700; }
         .student-teacher-card input { border: 1px solid var(--line); border-radius: 8px; font-family: monospace; margin-top: 5px; padding: 10px; text-transform: uppercase; width: 100%; }
@@ -381,12 +386,13 @@
         .profile-primary-fields input { background: transparent; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding: 6px 2px; }
         .profile-primary-fields textarea { background: transparent; min-height: 76px; }
         .profile-primary-fields label { font-size: 12px; }
+        #studentRating { grid-column: 1 / -1; }
         .profile-details-panel { grid-column: 1; }
         .profile-details-panel.full-width { grid-column: 1 / -1; }
         .profile-side-content { align-content: start; display: grid; gap: 20px; grid-column: 2; }
         .profile-side-content > .panel { margin: 0; }
         .profile-details-panel .panel-header h2, .profile-side-content .panel-header h2 { font-size: 17px; }
-        .profile-details-grid { display: grid; gap: 20px; grid-template-columns: minmax(150px, .75fr) minmax(0, 1.25fr); }
+        .profile-details-grid { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); }
         .profile-details-panel.full-width .profile-details-grid { grid-template-columns: minmax(0, 1fr); }
         .profile-details-grid h3 { font-size: 16px; margin: 0 0 12px; }
         .profile-details-fields { display: grid; gap: 14px; grid-template-columns: 1fr; }
@@ -430,6 +436,22 @@
         .upload-card p { color: var(--muted); font-size: 13px; line-height: 1.5; margin: 0; }
         .upload-card .file-picker { max-width: none; }
         .upload-button { margin-top: 10px; width: 100%; }
+        #cvUploadCard { background: var(--card); }
+        #cvUploadButton:disabled { cursor: not-allowed; opacity: .58; }
+        .cv-file-preview { align-items: center; background: var(--paper); border: 1px solid var(--line); border-radius: 11px; display: grid; gap: 10px; grid-template-columns: 42px minmax(0, 1fr) auto 32px; margin-top: 12px; padding: 10px; }
+        .cv-file-preview[hidden] { display: none; }
+        .cv-file-icon { align-items: center; background: rgba(66, 158, 166, .12); border-radius: 9px; color: var(--teal); display: grid; height: 42px; place-items: center; width: 42px; }
+        .cv-file-icon svg { height: 23px; width: 23px; }
+        .cv-file-copy { display: grid; gap: 3px; min-width: 0; }
+        #cvFileName { color: var(--ink); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        #cvFileSize { color: var(--muted); font-size: 12px; }
+        .cv-file-open { align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 8px; color: var(--teal); display: inline-flex; font-size: 12px; font-weight: 700; justify-content: center; min-height: 32px; padding: 0 9px; text-decoration: none; }
+        .cv-file-open:hover { border-color: var(--teal); }
+        .cv-file-open[hidden], .cv-file-remove[hidden] { display: none; }
+        .cv-file-remove { align-items: center; background: transparent; border: 0; border-radius: 50%; color: var(--muted); cursor: pointer; display: grid; height: 32px; padding: 0; place-items: center; width: 32px; }
+        .cv-file-remove:hover { background: rgba(66, 158, 166, .12); color: var(--ink); }
+        .cv-file-remove:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+        .cv-file-remove svg { height: 17px; width: 17px; }
         .form-grid { display: grid; gap: 18px 20px; grid-template-columns: 1fr 1fr; }
         .field { display: flex; flex-direction: column; gap: 8px; }
         .field.full { grid-column: 1 / -1; }
@@ -692,6 +714,13 @@
         .application-actions button { font-size: 12px; padding: 8px 11px; }
         .application-dialog { border: 1px solid var(--line); border-radius: 14px; color: var(--ink); max-height: 94vh; max-width: 1100px; overflow: auto; padding: 28px; width: 94vw; }
         .application-dialog::backdrop { background: rgba(6, 16, 24, .74); }
+        .confirmation-dialog { background: var(--card); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 24px 70px rgba(6,16,24,.4); color: var(--ink); margin: auto; max-width: min(440px, calc(100vw - 32px)); padding: clamp(20px, 4vw, 28px); width: calc(100% - 32px); }
+        .confirmation-dialog::backdrop { background: rgba(6, 16, 24, .68); backdrop-filter: blur(3px); }
+        .confirmation-dialog h2 { margin: 0 0 12px; }
+        .confirmation-dialog p { color: var(--muted); line-height: 1.5; margin: 0; }
+        .confirmation-dialog form { margin: 0; }
+        .confirmation-dialog-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; margin-top: 24px; }
+        .confirmation-dialog-actions button { min-height: 44px; min-width: 104px; }
         .application-dialog-header { align-items: start; display: flex; gap: 18px; justify-content: space-between; margin-bottom: 20px; }
         .application-dialog-header h2 { margin: 0; }
         .application-dialog-close { background: var(--paper); color: var(--ink); font-size: 22px; padding: 5px 12px; }
@@ -711,6 +740,8 @@
         [data-theme="dark"] .board-column,
         [data-theme="dark"] .application-detail-section { background: #243139; }
         [data-theme="dark"] .application-dialog { background: #1d282f; }
+        [data-theme="dark"] .confirmation-dialog { background: #1d282f; }
+        [data-theme="dark"] .confirmation-dialog .danger { background: #4b2c31; color: #ffc1c6; }
         [data-theme="dark"] .role-badge { background: #244847; color: #9ce0d8; }
         [data-theme="dark"] .profile-photo-section { background: transparent; }
         [data-theme="dark"] .intro { background: transparent; border-color: #35464e; }
@@ -727,6 +758,8 @@
             .layout, .form-grid, .profile-details-grid { grid-template-columns: 1fr; }
             .application-board, .application-list { grid-template-columns: 1fr; }
             .application-dialog { padding: 18px; }
+            .confirmation-dialog-actions { flex-direction: column-reverse; }
+            .confirmation-dialog-actions button { width: 100%; }
             .application-detail-grid { grid-template-columns: 1fr; }
             .upload-grid { grid-template-columns: 1fr; }
             .profile-hero { gap: 16px; grid-template-columns: 90px minmax(0, 1fr); padding: 18px; }
@@ -750,6 +783,9 @@
             .login-notice-icon { height: 48px; width: 48px; }
             .login-notice-icon svg { height: 24px; width: 24px; }
             .panel-header { align-items: flex-start; flex-direction: column; }
+        }
+        @media (max-width: 900px) {
+            .student-profile-extras { grid-template-columns: minmax(0, 1fr); }
         }
     </style>
     <link rel="stylesheet" href="theme.css">
@@ -956,6 +992,9 @@
                             </div>
                             <button id="copyTeacherIdButton" type="button" aria-label="Copiar ID de profesor">Copiar</button>
                         </div>
+                    </div>
+                    <div id="studentProfileExtras" class="student-profile-extras" hidden>
+                        <div id="studentBioField" class="student-bio-field"></div>
                         <div id="studentTeacherCard" class="student-teacher-card" hidden>
                             <label for="studentTeacherId">Vincular con tu profesor
                                 <input id="studentTeacherId" type="text" placeholder="Ej: PROF-AB12CD34" maxlength="20" autocomplete="off">
@@ -978,14 +1017,6 @@
                 <section id="profileDetailsPanel" class="panel profile-details-panel" aria-labelledby="profileDetailsHeading">
                     <div class="panel-header"><h2 id="profileDetailsHeading">Contacto y áreas de interés</h2></div>
                     <div class="profile-details-grid">
-                        <article id="cvUploadCard" class="upload-card hidden">
-                            <h3>Currículum</h3>
-                            <p>Subí tu CV en PDF o Word.</p>
-                            <label class="file-picker" for="cvInput">Elegir CV<input id="cvInput" type="file" accept="application/pdf,.doc,.docx"></label>
-                            <button id="cvUploadButton" class="primary upload-button" type="button" disabled>Subir CV</button>
-                            <div id="cvMessage" class="message" role="status"></div>
-                        </article>
-                        
                         <!-- CONTENEDOR DE CAMPOS DINÁMICOS Y MULTISELECT CON ETIQUETAS -->
                         <div id="profileDetailsFields" class="profile-details-fields"></div>
                     </div>
@@ -1011,6 +1042,26 @@
                     <div class="panel-header"><h2>Pasantías realizadas</h2></div>
                     <div id="pendingReviews" class="internship-list"></div>
                 </section>
+                <article id="cvUploadCard" class="upload-card hidden">
+                    <h3>Currículum</h3>
+                    <p>Subí tu CV en PDF o Word.</p>
+                    <label class="file-picker" for="cvInput">Elegir CV<input id="cvInput" type="file" accept="application/pdf,.doc,.docx"></label>
+                    <div id="cvFilePreview" class="cv-file-preview" role="group" aria-label="Archivo de currículum" hidden>
+                        <span class="cv-file-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9.5L13.5 3Z"></path><path d="M13 3v7h7M8 15h8M8 18h6"></path></svg>
+                        </span>
+                        <span class="cv-file-copy">
+                            <strong id="cvFileName"></strong>
+                            <span id="cvFileSize"></span>
+                        </span>
+                        <a id="cvFileOpen" class="cv-file-open" href="#" target="_blank" rel="noopener noreferrer" hidden>Abrir CV</a>
+                        <button id="removeCvFileButton" class="cv-file-remove" type="button" aria-label="Quitar currículum seleccionado" title="Quitar archivo">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg>
+                        </button>
+                    </div>
+                    <button id="cvUploadButton" class="primary upload-button" type="button" aria-describedby="cvMessage" disabled>Subir CV</button>
+                    <div id="cvMessage" class="message" role="status"></div>
+                </article>
             </div>
 
             <section id="teacherAgreementPanel" class="panel saved-panel hidden">
@@ -1126,6 +1177,17 @@
 
             <dialog id="applicationDialog" class="application-dialog" aria-labelledby="applicationDialogTitle">
                 <div id="applicationDialogContent"></div>
+            </dialog>
+
+            <dialog id="confirmationDialog" class="confirmation-dialog" aria-labelledby="confirmationDialogTitle" aria-describedby="confirmationDialogMessage">
+                <form method="dialog">
+                    <h2 id="confirmationDialogTitle">Confirmar acción</h2>
+                    <p id="confirmationDialogMessage"></p>
+                    <div class="confirmation-dialog-actions">
+                        <button id="confirmationDialogCancel" class="secondary" value="cancel">Cancelar</button>
+                        <button id="confirmationDialogConfirm" class="primary" value="confirm">Confirmar</button>
+                    </div>
+                </form>
             </dialog>
 
         </div>
@@ -1277,6 +1339,24 @@
         const get = id => document.getElementById(id);
         const valueOf = id => get(id).value.trim();
         let profileSkeletonObserver = null;
+
+        function showPageConfirmation(message, confirmText = 'Confirmar', isDanger = false) {
+            const dialog = get('confirmationDialog');
+            if (dialog.open) return Promise.resolve(false);
+            get('confirmationDialogMessage').textContent = message;
+            const confirmButton = get('confirmationDialogConfirm');
+            confirmButton.textContent = confirmText;
+            confirmButton.classList.toggle('danger', isDanger);
+            confirmButton.classList.toggle('primary', !isDanger);
+
+            return new Promise(resolve => {
+                dialog.addEventListener('close', () => {
+                    resolve(dialog.returnValue === 'confirm');
+                }, { once: true });
+                dialog.showModal();
+                get('confirmationDialogCancel').focus();
+            });
+        }
 
         function renderProfileSkeletonCards() {
             document.querySelectorAll('[data-profile-skeleton-grid]').forEach(grid => {
@@ -1722,13 +1802,28 @@
 
             const primaryFields = (isEmpresa || isProfesor)
                 ? fields.filter(([id]) => id === 'nombre')
-                : fields.filter(([id]) => ['nombre', 'pronombres', 'bio'].includes(id));
+                : fields.filter(([id]) => ['nombre', 'pronombres'].includes(id));
             
             const detailsFields = (isEmpresa || isProfesor)
                 ? fields.filter(([id]) => id !== 'nombre')
                 : fields.filter(([id]) => !['nombre', 'pronombres', 'bio'].includes(id));
 
+            const isStudent = !isEmpresa && !isProfesor;
+            const cvUrl = String(profile.cvUrl || '').trim();
+            const hasSavedCv = isStudent && /^https?:\/\//i.test(cvUrl);
+            savedCv = hasSavedCv ? {
+                url: cvUrl,
+                name: String(profile.cvFileName || '').trim() || getCvFileNameFromUrl(cvUrl),
+                size: profile.cvFileSize === undefined || profile.cvFileSize === null
+                    ? null
+                    : Number(profile.cvFileSize)
+            } : null;
+            renderCvFilePreview(savedCv, Boolean(savedCv));
             get('profileFields').innerHTML = primaryFields.map(renderField).join('');
+            get('studentProfileExtras').hidden = !isStudent;
+            get('studentBioField').innerHTML = isStudent
+                ? renderField(fields.find(([id]) => id === 'bio'))
+                : '';
             get('profileDetailsHeading').textContent = isEmpresa
                 ? 'Contacto y áreas'
                 : isProfesor ? 'Contacto' : 'Contacto y áreas de interés';
@@ -1820,6 +1915,7 @@
         let sourcePhotoUrl;
         let cropTarget = 'profile';
         let pendingCvFile;
+        let savedCv = null;
         let pendingExperiencePhotoFile;
         let pendingInternshipImages = [];
         let savedInternshipImages = [];
@@ -2057,7 +2153,7 @@
         }
 
         async function saveAdditionalUpload(file, preset, field, messageId, buttonId, successText) {
-            if (!file) return;
+            if (!file) return null;
             const message = get(messageId);
             const button = get(buttonId);
             try {
@@ -2067,17 +2163,68 @@
                 const update = field.endsWith('Url')
                     ? { [field]: url }
                     : { [field]: firebase.firestore.FieldValue.arrayUnion(url) };
+                if (field === 'cvUrl') {
+                    update.cvFileName = file.name;
+                    update.cvFileSize = file.size;
+                }
                 if (!profileCollection) {
                     profileCollection = currentRole === 'profesor' ? 'profesores' : (currentRole === 'empresa' ? 'empresas' : 'pasantes');
                 }
                 await firebase.firestore().collection(profileCollection).doc(currentUser.uid).set(update, { merge: true });
                 showMessage(message, successText, 'success');
+                return url;
             } catch (error) {
                 showMessage(message, `No se pudo subir: ${error.message}`, 'error');
                 console.error(error);
+                return null;
             } finally {
                 button.disabled = false;
             }
+        }
+
+        function clearCvFileSelection() {
+            pendingCvFile = null;
+            get('cvInput').value = '';
+            get('cvUploadButton').disabled = true;
+            renderCvFilePreview(savedCv, Boolean(savedCv));
+        }
+
+        function formatCvFileSize(size) {
+            if (!Number.isFinite(size) || size < 0) return '';
+            if (size < 1024) return `${size} B`;
+            if (size < 1024 * 1024) return `${Math.round(size / 1024)} KB`;
+            return `${(size / (1024 * 1024)).toFixed(1)} MB`;
+        }
+
+        function getCvFileNameFromUrl(url) {
+            const fileName = String(url).split(/[?#]/, 1)[0].split('/').pop();
+            return fileName ? fileName.replace(/%20/gi, ' ') : 'Currículum guardado';
+        }
+
+        function renderCvFilePreview(file, isSaved) {
+            const preview = get('cvFilePreview');
+            const openLink = get('cvFileOpen');
+            const removeButton = get('removeCvFileButton');
+            if (!file) {
+                preview.hidden = true;
+                openLink.hidden = true;
+                openLink.removeAttribute('href');
+                removeButton.hidden = true;
+                return;
+            }
+
+            get('cvFileName').textContent = file.name || 'Currículum guardado';
+            get('cvFileSize').textContent = formatCvFileSize(file.size) || (isSaved ? 'CV guardado' : '');
+            if (isSaved && /^https?:\/\//i.test(String(file.url || ''))) {
+                openLink.href = file.url;
+                openLink.hidden = false;
+                removeButton.hidden = true;
+            } else {
+                openLink.hidden = true;
+                openLink.removeAttribute('href');
+                removeButton.hidden = false;
+            }
+            preview.hidden = false;
         }
 
         function closePhotoEditor() {
@@ -2420,7 +2567,8 @@
                         <h3>Datos de la pasantía</h3>
                         <p><strong>Empresa:</strong> ${escapeHtml(data.empresa || 'No especificada')}</p>
                         <p><strong>Duración publicada:</strong> ${escapeHtml(duration || 'No especificada')}</p>
-                        <p><strong>Horario:</strong> ${escapeHtml(internshipData.schedule || internshipData.horario || 'No especificado')}</p>
+                        <p><strong>Horario elegido:</strong> ${escapeHtml(data.horarioElegido || 'No especificado')}</p>
+                        <p><strong>Horarios publicados:</strong> ${escapeHtml(internshipData.schedule || internshipData.horario || 'No especificado')}</p>
                         <p><strong>Ubicación:</strong> ${escapeHtml(internshipData.location || 'No especificada')}</p>
                         <p><strong>Remuneración:</strong> ${escapeHtml(internshipData.remuneracion || 'No especificada')}</p>
                         <p><strong>Descripción:</strong> ${escapeHtml(internshipData.detailedDescription || internshipData.description || 'Sin descripción')}</p>
@@ -2754,7 +2902,11 @@
             const finished = applications.filter(({ data }) => data.estado === 'finalizada');
             const activeCards = active.map(({ id, data }) => {
                 const status = String(data.estado || 'nuevo');
-                const [label, description] = statuses[status] || ['Pendiente', 'Estado de la postulación.'];
+                const isCancelledByStudent = status === 'rechazada' &&
+                    data.motivoRechazoPasante === 'Postulación cancelada por el pasante';
+                const [label, description] = isCancelledByStudent
+                    ? ['Cancelada', 'Cancelaste esta postulación.']
+                    : statuses[status] || ['Pendiente', 'Estado de la postulación.'];
                 const proposalDates = status === 'propuesta'
                     ? `<p><strong>Fechas propuestas:</strong> ${escapeHtml(displayDate(data.fechaInicio || data.fechaInicioAcordada))} — ${escapeHtml(displayDate(data.fechaFin))}</p>`
                     : '';
@@ -2782,16 +2934,61 @@
         }
 
         async function respondToStudentProposal(applicationId, action) {
-            const applicationRef = firebase.firestore().collection('solicitudes').doc(applicationId);
+            const database = firebase.firestore();
+            const applicationRef = database.collection('solicitudes').doc(applicationId);
             try {
-                await firebase.firestore().runTransaction(async transaction => {
+                if (action === 'withdraw') {
+                    let cancelledApplication;
+                    await database.runTransaction(async transaction => {
+                        const application = await transaction.get(applicationRef);
+                        if (!application.exists) throw new Error('La postulación ya no existe.');
+                        const data = application.data() || {};
+                        if (data.pasanteId !== currentUser.uid) throw new Error('Esta postulación no pertenece a tu cuenta.');
+                        const status = data.estado || 'nuevo';
+                        if (!['nuevo', 'pendiente', 'revisada'].includes(status)) {
+                            throw new Error('Esta postulación ya no se puede cancelar.');
+                        }
+                        if (!data.empresaId) throw new Error('La empresa de esta pasantía no está disponible.');
+                        cancelledApplication = data;
+                        transaction.update(applicationRef, {
+                            estado: 'rechazada',
+                            fechaRespuestaPasante: firebase.firestore.FieldValue.serverTimestamp(),
+                            motivoRechazoPasante: 'Postulación cancelada por el pasante'
+                        });
+                    });
+
+                    try {
+                        const companyNotification = database.collection('empresas')
+                            .doc(String(cancelledApplication.empresaId))
+                            .collection('notificaciones')
+                            .doc(`postulacion_cancelada_${applicationId}`);
+                        await companyNotification.set({
+                            tipo: 'postulacion_cancelada',
+                            solicitudId: applicationId,
+                            pasanteId: currentUser.uid,
+                            empresaId: cancelledApplication.empresaId,
+                            pasantiaTitulo: cancelledApplication.pasantiaTitulo || 'Pasantía',
+                            mensaje: `${currentProfileData.nombre || 'Un pasante'} canceló su postulación a "${cancelledApplication.pasantiaTitulo || 'la pasantía'}".`,
+                            fecha: firebase.firestore.FieldValue.serverTimestamp(),
+                            leida: false
+                        });
+                    } catch (notificationError) {
+                        console.error('La postulación se canceló, pero no se pudo notificar a la empresa:', notificationError);
+                        alert('La postulación se canceló, pero no se pudo avisar a la empresa.');
+                    }
+
+                    await loadPasanteApplications();
+                    return;
+                }
+
+                await database.runTransaction(async transaction => {
                     const application = await transaction.get(applicationRef);
                     if (!application.exists) throw new Error('La postulación ya no existe.');
                     const data = application.data() || {};
                     if (data.pasanteId !== currentUser.uid) throw new Error('Esta postulación no pertenece a tu cuenta.');
                     const status = data.estado || 'nuevo';
                     if (!data.empresaId) throw new Error('La empresa de esta pasantía no está disponible.');
-                    const companyNotification = firebase.firestore().collection('empresas').doc(String(data.empresaId))
+                    const companyNotification = database.collection('empresas').doc(String(data.empresaId))
                         .collection('notificaciones').doc();
                     if (action === 'accept') {
                         if (status !== 'propuesta') throw new Error('Esta propuesta ya no está disponible.');
@@ -2833,7 +3030,7 @@
                             internshipData.company || internshipData.empresa || data.empresaNombre || 'Empresa'
                         ).trim();
                         const scheduleDescription = String(
-                            internshipData.schedule || internshipData.horario || ''
+                            data.horarioElegido || internshipData.schedule || internshipData.horario || ''
                         ).trim();
                         const workplace = agreementLocationDescription(
                             internshipData.location || internshipData.ubicacion || ''
@@ -2863,7 +3060,7 @@
                             pasanteId: currentUser.uid,
                             empresaId: data.empresaId,
                             pasantiaTitulo: data.pasantiaTitulo || 'Pasantía',
-                            mensaje: `${currentProfile.nombre || 'Un pasante'} aceptó la propuesta para "${data.pasantiaTitulo || 'la pasantía'}".`,
+                            mensaje: `${currentProfileData.nombre || 'Un pasante'} aceptó la propuesta para "${data.pasantiaTitulo || 'la pasantía'}".`,
                             fecha: firebase.firestore.FieldValue.serverTimestamp(),
                             leida: false
                         });
@@ -2913,23 +3110,7 @@
                             solicitudId: applicationId,
                             pasanteId: currentUser.uid,
                             pasantiaTitulo: data.pasantiaTitulo || 'Pasantía',
-                            mensaje: `${currentProfile.nombre || 'Un pasante'} rechazó la propuesta para "${data.pasantiaTitulo || 'la pasantía'}".`,
-                            fecha: firebase.firestore.FieldValue.serverTimestamp(),
-                            leida: false
-                        });
-                    } else if (action === 'withdraw') {
-                        if (!['nuevo', 'pendiente', 'revisada'].includes(status)) throw new Error('Esta postulación ya no se puede cancelar.');
-                        transaction.update(applicationRef, {
-                            estado: 'rechazada',
-                            fechaRespuestaPasante: firebase.firestore.FieldValue.serverTimestamp(),
-                            motivoRechazoPasante: 'Postulación cancelada por el pasante'
-                        });
-                        transaction.set(companyNotification, {
-                            tipo: 'postulacion_cancelada',
-                            solicitudId: applicationId,
-                            pasanteId: currentUser.uid,
-                            pasantiaTitulo: data.pasantiaTitulo || 'Pasantía',
-                            mensaje: `${currentProfile.nombre || 'Un pasante'} canceló su postulación a "${data.pasantiaTitulo || 'la pasantía'}".`,
+                            mensaje: `${currentProfileData.nombre || 'Un pasante'} rechazó la propuesta para "${data.pasantiaTitulo || 'la pasantía'}".`,
                             fecha: firebase.firestore.FieldValue.serverTimestamp(),
                             leida: false
                         });
@@ -3068,7 +3249,7 @@
         async function deleteInternship(id) {
             const item = internshipDocuments.find(document => document.id === id);
             if (!item || (item.data.empresaId !== currentUser.uid && item.data.ownerId !== currentUser.uid && item.data.profesorUid !== currentUser.uid)) return;
-            if (!window.confirm('¿Querés eliminar esta pasantía?')) return;
+            if (!await showPageConfirmation('¿Querés eliminar esta pasantía?', 'Eliminar', true)) return;
             try {
                 await firebase.firestore().collection('pasantias').doc(id).delete();
                 await loadInternships();
@@ -3894,8 +4075,27 @@
         });
 
         get('cvInput').addEventListener('change', event => {
-            pendingCvFile = event.target.files[0];
-            get('cvUploadButton').disabled = !pendingCvFile;
+            const file = event.target.files[0];
+            const uploadButton = get('cvUploadButton');
+            if (!file) {
+                clearCvFileSelection();
+                showMessage(get('cvMessage'), 'Elegí un archivo PDF o Word para subir.', '');
+                return;
+            }
+            if (!/\.(pdf|docx?)$/i.test(file.name)) {
+                clearCvFileSelection();
+                showMessage(get('cvMessage'), 'El CV debe ser un archivo PDF o Word (.doc o .docx).', 'error');
+                return;
+            }
+            pendingCvFile = file;
+            uploadButton.disabled = false;
+            renderCvFilePreview({ name: file.name, size: file.size }, false);
+            showMessage(get('cvMessage'), '', '');
+        });
+
+        get('removeCvFileButton').addEventListener('click', () => {
+            clearCvFileSelection();
+            showMessage(get('cvMessage'), 'Elegí un archivo PDF o Word para subir.', '');
         });
 
         get('applyCropButton').addEventListener('click', () => {
@@ -3937,9 +4137,12 @@
         });
 
         get('cvUploadButton').addEventListener('click', async () => {
-            await saveAdditionalUpload(pendingCvFile, cloudinaryConfig.cvPreset, 'cvUrl', 'cvMessage', 'cvUploadButton', 'CV subido correctamente.');
-            pendingCvFile = null;
-            get('cvInput').value = '';
+            const file = pendingCvFile;
+            const url = await saveAdditionalUpload(file, cloudinaryConfig.cvPreset, 'cvUrl', 'cvMessage', 'cvUploadButton', 'CV subido correctamente.');
+            if (url && file) {
+                savedCv = { url, name: file.name, size: file.size };
+                clearCvFileSelection();
+            }
         });
 
         get('experiencePhotosButton').addEventListener('click', async () => {
@@ -4034,7 +4237,7 @@
         });
 
         [get('teacherAgreementList'), get('companyAgreementList')].forEach(list => {
-            list.addEventListener('click', event => {
+            list.addEventListener('click', async event => {
                 const button = event.target.closest('[data-agreement-action]');
                 if (!button) return;
                 const action = button.dataset.agreementAction;
@@ -4050,7 +4253,10 @@
                     return;
                 }
                 const label = action === 'accept' ? '¿Querés aceptar este convenio?' : action === 'reject' ? '¿Querés rechazar este convenio?' : '¿Confirmás que el convenio está firmado y querés activarlo?';
-                if (confirm(label)) respondToAgreement(button.dataset.agreementId, action);
+                const confirmText = action === 'accept' ? 'Aceptar' : action === 'reject' ? 'Rechazar' : 'Activar';
+                if (await showPageConfirmation(label, confirmText, action === 'reject')) {
+                    respondToAgreement(button.dataset.agreementId, action);
+                }
             });
         });
 
@@ -4080,15 +4286,21 @@
             }
         });
 
-        get('pendingReviews').addEventListener('click', event => {
+        get('pendingReviews').addEventListener('click', async event => {
             const button = event.target.closest('[data-student-proposal-action]');
             if (!button) return;
             const action = button.dataset.studentProposalAction;
-            const confirmed = action === 'accept'
-                ? confirm('¿Querés aceptar esta propuesta de pasantía?')
-                : action === 'decline'
-                    ? confirm('¿Querés rechazar esta propuesta?')
-                    : confirm('¿Querés cancelar tu postulación?');
+            const confirmation = {
+                accept: { message: '¿Querés aceptar esta propuesta de pasantía?', label: 'Aceptar', danger: false },
+                decline: { message: '¿Querés rechazar esta propuesta?', label: 'Rechazar', danger: true },
+                withdraw: { message: '¿Querés cancelar tu postulación?', label: 'Cancelar postulación', danger: true }
+            }[action];
+            if (!confirmation) return;
+            const confirmed = await showPageConfirmation(
+                confirmation.message,
+                confirmation.label,
+                confirmation.danger
+            );
             if (!confirmed) return;
             button.disabled = true;
             respondToStudentProposal(button.dataset.application, action);
